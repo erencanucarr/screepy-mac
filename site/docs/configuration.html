@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Configuration - Screepy Guide</title>
+<meta name="description" content="Every setting with its default and allowed values, the theme keys and the default file.">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Configuration - Screepy Guide">
+<meta property="og:description" content="Every setting with its default and allowed values, the theme keys and the default file.">
+<meta property="og:url" content="https://erencanucarr.github.io/screepy-mac/docs/configuration.html">
+<link rel="canonical" href="https://erencanucarr.github.io/screepy-mac/docs/configuration.html">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="stylesheet" href="../style.css">
+<script>document.documentElement.classList.add("js");</script>
+</head>
+<body class="docs-page">
+<svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="i-arrow" viewBox="0 0 20 20"><path d="M4.5 15.5L15.5 4.5"/><path d="M8.5 4.5H15.5V11.5"/></symbol>
+<symbol id="i-audio" viewBox="0 0 20 20"><path d="M3.5 8V12H6.5L10.5 15.5V4.5L6.5 8Z"/><path d="M13.25 7.5A3.5 3.5 0 0 1 13.25 12.5"/><path d="M15.25 5.25A6.5 6.5 0 0 1 15.25 14.75"/></symbol>
+<symbol id="i-blur" viewBox="0 0 20 20"><rect x="3.5" y="3.5" width="13" height="13" rx="2"/><path d="M4.2 4.2H7.1V7.1H4.2ZM12.9 4.2H15.8V7.1H12.9ZM8.55 8.55H11.45V11.45H8.55ZM4.2 12.9H7.1V15.8H4.2ZM12.9 12.9H15.8V15.8H12.9Z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-camera" viewBox="0 0 20 20"><path d="M2.75 7.25A1.5 1.5 0 0 1 4.25 5.75H6.25L7.5 3.75H12.5L13.75 5.75H15.75A1.5 1.5 0 0 1 17.25 7.25V14.75A1.5 1.5 0 0 1 15.75 16.25H4.25A1.5 1.5 0 0 1 2.75 14.75Z"/><circle cx="10" cy="10.75" r="3"/></symbol>
+<symbol id="i-check" viewBox="0 0 20 20"><path d="M4.5 10.5L8.3 14.2L15.5 5.8"/></symbol>
+<symbol id="i-close" viewBox="0 0 20 20"><path d="M5.5 5.5L14.5 14.5M14.5 5.5L5.5 14.5"/></symbol>
+<symbol id="i-copy" viewBox="0 0 20 20"><rect x="7" y="7" width="9.5" height="9.5" rx="2"/><path d="M13 7V5.5A2 2 0 0 0 11 3.5H5.5A2 2 0 0 0 3.5 5.5V11A2 2 0 0 0 5.5 13H7"/></symbol>
+<symbol id="i-ellipse" viewBox="0 0 20 20"><circle cx="10" cy="10" r="6.5"/></symbol>
+<symbol id="i-folder" viewBox="0 0 20 20"><path d="M3.5 6A1.5 1.5 0 0 1 5 4.5H8L9.5 6H15A1.5 1.5 0 0 1 16.5 7.5V14.5A1.5 1.5 0 0 1 15 16H5A1.5 1.5 0 0 1 3.5 14.5Z"/><path d="M3.5 8.5H16.5"/></symbol>
+<symbol id="i-gif" viewBox="0 0 20 20"><rect x="2.5" y="4.5" width="15" height="11" rx="2"/><path d="M8.5 7.5H6.8A1.3 1.3 0 0 0 5.5 8.8V11.2A1.3 1.3 0 0 0 6.8 12.5H8.5V10.3H7.6"/><path d="M10.75 7.5V12.5"/><path d="M13 12.5V7.5H15M13 10H14.6"/></symbol>
+<symbol id="i-highlighter" viewBox="0 0 20 20"><path d="M12 3.5L16.5 8L10.5 14L6 9.5Z"/><path d="M6 9.5L4.5 13.5L6.5 15.5L10.5 14"/><path d="M4.5 13.5L3 16.5H7"/></symbol>
+<symbol id="i-line" viewBox="0 0 20 20"><path d="M4.5 15.5L15.5 4.5"/></symbol>
+<symbol id="i-mic-off" viewBox="0 0 20 20"><path d="M12.5 8.5V5.5A2.5 2.5 0 0 0 8.3 3.7M7.5 7.5V9A2.5 2.5 0 0 0 11.4 11.1"/><path d="M4.75 9.5A5.25 5.25 0 0 0 13.3 13.6M15.25 9.5A5.2 5.2 0 0 1 14.9 11.4"/><path d="M10 14.75V17"/><path d="M4 3.5L16 15.5"/></symbol>
+<symbol id="i-mic" viewBox="0 0 20 20"><rect x="7.5" y="3" width="5" height="8.5" rx="2.5"/><path d="M4.75 9.5A5.25 5.25 0 0 0 15.25 9.5"/><path d="M10 14.75V17"/></symbol>
+<symbol id="i-mute" viewBox="0 0 20 20"><path d="M3.5 8V12H6.5L10.5 15.5V4.5L6.5 8Z"/><path d="M13.5 8L17 11.5M17 8L13.5 11.5"/></symbol>
+<symbol id="i-ocr" viewBox="0 0 20 20"><path d="M3.5 7V5A1.5 1.5 0 0 1 5 3.5H7M13 3.5H15A1.5 1.5 0 0 1 16.5 5V7M16.5 13V15A1.5 1.5 0 0 1 15 16.5H13M7 16.5H5A1.5 1.5 0 0 1 3.5 15V13"/><path d="M7 7.5H13M7 10H13M7 12.5H10.5"/></symbol>
+<symbol id="i-open" viewBox="0 0 20 20"><path d="M11 3.5H16.5V9"/><path d="M16.5 3.5L9.5 10.5"/><path d="M14.5 12V15A1.5 1.5 0 0 1 13 16.5H5A1.5 1.5 0 0 1 3.5 15V7A1.5 1.5 0 0 1 5 5.5H8"/></symbol>
+<symbol id="i-pen" viewBox="0 0 20 20"><path d="M13.4 3.9L16.1 6.6L7.4 15.3L4 16L4.7 12.6Z"/><path d="M11.7 5.6L14.4 8.3"/></symbol>
+<symbol id="i-picker" viewBox="0 0 20 20"><path d="M12.5 4.25L15.75 7.5"/><path d="M11.25 5.5L14.5 8.75L7.25 16H4V12.75Z"/><path d="M13.25 3.5A1.77 1.77 0 0 1 16.5 6.75L15.75 7.5L12.5 4.25Z"/></symbol>
+<symbol id="i-pin" viewBox="0 0 20 20"><g transform="rotate(45 10 10)"><path d="M7 3.5H13"/><path d="M8.25 3.5V8L5.5 11.25H14.5L11.75 8V3.5"/><path d="M10 11.25V17"/></g></symbol>
+<symbol id="i-qr" viewBox="0 0 20 20"><rect x="3.5" y="3.5" width="5" height="5" rx="1"/><rect x="11.5" y="3.5" width="5" height="5" rx="1"/><rect x="3.5" y="11.5" width="5" height="5" rx="1"/><path d="M11.5 11.5H13.5V13.5M16.5 11.5V11.5M11.5 16.5H12M15 14V16.5H16.5"/></symbol>
+<symbol id="i-record" viewBox="0 0 20 20"><circle cx="10" cy="10" r="6.5"/><circle cx="10" cy="10" r="3.5" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-rect" viewBox="0 0 20 20"><rect x="3.5" y="4.5" width="13" height="11" rx="1.5"/></symbol>
+<symbol id="i-redact" viewBox="0 0 20 20"><path d="M3.5 5H16.5M3.5 15H10.5"/><rect x="3.5" y="8" width="13" height="4" rx="1" fill="currentColor"/></symbol>
+<symbol id="i-redo" viewBox="0 0 20 20"><path d="M13 8.5H7.5A3.5 3.5 0 0 0 7.5 15.5H11"/><path d="M10 5.5L13 8.5L10 11.5"/></symbol>
+<symbol id="i-region" viewBox="0 0 20 20"><path d="M3.5 6V4.5H5M8.25 4.5H11.75M15 4.5H16.5V6M16.5 8.5V11.5M16.5 14V15.5H15M11.75 15.5H8.25M5 15.5H3.5V14M3.5 11.5V8.5"/></symbol>
+<symbol id="i-save" viewBox="0 0 20 20"><path d="M10 3.5V12"/><path d="M6.5 8.5L10 12L13.5 8.5"/><path d="M4 13V15A1.5 1.5 0 0 0 5.5 16.5H14.5A1.5 1.5 0 0 0 16 15V13"/></symbol>
+<symbol id="i-screen" viewBox="0 0 20 20"><rect x="2.5" y="3.5" width="15" height="10" rx="1.5"/><path d="M7 16.5H13M10 13.5V16.5"/></symbol>
+<symbol id="i-scroll" viewBox="0 0 20 20"><path d="M4.5 8V5A1.5 1.5 0 0 1 6 3.5H14A1.5 1.5 0 0 1 15.5 5V8"/><path d="M10 6.5V16.5"/><path d="M6.5 13L10 16.5L13.5 13"/></symbol>
+<symbol id="i-select" viewBox="0 0 20 20"><path d="M5 3.5V15.5L8.2 12.4L10.4 16.9L12.3 16L10.2 11.6L14.6 11.4Z"/></symbol>
+<symbol id="i-step" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7"/><path d="M8.6 7.7L10.5 6.5V13.5"/></symbol>
+<symbol id="i-text" viewBox="0 0 20 20"><path d="M4.5 6V4.5H15.5V6"/><path d="M10 4.5V15.5"/><path d="M8 15.5H12"/></symbol>
+<symbol id="i-timer" viewBox="0 0 20 20"><circle cx="10" cy="11" r="6"/><path d="M10 8V11L12 12.5"/><path d="M8 2.75H12"/><path d="M15.2 5.3L16.2 4.3"/></symbol>
+<symbol id="i-trash" viewBox="0 0 20 20"><path d="M3.5 5.5H16.5"/><path d="M8 5.5V4A0.5 0.5 0 0 1 8.5 3.5H11.5A0.5 0.5 0 0 1 12 4V5.5"/><path d="M5 5.5L5.8 15.1A1.5 1.5 0 0 0 7.3 16.5H12.7A1.5 1.5 0 0 0 14.2 15.1L15 5.5"/><path d="M8.5 8.5V13.5M11.5 8.5V13.5"/></symbol>
+<symbol id="i-undo" viewBox="0 0 20 20"><path d="M7 8.5H12.5A3.5 3.5 0 0 1 12.5 15.5H9"/><path d="M10 5.5L7 8.5L10 11.5"/></symbol>
+<symbol id="i-window" viewBox="0 0 20 20"><rect x="3" y="4" width="14" height="12" rx="2"/><path d="M3 7.5H17"/><path d="M5.5 5.75H5.51M7.5 5.75H7.51"/></symbol>
+</svg>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav" id="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="../index.html#top" aria-label="Screepy, home"><img src="../icon.svg" alt="" width="30" height="30">Screepy</a>
+    <button class="nav-toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav-links"><span></span><span></span></button>
+    <nav class="nav-links" id="nav-links" aria-label="Site">
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#install">Install</a>
+      <a href="../index.html#shortcuts">Shortcuts</a>
+      <a href="../docs/index.html" aria-current="page">Guide</a>
+      <a href="https://github.com/erencanucarr/screepy-mac">GitHub</a>
+      <a class="nav-cta" href="../index.html#install">Install</a>
+    </nav>
+  </div>
+</header>
+
+<div class="docs wrap">
+  <aside class="side" id="side">
+    <div class="search" role="search">
+      <svg class="search-ic" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5"/><path d="M12.2 12.2L16.5 16.5"/></svg>
+      <input type="search" id="q" placeholder="Search the guide" aria-label="Search the guide" autocomplete="off" spellcheck="false">
+      <kbd class="search-key" aria-hidden="true">/</kbd>
+      <div class="hits" id="hits" hidden></div>
+    </div>
+    <button class="side-toggle" type="button" aria-expanded="false" aria-controls="side-nav"><span>Configuration</span></button>
+    <nav class="side-nav" id="side-nav" aria-label="Guide">
+      <a href="index.html">Guide home</a>
+      <h2>Start</h2>
+      <a href="getting-started.html">Getting started</a>
+      <h2>Features</h2>
+      <a href="capture.html">Capture and editor</a>
+      <a href="recording.html">Recording</a>
+      <a href="text-qr.html">Text and QR codes</a>
+      <a href="pins.html">Pins</a>
+      <a href="scrolling.html">Scrolling capture</a>
+      <h2>Reference</h2>
+      <a href="shortcuts.html">Keyboard shortcuts</a>
+      <a href="commands.html">Command line</a>
+      <a href="configuration.html" aria-current="page">Configuration</a>
+      <h2>Help</h2>
+      <a href="troubleshooting.html">Troubleshooting</a>
+    </nav>
+  </aside>
+  <main class="doc" id="main">
+    <nav class="crumb" aria-label="Breadcrumb"><a href="../index.html">Screepy</a><span aria-hidden="true">›</span><a href="index.html">Guide</a><span aria-hidden="true">›</span><span>Reference</span></nav>
+    <h1>Configuration</h1>
+    <p class="lead">Every setting with its default and allowed values, the theme keys and the default file.</p>
+<h2 id="config">The file</h2>
+<div class="term"><pre>~/Library/Application Support/screepy/config.toml</pre></div>
+<p><code>screepy config</code> opens it in your default text editor, or in <code>$VISUAL</code> or <code>$EDITOR</code> when one is set. An absolute <code>$XDG_CONFIG_HOME</code> wins: the file is then read from <code>$XDG_CONFIG_HOME/screepy</code>.</p>
+<div class="term"><pre>appearance = "dark"
+
+[folders]
+pictures = "Shots"
+
+[keys]
+open = "cmd+shift+4"
+
+[theme]
+accent = "#5FB3C8"</pre></div>
+<ul class="bullets">
+  <li>Keys are grouped in tables like <code>[video]</code>. Below, <code>video.fps</code> means the key <code>fps</code> under <code>[video]</code>.</li>
+  <li>Numbers outside the allowed range are moved to the nearest end of it.</li>
+  <li>A value Screepy cannot use is dropped and the default stays.</li>
+  <li>If the file has a TOML syntax error, Screepy keeps the settings it had and writes the error to its <a href="troubleshooting.html#q-log">log</a>.</li>
+  <li><code>screepy config check</code> lists unknown keys, out-of-range numbers and syntax errors with their line numbers.</li>
+</ul>
+
+    <div class="group" id="cfg-general" data-toc="General">
+      <div class="group-head"><h3>General</h3><span>top of the file, outside any table</span></div>
+      <div class="setting" id="cfg-appearance">
+        <div class="k"><code>appearance</code><span class="def">default <code>"auto"</code></span><span class="vals">"auto" · "light" · "dark"</span></div>
+        <div class="d"><p>Whether Screepy's overlay, toolbars and result card are light or dark. <code>"auto"</code> follows the appearance of macOS and switches with it. The environment variable <code>SCREEPY_APPEARANCE=light</code> or <code>dark</code> wins over this setting.</p></div>
+      </div>
+    </div>
+
+    <div class="group" id="cfg-folders" data-toc="Folders">
+      <div class="group-head"><h3>Folders</h3><span><code>[folders]</code></span></div>
+      <div class="setting" id="cfg-folders-pictures">
+        <div class="k"><code>folders.pictures</code><span class="def">default <code>"Screenshots"</code></span><span class="vals">folder name · path</span></div>
+        <div class="d"><p>Where screenshots are saved. A plain name is a folder inside <code>~/Pictures</code>, and a nested name such as <code>"Captures/Work"</code> works too. A value starting with <code>/</code> is used as that absolute directory, and one starting with <code>~/</code> is inside your home directory, for example <code>"~/Desktop"</code>. The folder is created when needed. An empty value, or a relative one with <code>..</code> in it, is ignored with a warning in the log and the default is used. When Screepy runs in Turkish the default is <code>"Ekran Görüntüleri"</code>.</p></div>
+      </div>
+      <div class="setting" id="cfg-folders-videos">
+        <div class="k"><code>folders.videos</code><span class="def">default <code>"Screen Recordings"</code></span><span class="vals">folder name · path</span></div>
+        <div class="d"><p>Where MP4 and GIF recordings are saved. A plain name is a folder inside <code>~/Movies</code>; absolute and <code>~/</code> paths are used as given. Same rules as <code>folders.pictures</code>. In Turkish the default is <code>"Ekran Kayıtları"</code>.</p></div>
+      </div>
+      <div class="setting" id="cfg-folders-filename">
+        <div class="k"><code>folders.fileName</code><span class="def">default <code>"%Y-%m-%d_%H-%M-%S"</code></span><span class="vals">pattern</span></div>
+        <div class="d"><p>The name every saved screenshot, scrolling capture, video and GIF gets, without the extension; Screepy adds <code>.png</code>, <code>.mp4</code> or <code>.gif</code> itself. The default gives names like <code>2026-12-04_10-00-05.png</code>. Date and time are written with <code>strftime</code> codes, and <code>{kind}</code> stands for what was captured.</p>
+        <table class="kv">
+          <tr><td><code>%Y</code> <code>%m</code> <code>%d</code></td><td>year, month and day, as <code>2026</code>, <code>12</code>, <code>04</code></td></tr>
+          <tr><td><code>%H</code> <code>%M</code> <code>%S</code></td><td>hour, minute and second, as <code>10</code>, <code>00</code>, <code>05</code></td></tr>
+          <tr><td><code>%b</code> <code>%a</code> <code>%j</code> <code>%s</code></td><td>month name, weekday, day of the year, seconds since 1970; every date and time code of <code>strftime</code> works</td></tr>
+          <tr><td><code>%%</code></td><td>a plain <code>%</code></td></tr>
+          <tr><td><code>{kind}</code></td><td><code>screenshot</code>, <code>scroll</code>, <code>video</code> or <code>gif</code></td></tr>
+        </table>
+        <p>For example, <code>fileName = "{kind}-%Y%m%d-%H%M%S"</code> saves <code>screenshot-20261204-100005.png</code> and <code>video-20261204-100005.mp4</code>. When a file with that name exists already, <code>-2</code>, <code>-3</code> and so on are added, so a pattern without a time in it still never overwrites anything. The name cannot contain <code>/</code>, be empty or only dots, or be longer than 180 bytes; a pattern that breaks these rules or has an unknown <code>%</code> code is ignored with a warning in the log, and the default is used.</p></div>
+      </div>
+    </div>
+
+    <div class="group" id="cfg-delay" data-toc="Delay">
+      <div class="group-head"><h3>Delay</h3><span><code>[delay]</code></span></div>
+      <div class="setting" id="cfg-delay-choices">
+        <div class="k"><code>delay.choices</code><span class="def">default <code>[0, 3, 10]</code></span><span class="vals">up to 6 values, 0–60 each</span></div>
+        <div class="d"><p>The countdowns, in seconds, that <kbd>T</kbd> steps through in the overlay. The overlay starts at the first one, so <code>[3, 10, 0]</code> starts every capture with a 3 second countdown, and <code>[0, 5]</code> gives just one countdown of 5 seconds. Repeated values are skipped, and values above 60 become 60. The delay you pick is carried over to the next overlay.</p></div>
+      </div>
+    </div>
+
+    <div class="group" id="cfg-screenshot" data-toc="Screenshots">
+      <div class="group-head"><h3>Screenshots</h3><span><code>[screenshot]</code></span></div>
+      <div class="setting" id="cfg-screenshot-format">
+        <div class="k"><code>screenshot.format</code><span class="def">default <code>"png"</code></span><span class="vals">"png" · "jpeg" · "webp"</span></div>
+        <div class="d"><p>The file format of saved screenshots, scrolling captures and <code>screepy window</code> files in the screenshots folder. <code>"png"</code> keeps every pixel. <code>"jpeg"</code> makes much smaller files, with some loss around sharp text; set its quality with <a href="#cfg-screenshot-quality"><code>screenshot.quality</code></a>. <code>"webp"</code> is lossless like PNG and usually smaller. The clipboard always gets a PNG, since every app can paste one. JPEG allows at most 65,535 pixels per side and WebP 16,383, so a taller scrolling capture is saved as a PNG, with a note in <code>screepy log</code>.</p></div>
+      </div>
+      <div class="setting" id="cfg-screenshot-quality">
+        <div class="k"><code>screenshot.quality</code><span class="def">default <code>90</code></span><span class="vals">1–100</span></div>
+        <div class="d"><p>JPEG quality, used only when <code>screenshot.format</code> is <code>"jpeg"</code>. Higher looks better and makes bigger files.</p></div>
+      </div>
+    </div>
+
+    <div class="group" id="cfg-video" data-toc="Video">
+      <div class="group-head"><h3>Video</h3><span><code>[video]</code></span></div>
+      <div class="setting" id="cfg-video-enable">
+        <div class="k"><code>video.enable</code><span class="def">default <code>true</code></span><span class="vals">true · false</span></div>
+        <div class="d"><p>Set to <code>false</code> to turn video recording off. The video kind then leaves the capture bar.</p></div>
+      </div>
+      <div class="setting" id="cfg-video-fps">
+        <div class="k"><code>video.fps</code><span class="def">default <code>60</code></span><span class="vals">1–240</span></div>
+        <div class="d"><p>Frames per second of MP4 recordings. Higher is smoother and makes bigger files.</p></div>
+      </div>
+      <div class="setting" id="cfg-video-quality">
+        <div class="k"><code>video.quality</code><span class="def">default <code>20</code></span><span class="vals">0–51</span><span class="tag">little effect on macOS</span></div>
+        <div class="d"><p>Still the x264 quality number (CRF) of the Linux configuration, where lower means better quality and bigger files. On macOS it is mapped to an average bit rate for the VideoToolbox H.264 encoder: 23 stands for 0.04 bits per pixel and frame, and six steps less double that.</p><p>In practice the setting changes little. Ordinary screen content stays small at every value, and on very busy pictures VideoToolbox does not hold the bit rate it is given.</p></div>
+      </div>
+      <div class="setting" id="cfg-video-highlight">
+        <div class="k"><code>video.highlight</code><span class="def">default <code>"dim"</code></span><span class="vals">"dim" · "border" · "off"</span></div>
+        <div class="d"><p>How the area or window being recorded is marked on screen. <code>"dim"</code> darkens the rest of the display, as strongly as <a href="#cfg-video-dim"><code>video.dim</code></a> says. <code>"border"</code> leaves the screen as it is and draws a thin line around the area instead, in the <code>frame</code> colour during the countdown and in <code>hot</code> while recording. <code>"off"</code> shows neither. The mark is never part of the video.</p></div>
+      </div>
+      <div class="setting" id="cfg-video-dim">
+        <div class="k"><code>video.dim</code><span class="def">default <code>50</code></span><span class="vals">0–100 %</span></div>
+        <div class="d"><p>With <a href="#cfg-video-highlight"><code>video.highlight = "dim"</code></a>, how dark the rest of the display gets while an area or a window is recorded, in percent: <code>100</code> hides the rest completely, <code>0</code> turns the darkening off. Its colour is the theme key <a href="#cfg-theme-scrimRecord"><code>scrimRecord</code></a>; an alpha in that colour is ignored.</p></div>
+      </div>
+      <div class="setting" id="cfg-video-audio">
+        <div class="k"><code>video.audio</code><span class="def">default <code>true</code></span><span class="vals">true · false</span></div>
+        <div class="d"><p>Whether recordings start with the sound your Mac plays. <kbd>A</kbd> in the overlay switches it for that recording; the next overlay starts from this setting again. GIFs never have sound.</p></div>
+      </div>
+      <div class="setting" id="cfg-video-mic">
+        <div class="k"><code>video.mic</code><span class="def">default <code>false</code></span><span class="vals">true · false</span></div>
+        <div class="d"><p>Whether recordings start with the microphone on. It is off by default, so your voice is only recorded when you ask for it. <kbd>M</kbd> in the overlay switches it for that recording; the next overlay starts from this setting again, so a microphone switched on once does not stay on. With both on, the system sound and the microphone are mixed into one stereo AAC track.</p></div>
+      </div>
+    </div>
+
+    <div class="group" id="cfg-gif" data-toc="GIF">
+      <div class="group-head"><h3>GIF</h3><span><code>[gif]</code></span></div>
+      <div class="setting" id="cfg-gif-enable">
+        <div class="k"><code>gif.enable</code><span class="def">default <code>true</code></span><span class="vals">true · false</span></div>
+        <div class="d"><p>Set to <code>false</code> to turn GIF recording off. The GIF kind then leaves the capture bar.</p></div>
+      </div>
+      <div class="setting" id="cfg-gif-fps">
+        <div class="k"><code>gif.fps</code><span class="def">default <code>15</code></span><span class="vals">1–50</span></div>
+        <div class="d"><p>Frames per second of GIF recordings. GIFs grow quickly with every extra frame.</p></div>
+      </div>
+      <div class="setting" id="cfg-gif-maxwidth">
+        <div class="k"><code>gif.maxWidth</code><span class="def">default <code>960</code></span><span class="vals">16–7680 px</span></div>
+        <div class="d"><p>The widest a GIF can be. Wider recordings are scaled down to this width, keeping their proportions; narrower ones keep their size.</p></div>
+      </div>
+      <div class="setting" id="cfg-gif-highlight">
+        <div class="k"><code>gif.highlight</code><span class="def">default <code>"dim"</code></span><span class="vals">"dim" · "border" · "off"</span></div>
+        <div class="d"><p>The same as <a href="#cfg-video-highlight"><code>video.highlight</code></a>, for GIF recordings.</p></div>
+      </div>
+      <div class="setting" id="cfg-gif-dim">
+        <div class="k"><code>gif.dim</code><span class="def">default <code>50</code></span><span class="vals">0–100 %</span></div>
+        <div class="d"><p>The same as <a href="#cfg-video-dim"><code>video.dim</code></a>, for GIF recordings. <code>0</code> turns it off.</p></div>
+      </div>
+    </div>
+
+    <div class="group" id="cfg-ocr" data-toc="Text recognition">
+      <div class="group-head"><h3>Text recognition</h3><span><code>[ocr]</code></span></div>
+      <p>On macOS the text is read by Apple's Vision framework. The config keeps every key of the Linux version, so one file works on both systems; the keys that only steer tesseract or PP-OCRv5 are accepted and have no effect here.</p>
+      <div class="setting" id="cfg-ocr-enable">
+        <div class="k"><code>ocr.enable</code><span class="def">default <code>true</code></span><span class="vals">true · false</span></div>
+        <div class="d"><p>Set to <code>false</code> to turn text recognition off. The text kind then leaves the capture bar.</p></div>
+      </div>
+      <div class="setting" id="cfg-ocr-languages">
+        <div class="k"><code>ocr.languages</code><span class="def">default <code>["eng"]</code></span><span class="vals">list of codes</span></div>
+        <div class="d"><p>The languages to read, written as tesseract codes so the same file works on Linux: <code>eng</code>, <code>tur</code>, <code>deu</code>, <code>fra</code>, <code>spa</code>, <code>ita</code>, <code>por</code>, <code>nld</code>, <code>pol</code>, <code>ces</code>, <code>dan</code>, <code>swe</code>, <code>nor</code>, <code>ron</code>, <code>ind</code>, <code>msa</code>, <code>vie</code>, <code>rus</code>, <code>ukr</code>, <code>tha</code>, <code>ara</code>, <code>jpn</code>, <code>kor</code>, <code>chi_sim</code> and <code>chi_tra</code>. Screepy translates them to the languages Vision knows. List several to read mixed text, for example <code>["eng", "tur"]</code>.</p><p>A language your version of macOS has no Vision model for is skipped, with a warning in <code>screepy log</code>.</p></div>
+      </div>
+      <div class="setting" id="cfg-ocr-engine">
+        <div class="k"><code>ocr.engine</code><span class="def">default <code>"auto"</code></span><span class="vals">"auto" · "vision" · "tesseract" · "paddle"</span></div>
+        <div class="d"><p>Which engine reads the text. On macOS that is always Vision: <code>"auto"</code> and <code>"vision"</code> select it, and <code>"tesseract"</code> or <code>"paddle"</code> log a warning and fall back to it.</p></div>
+      </div>
+      <div class="setting" id="cfg-ocr-psm">
+        <div class="k"><code>ocr.psm</code><span class="def">default <code>3</code></span><span class="vals">1–13, not 2</span><span class="tag">not used on macOS</span></div>
+        <div class="d"><p>Tesseract's page segmentation mode. Vision does not use it.</p></div>
+      </div>
+      <div class="setting" id="cfg-ocr-oem">
+        <div class="k"><code>ocr.oem</code><span class="def">default <code>1</code></span><span class="vals">0–3</span><span class="tag">not used on macOS</span></div>
+        <div class="d"><p>Tesseract's engine mode. Vision does not use it.</p></div>
+      </div>
+      <div class="setting" id="cfg-ocr-dpi">
+        <div class="k"><code>ocr.dpi</code><span class="def">default <code>300</code></span><span class="vals">70–2400</span><span class="tag">not used on macOS</span></div>
+        <div class="d"><p>The resolution passed to tesseract. Vision does not use it.</p></div>
+      </div>
+      <div class="setting" id="cfg-ocr-invert">
+        <div class="k"><code>ocr.invert</code><span class="def">default <code>"auto"</code></span><span class="vals">"auto" · "always" · "never"</span><span class="tag">not used on macOS</span></div>
+        <div class="d"><p>Inverts dark images before tesseract reads them. Vision gets the image as it is.</p></div>
+      </div>
+      <div class="setting" id="cfg-ocr-upscale">
+        <div class="k"><code>ocr.upscale</code><span class="def">default <code>true</code></span><span class="vals">true · false</span><span class="tag">not used on macOS</span></div>
+        <div class="d"><p>Enlarges small selections before tesseract reads them. Vision gets the selection as it is.</p></div>
+      </div>
+      <div class="setting" id="cfg-ocr-tessdata">
+        <div class="k"><code>ocr.tessdata</code><span class="def">not set</span><span class="vals">folder path</span><span class="tag">not used on macOS</span></div>
+        <div class="d"><p>A folder with tesseract's language models, absolute or starting with <code>~/</code>. Vision brings its own models.</p></div>
+      </div>
+      <div class="setting" id="cfg-ocr-models">
+        <div class="k"><code>ocr.models</code><span class="def">not set</span><span class="vals">folder path</span><span class="tag">not used on macOS</span></div>
+        <div class="d"><p>A folder with the PP-OCRv5 models of the Linux version, absolute or starting with <code>~/</code>. The macOS version has no <code>screepy models</code> command and does not read them.</p></div>
+      </div>
+      <div class="setting" id="cfg-ocr-options">
+        <div class="k"><code>[ocr.options]</code><span class="def">empty</span><span class="vals">name = "value"</span><span class="tag">not used on macOS</span></div>
+        <div class="d"><p>Tesseract variables, passed as <code>-c name=value</code> on Linux. Values are strings. Vision does not use them.</p></div>
+      </div>
+    </div>
+
+    <div class="group" id="cfg-qr" data-toc="QR">
+      <div class="group-head"><h3>QR</h3><span><code>[qr]</code></span></div>
+      <div class="setting" id="cfg-qr-enable">
+        <div class="k"><code>qr.enable</code><span class="def">default <code>true</code></span><span class="vals">true · false</span></div>
+        <div class="d"><p>Set to <code>false</code> to turn QR reading off. The QR kind then leaves the capture bar.</p></div>
+      </div>
+    </div>
+
+    <div class="group" id="cfg-scroll" data-toc="Scrolling capture">
+      <div class="group-head"><h3>Scrolling capture</h3><span><code>[scroll]</code></span></div>
+      <div class="setting" id="cfg-scroll-interval">
+        <div class="k"><code>scroll.interval</code><span class="def">default <code>150</code></span><span class="vals">30–2000 ms</span></div>
+        <div class="d"><p>How often Screepy grabs a frame while you scroll. Lower keeps up with fast scrolling but uses more CPU.</p></div>
+      </div>
+      <div class="setting" id="cfg-scroll-maxheight">
+        <div class="k"><code>scroll.maxHeight</code><span class="def">default <code>30000</code></span><span class="vals">500–200000 px</span></div>
+        <div class="d"><p>The tallest the stitched image can get. When it reaches this height, Screepy stops adding to it.</p></div>
+      </div>
+    </div>
+
+    <div class="group" id="cfg-keys" data-toc="Shortcuts">
+      <div class="group-head"><h3>Shortcuts</h3><span><code>[keys]</code></span></div>
+      <div class="setting" id="cfg-keys-open">
+        <div class="k"><code>keys.open</code><span class="def">default <code>"option+shift+1"</code></span><span class="vals">modifiers + key</span></div>
+        <div class="d"><p>Global shortcut that opens the capture overlay. Write modifiers and one key joined by <code>+</code>: <code>ctrl</code>, <code>option</code>, <code>shift</code>, <code>cmd</code>, then a letter, a digit, <code>f1</code>–<code>f12</code>, <code>space</code>, <code>tab</code>, <code>return</code> or <code>escape</code>. A shortcut needs <code>ctrl</code>, <code>option</code> or <code>cmd</code>, or it would take the key from typing. An empty string turns the shortcut off.</p><p>macOS keeps <code>cmd+shift+3</code>, <code>4</code> and <code>5</code> for itself unless you turn them off under System Settings &gt; Keyboard &gt; Keyboard Shortcuts &gt; Screenshots; <code>screepy setup</code> prints the steps. While one is still on, macOS answers first and <code>screepy log</code> shows a warning that names the shortcut.</p></div>
+      </div>
+      <div class="setting" id="cfg-keys-screen">
+        <div class="k"><code>keys.screen</code><span class="def">default <code>"option+shift+2"</code></span><span class="vals">modifiers + key</span></div>
+        <div class="d"><p>Global shortcut that saves and copies the screen under the pointer, without the overlay. Written like <code>keys.open</code>; an empty string turns it off.</p></div>
+      </div>
+    </div>
+
+
+<h2 id="cfg-theme">Theme</h2>
+<p>Change any colour, size or font of Screepy's interface, for both appearances in <code>[theme]</code> or separately in <code>[theme.light]</code> and <code>[theme.dark]</code>. Colours are <code>"#RRGGBB"</code>, or <code>"#AARRGGBB"</code> with transparency first. Unknown keys are skipped.</p>
+    <div class="group" id="theme-fonts" data-toc="Fonts and editor choices">
+      <div class="group-head"><h4>Fonts and editor choices</h4><span><code>[theme]</code></span></div>
+      <div class="setting" id="cfg-theme-family">
+        <div class="k"><code>theme.family</code><span class="def">default <code>"Inter"</code></span><span class="vals">font name</span></div>
+        <div class="d"><p>The font of all interface text. Inter ships inside the application.</p></div>
+      </div>
+      <div class="setting" id="cfg-theme-mono">
+        <div class="k"><code>theme.mono</code><span class="def">default <code>"JetBrains Mono"</code></span><span class="vals">font name</span></div>
+        <div class="d"><p>The monospaced font, used for the colour code in the loupe and the recording timer. JetBrains Mono ships inside the application.</p></div>
+      </div>
+      <div class="setting" id="cfg-theme-inks">
+        <div class="k"><code>theme.inks</code><span class="def">7 colours</span><span class="vals">list of colours</span></div>
+        <div class="d"><p>The colour swatches offered in the annotation editor, in order. The default is red, amber, green, blue, violet, white and near-black.</p></div>
+      </div>
+      <div class="setting" id="cfg-theme-strokes">
+        <div class="k"><code>theme.strokes</code><span class="def">default <code>[2, 4, 8]</code></span><span class="vals">list of sizes</span></div>
+        <div class="d"><p>The line widths offered in the annotation editor, in pixels.</p></div>
+      </div>
+    </div>
+
+    <div class="group" id="theme-colours" data-toc="Colours">
+      <div class="group-head"><h4>Colours</h4><span>defaults of the dark and the light appearance</span></div>
+      <div class="tokens-wrap"><table class="tokens" id="tokens">
+        <tr><th>Key</th><th>Used for</th><th>Dark</th><th>Light</th></tr>
+      </table></div>
+    </div>
+
+    <div class="group" id="theme-sizes" data-toc="Sizes and timing">
+      <div class="group-head"><h4>Sizes and timing</h4><span><code>[theme]</code>, both appearances</span></div>
+      <div class="tokens-wrap"><table class="tokens" id="metrics">
+        <tr><th>Key</th><th>Used for</th><th>Default</th></tr>
+      </table></div>
+    </div>
+
+
+<h2 id="config-edit">Editing the configuration</h2>
+<p>A file that does not exist yet starts as a template that lists every setting with its default, commented out. Remove the <code>#</code> in front of a line to change it. Saving is enough: the running daemon reloads the file.</p>
+    <div class="grid2">
+      <div class="panel">
+        <h3>Open and check</h3>
+        <table class="kv cli lines">
+          <tr><td><code>screepy config</code></td><td>open the file in a text editor</td></tr>
+          <tr><td><code>screepy config check</code></td><td>only check it, with line numbers</td></tr>
+          <tr><td><code>screepy config path</code></td><td>print where the file is</td></tr>
+        </table>
+        <p>Without <code>$VISUAL</code> or <code>$EDITOR</code>, the default text editor of macOS opens. The menu bar item has the same entry, <strong>Open Settings File</strong>. None of the three needs the daemon.</p>
+      </div>
+      <div class="panel">
+        <h3>What the check reports</h3>
+        <ul class="bullets">
+          <li><strong>Errors:</strong> a TOML syntax error, a value of the wrong type such as <code>fps = "fast"</code>, or an unknown choice such as <code>appearance = "dim"</code>. The daemon would reject the whole file, and the command exits with status 1.</li>
+          <li><strong>Warnings:</strong> an unknown key, a number outside its range, or a value Screepy would skip. The daemon loads such a file, and the command exits with status 0.</li>
+        </ul>
+      </div>
+    </div>
+
+
+    <details class="fold" id="config-edit-default">
+      <summary><b>The default file</b><span>every setting and its default, as <code>screepy config</code> creates it</span></summary>
+<pre># screepy configuration
+# Every setting is listed, commented out. The value shown is the default, unless the line above
+# it says "example": those settings are not set by default. Remove the leading "#" to change one.
+# Saving this file is enough; the running daemon reloads it.
+# Full guide: https://erencanucarr.github.io/screepy-mac/docs/configuration.html#config
+# Check it any time with: screepy config check
+
+# Light or dark interface; "auto" follows the desktop. One of "auto", "light" or "dark".
+# appearance = "auto"
+
+[folders]
+# Where screenshots go: a name inside your pictures folder, an absolute path, or ~/path.
+# The default name follows the system language.
+# pictures = "Screenshots"
+
+# Where recordings go: a name inside your videos folder, an absolute path, or ~/path.
+# The default name follows the system language.
+# videos = "Screen Recordings"
+
+# Name of saved files, without the extension: strftime codes such as %Y, plus {kind}.
+# fileName = "%Y-%m-%d_%H-%M-%S"
+
+[delay]
+# Countdowns in seconds that t steps through, from the first. Up to 6 values, 0 to 60 each.
+# choices = [0, 3, 10]
+
+[screenshot]
+# File format of saved screenshots; the clipboard always gets a PNG. One of "png", "jpeg" or "webp".
+# format = "png"
+
+# JPEG quality; higher looks better and makes bigger files. 1 to 100.
+# quality = 90
+
+[video]
+# Offer video recording in the capture bar.
+# enable = true
+
+# Frames per second. 1 to 240.
+# fps = 60
+
+# x264 quality (CRF); lower looks better and makes bigger files. 0 to 51.
+# quality = 20
+
+# Marks the recorded area: dim the rest, or a border around it. One of "dim", "border" or "off".
+# highlight = "dim"
+
+# How dark the rest gets with highlight "dim", in percent; 0 turns it off. 0 to 100.
+# dim = 50
+
+# Record the sound your computer plays; press a in the overlay to switch it.
+# audio = true
+
+# Record the microphone too; press m in the overlay to switch it.
+# mic = false
+
+[gif]
+# Offer GIF recording in the capture bar.
+# enable = true
+
+# Frames per second. 1 to 50.
+# fps = 15
+
+# Widest a GIF can be, in pixels; wider recordings are scaled down. 16 to 7680.
+# maxWidth = 960
+
+# Marks the recorded area: dim the rest, or a border around it. One of "dim", "border" or "off".
+# highlight = "dim"
+
+# How dark the rest gets with highlight "dim", in percent; 0 turns it off. 0 to 100.
+# dim = 50
+
+[ocr]
+# Offer text recognition in the capture bar.
+# enable = true
+
+# Languages to read, as tesseract codes; their models must be installed.
+# languages = ["eng"]
+
+# Which engine reads the text; "auto" is Vision. One of "auto", "vision", "tesseract" or "paddle".
+# engine = "auto"
+
+# Tesseract page segmentation mode; 6 is one block, 7 one line. 2 is not supported. 1 to 13.
+# psm = 3
+
+# Tesseract engine mode; 0 and 2 need legacy models. 0 to 3.
+# oem = 1
+
+# Resolution passed to tesseract. 70 to 2400.
+# dpi = 300
+
+# Invert the image before reading; "auto" inverts dark ones. One of "auto", "always" or "never".
+# invert = "auto"
+
+# Enlarge small selections before reading.
+# upscale = true
+
+# Folder with tesseract's language models, absolute or ~/path. Unset: tesseract's own.
+# Not set by default; example:
+# tessdata = "/usr/share/tessdata"
+
+# Folder with the PP-OCRv5 models, absolute or ~/path. Unset: the folder `screepy models` shows.
+# Not set by default; example:
+# models = "~/.local/share/screepy/models"
+
+[ocr.options]
+# Tesseract variables, passed as -c name=value.
+# More: https://erencanucarr.github.io/screepy-mac/docs/configuration.html#cfg-ocr-options
+# Not set by default; example:
+# preserve_interword_spaces = "1"
+
+[qr]
+# Offer QR reading in the capture bar.
+# enable = true
+
+[scroll]
+# Milliseconds between frames of a scrolling capture. 30 to 2000.
+# interval = 150
+
+# Tallest a scrolling capture can get, in pixels. 500 to 200000.
+# maxHeight = 30000
+
+[keys]
+# Global shortcut that opens the capture overlay, like "option+shift+1"; "" turns it off.
+# open = "option+shift+1"
+
+# Global shortcut that captures the screen under the pointer; "" turns it off.
+# screen = "option+shift+2"
+
+[theme]
+# Fonts, sizes and editor colours, for the light and the dark appearance alike.
+# A colour from the two tables below can be set here too, for both at once.
+# What each key does: https://erencanucarr.github.io/screepy-mac/docs/configuration.html#cfg-theme
+# family = "Inter"
+# mono = "JetBrains Mono"
+# inks = ["#E5484D", "#F5A524", "#3DBE6B", "#3E8EF7", "#9B6BF2", "#FFFFFF", "#11151A"]
+# strokes = [2, 4, 8]
+# size = 12
+# sizeSm = 11
+# radiusSm = 4
+# radius = 6
+# radiusLg = 10
+# barRadius = 10
+# barPad = 4
+# btn = 30
+# btnRadius = 7
+# icon = 18
+# gap = 2
+# groupGap = 5
+# swatch = 16
+# handleSize = 8
+# shadowBlur = 22
+# shadowY = 6
+# disabled = 0.35
+# tipDelay = 450
+# animFast = 90
+# anim = 160
+
+[theme.light]
+# Colours of the light appearance, as "#RRGGBB" or "#AARRGGBB".
+# ground = "#EEF1F5"
+# raised = "#FBFCFD"
+# rule = "#D9DFE7"
+# edge = "#1A0D1117"
+# lift = "#B3FFFFFF"
+# hover = "#0F1B2430"
+# sel = "#1A2B8AA3"
+# text = "#1D2631"
+# bright = "#0D1117"
+# dim = "#5D6A7B"
+# accent = "#2B8AA3"
+# hot = "#C9424F"
+# bar = "#F7FBFCFD"
+# barEdge = "#1F0D1117"
+# sep = "#DCE2E9"
+# press = "#1C1B2430"
+# active = "#262B8AA3"
+# activeText = "#1A6F86"
+# tipBg = "#F51D2631"
+# tipText = "#F5F7FA"
+# tipKey = "#A9B4C2"
+# tipEdge = "#00000000"
+# frame = "#2B8AA3"
+# handle = "#FFFFFF"
+# handleEdge = "#2B8AA3"
+# scrim = "#8C0D1117"
+# scrimIdle = "#400D1117"
+# scrimRecord = "#0D1117"
+# guide = "#59FFFFFF"
+# textSel = "#5C2B8AA3"
+# shadow = "#400D1117"
+# swatchEdge = "#2E0D1117"
+# swatchRing = "#1D2631"
+# pill = "#F21D2631"
+# pillText = "#F5F7FA"
+# thumbEdge = "#1F0D1117"
+# ok = "#2F9460"
+
+[theme.dark]
+# Colours of the dark appearance, as "#RRGGBB" or "#AARRGGBB".
+# ground = "#0D1117"
+# raised = "#18202A"
+# rule = "#263140"
+# edge = "#29BED2EB"
+# lift = "#0DC8DCF5"
+# hover = "#0DBED2EB"
+# sel = "#13BED2EB"
+# text = "#E3E8EF"
+# bright = "#F5F7FA"
+# dim = "#8794A6"
+# accent = "#5FB3C8"
+# hot = "#E06C75"
+# bar = "#F2151C25"
+# barEdge = "#24C8DCF5"
+# sep = "#2E3A4A"
+# press = "#1FBED2EB"
+# active = "#2E5FB3C8"
+# activeText = "#8FD3E3"
+# tipBg = "#F00A0E13"
+# tipText = "#F5F7FA"
+# tipKey = "#8794A6"
+# tipEdge = "#1FC8DCF5"
+# frame = "#5FB3C8"
+# handle = "#F5F7FA"
+# handleEdge = "#5FB3C8"
+# scrim = "#B8000000"
+# scrimIdle = "#59000000"
+# scrimRecord = "#000000"
+# guide = "#40FFFFFF"
+# textSel = "#665FB3C8"
+# shadow = "#8C000000"
+# swatchEdge = "#33FFFFFF"
+# swatchRing = "#F5F7FA"
+# pill = "#E60A0E13"
+# pillText = "#F5F7FA"
+# thumbEdge = "#33FFFFFF"
+# ok = "#6CC490"</pre>
+    </details>
+<p>With a Turkish system language, the two folder names are <code>"Ekran Görüntüleri"</code> and <code>"Ekran Kayıtları"</code>.</p>
+<script>
+(() => {
+  const swatch = (hex) => {
+    const h = hex.slice(1);
+    const [a, rgb] = h.length === 8 ? [parseInt(h.slice(0, 2), 16) / 255, h.slice(2)] : [1, h];
+    const n = (i) => parseInt(rgb.slice(i, i + 2), 16);
+    return `<span class="sw" style="--c: rgba(${n(0)}, ${n(2)}, ${n(4)}, ${a.toFixed(2)})"></span><code>${hex}</code>`;
+  };
+  const tokens = [
+    ["accent", "main highlight colour of the interface", "#5FB3C8", "#2B8AA3"],
+    ["text", "normal text and icons", "#E3E8EF", "#1D2631"],
+    ["bright", "headings and icons under the pointer", "#F5F7FA", "#0D1117"],
+    ["dim", "secondary text such as hints and sizes", "#8794A6", "#5D6A7B"],
+    ["hot", "delete and stop buttons, the recording dot and border, errors", "#E06C75", "#C9424F"],
+    ["ok", "success marks, such as copied text", "#6CC490", "#2F9460"],
+    ["ground", "background of the result card, pins and the scrolling capture panel", "#0D1117", "#EEF1F5"],
+    ["raised", "background of popovers and menus", "#18202A", "#FBFCFD"],
+    ["edge", "border of popovers and menus", "#29BED2EB", "#1A0D1117"],
+    ["rule", "thin dividers inside menus and cards", "#263140", "#D9DFE7"],
+    ["lift", "light line along the top edge of panels", "#0DC8DCF5", "#B3FFFFFF"],
+    ["shadow", "drop shadow under toolbars and panels", "#8C000000", "#400D1117"],
+    ["bar", "toolbar background", "#F2151C25", "#F7FBFCFD"],
+    ["barEdge", "toolbar border", "#24C8DCF5", "#1F0D1117"],
+    ["sep", "line between groups of toolbar buttons", "#2E3A4A", "#DCE2E9"],
+    ["hover", "button background under the pointer", "#0DBED2EB", "#0F1B2430"],
+    ["press", "button background while pressed", "#1FBED2EB", "#1C1B2430"],
+    ["active", "background of the chosen tool, kind or mode", "#2E5FB3C8", "#262B8AA3"],
+    ["activeText", "icon and label of the chosen tool, kind or mode", "#8FD3E3", "#1A6F86"],
+    ["sel", "background of selected items in lists and the editor", "#13BED2EB", "#1A2B8AA3"],
+    ["frame", "outline of the selection and of pins, and of the recorded area during a countdown", "#5FB3C8", "#2B8AA3"],
+    ["handle", "fill of the resize handles", "#F5F7FA", "#FFFFFF"],
+    ["handleEdge", "border of the resize handles", "#5FB3C8", "#2B8AA3"],
+    ["scrim", "darkening outside the selection", "#B8000000", "#8C0D1117"],
+    ["scrimIdle", "lighter darkening before you start selecting", "#59000000", "#400D1117"],
+    ["scrimRecord", "colour of the darkening around the area being recorded, and of the thin edge behind the recording border; how strong the darkening is comes from video.dim and gif.dim, so an alpha given here is ignored", "#000000", "#0D1117"],
+    ["guide", "crosshair lines that follow the pointer, and the hairline around the area being recorded", "#40FFFFFF", "#59FFFFFF"],
+    ["textSel", "highlight over words you select in text recognition", "#665FB3C8", "#5C2B8AA3"],
+    ["pill", "background of the hint pill under the toolbar", "#E60A0E13", "#F21D2631"],
+    ["pillText", "text of the hint pill", "#F5F7FA", "#F5F7FA"],
+    ["tipBg", "tooltip background", "#F00A0E13", "#F51D2631"],
+    ["tipText", "tooltip text", "#F5F7FA", "#F5F7FA"],
+    ["tipKey", "key hints inside tooltips", "#8794A6", "#A9B4C2"],
+    ["tipEdge", "tooltip border", "#1FC8DCF5", "#00000000"],
+    ["swatchEdge", "border of the colour swatches", "#33FFFFFF", "#2E0D1117"],
+    ["swatchRing", "ring around the chosen swatch", "#F5F7FA", "#1D2631"],
+    ["thumbEdge", "border around thumbnails in the result card and pins", "#33FFFFFF", "#1F0D1117"],
+  ];
+  const metrics = [
+    ["size", "interface font size, px", "12"],
+    ["sizeSm", "small text such as hints and key labels, px", "11"],
+    ["btn", "toolbar button size, px", "30"],
+    ["btnRadius", "toolbar button corner radius, px", "7"],
+    ["icon", "icon size, px", "18"],
+    ["gap", "space between toolbar buttons, px", "2"],
+    ["groupGap", "space around the lines between button groups, px", "5"],
+    ["barRadius", "toolbar corner radius, px", "10"],
+    ["barPad", "space inside the toolbar, px", "4"],
+    ["radiusSm", "small corner radius, for key labels and small chips, px", "4"],
+    ["radius", "medium corner radius, px", "6"],
+    ["radiusLg", "corner radius of popovers and menus, px", "10"],
+    ["swatch", "colour swatch size, px", "16"],
+    ["handleSize", "resize handle size, px", "8"],
+    ["shadowBlur", "blur of the drop shadow, px", "22"],
+    ["shadowY", "how far the shadow falls down, px", "6"],
+    ["disabled", "opacity of buttons you can't use, 0–1", "0.35"],
+    ["tipDelay", "wait before a tooltip appears, ms", "450"],
+    ["animFast", "length of quick transitions such as hover, ms", "90"],
+    ["anim", "length of other animations, ms", "160"],
+  ];
+  document.getElementById("tokens").insertAdjacentHTML("beforeend", tokens.map(([k, d, dark, light]) =>
+    `<tr id="cfg-theme-${k}"><td><code>${k}</code></td><td>${d}</td><td>${swatch(dark)}</td><td>${swatch(light)}</td></tr>`).join(""));
+  document.getElementById("metrics").insertAdjacentHTML("beforeend", metrics.map(([k, d, v]) =>
+    `<tr id="cfg-theme-${k}"><td><code>${k}</code></td><td>${d}</td><td><code>${v}</code></td></tr>`).join(""));
+
+})();
+</script>
+    <nav class="prevnext" aria-label="More articles">
+      <a class="prev" href="commands.html"><small>Previous</small><span>Command line</span></a>
+      <a class="next" href="troubleshooting.html"><small>Next</small><span>Troubleshooting</span></a>
+    </nav>
+  </main>
+  <nav class="toc" aria-label="On this page">
+    <h2>On this page</h2>
+    <ul>
+      <li><a href="#config">The file</a></li>
+      <li><a href="#cfg-general">General</a></li>
+      <li><a href="#cfg-folders">Folders</a></li>
+      <li><a href="#cfg-delay">Delay</a></li>
+      <li><a href="#cfg-screenshot">Screenshots</a></li>
+      <li><a href="#cfg-video">Video</a></li>
+      <li><a href="#cfg-gif">GIF</a></li>
+      <li><a href="#cfg-ocr">Text recognition</a></li>
+      <li><a href="#cfg-qr">QR</a></li>
+      <li><a href="#cfg-scroll">Scrolling capture</a></li>
+      <li><a href="#cfg-keys">Shortcuts</a></li>
+      <li><a href="#cfg-theme">Theme</a></li>
+      <li><a href="#theme-fonts">Fonts and editor choices</a></li>
+      <li><a href="#theme-colours">Colours</a></li>
+      <li><a href="#theme-sizes">Sizes and timing</a></li>
+      <li><a href="#config-edit">Editing the configuration</a></li>
+    </ul>
+  </nav>
+</div>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>Screepy is signed ad hoc and not notarized; macOS asks for the Screen Recording and Microphone permissions again after every update. The pictures on this site are illustrations drawn in HTML and CSS with Screepy's own icons, not screenshots.</p>
+    <div class="foot-cols">
+      <div>
+        <h4>Screepy for macOS</h4>
+        <ul>
+          <li><a href="../index.html#features">Features</a></li>
+          <li><a href="../index.html#install">Install</a></li>
+          <li><a href="../index.html#shortcuts">Shortcuts</a></li>
+          <li><a href="../docs/index.html">Guide</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Guide</h4>
+        <ul>
+          <li><a href="../docs/getting-started.html">Getting started</a></li>
+          <li><a href="../docs/shortcuts.html">Keyboard shortcuts</a></li>
+          <li><a href="../docs/commands.html">Command line</a></li>
+          <li><a href="../docs/configuration.html">Configuration</a></li>
+          <li><a href="../docs/troubleshooting.html">Troubleshooting</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Project</h4>
+        <ul>
+          <li><a href="https://github.com/erencanucarr/screepy-mac">GitHub repository</a></li>
+          <li><a href="https://github.com/erencanucarr/screepy-mac/issues">Issues</a></li>
+          <li><a href="https://github.com/erencanucarr/screepy-mac/blob/main/CHANGELOG.md">Changelog</a></li>
+          <li><a href="https://github.com/erencanucarr/screepy-mac/blob/main/LICENSE">MIT licence</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Screepy for Linux</h4>
+        <ul>
+          <li><a href="https://erencanucarr.github.io/screepy/">Guide</a></li>
+          <li><a href="https://github.com/erencanucarr/screepy">GitHub repository</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-end">
+      <span>Released under the MIT licence.</span>
+      <span>Inter and JetBrains Mono are licensed under the SIL Open Font License 1.1.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="../site.js"></script>
+<script src="search.js"></script>
+<script src="docs.js"></script>
+</body>
+</html>

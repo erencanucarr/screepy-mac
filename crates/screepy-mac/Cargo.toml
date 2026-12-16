@@ -1,0 +1,55 @@
+[package]
+name = "screepy-mac"
+description = "Screenshot, screen recording, OCR and QR tool for macOS"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+
+[[bin]]
+name = "screepy"
+path = "src/main.rs"
+
+[features]
+default = ["ui"]
+ui = ["dep:gpui", "dep:gpui_platform", "dep:async-channel"]
+test-support = ["ui", "gpui/test-support"]
+
+[dependencies]
+anyhow.workspace = true
+image.workspace = true
+screepy-core.workspace = true
+gpui = { workspace = true, optional = true }
+gpui_platform = { workspace = true, optional = true }
+async-channel = { version = "2", optional = true }
+log = "0.4"
+libc = "0.2"
+clap = { version = "4.6", features = ["derive"] }
+raw-window-handle.workspace = true
+
+[target.'cfg(target_os = "macos")'.dependencies]
+block2.workspace = true
+dispatch2.workspace = true
+objc2.workspace = true
+objc2-app-kit.workspace = true
+objc2-av-foundation.workspace = true
+objc2-avf-audio.workspace = true
+objc2-core-audio-types.workspace = true
+objc2-core-foundation.workspace = true
+objc2-core-graphics.workspace = true
+objc2-core-media.workspace = true
+objc2-core-video.workspace = true
+objc2-foundation.workspace = true
+objc2-screen-capture-kit.workspace = true
+objc2-service-management.workspace = true
+objc2-user-notifications.workspace = true
+objc2-vision.workspace = true
+
+[[example]]
+name = "spike2_overlay"
+required-features = ["ui"]
+
+[dev-dependencies]
+env_logger = { version = "0.11", default-features = false }

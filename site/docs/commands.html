@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Command line - Screepy Guide</title>
+<meta name="description" content="Every screepy command, the environment variables it reads and the files it writes.">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Command line - Screepy Guide">
+<meta property="og:description" content="Every screepy command, the environment variables it reads and the files it writes.">
+<meta property="og:url" content="https://erencanucarr.github.io/screepy-mac/docs/commands.html">
+<link rel="canonical" href="https://erencanucarr.github.io/screepy-mac/docs/commands.html">
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="stylesheet" href="../style.css">
+<script>document.documentElement.classList.add("js");</script>
+</head>
+<body class="docs-page">
+<svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="i-arrow" viewBox="0 0 20 20"><path d="M4.5 15.5L15.5 4.5"/><path d="M8.5 4.5H15.5V11.5"/></symbol>
+<symbol id="i-audio" viewBox="0 0 20 20"><path d="M3.5 8V12H6.5L10.5 15.5V4.5L6.5 8Z"/><path d="M13.25 7.5A3.5 3.5 0 0 1 13.25 12.5"/><path d="M15.25 5.25A6.5 6.5 0 0 1 15.25 14.75"/></symbol>
+<symbol id="i-blur" viewBox="0 0 20 20"><rect x="3.5" y="3.5" width="13" height="13" rx="2"/><path d="M4.2 4.2H7.1V7.1H4.2ZM12.9 4.2H15.8V7.1H12.9ZM8.55 8.55H11.45V11.45H8.55ZM4.2 12.9H7.1V15.8H4.2ZM12.9 12.9H15.8V15.8H12.9Z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-camera" viewBox="0 0 20 20"><path d="M2.75 7.25A1.5 1.5 0 0 1 4.25 5.75H6.25L7.5 3.75H12.5L13.75 5.75H15.75A1.5 1.5 0 0 1 17.25 7.25V14.75A1.5 1.5 0 0 1 15.75 16.25H4.25A1.5 1.5 0 0 1 2.75 14.75Z"/><circle cx="10" cy="10.75" r="3"/></symbol>
+<symbol id="i-check" viewBox="0 0 20 20"><path d="M4.5 10.5L8.3 14.2L15.5 5.8"/></symbol>
+<symbol id="i-close" viewBox="0 0 20 20"><path d="M5.5 5.5L14.5 14.5M14.5 5.5L5.5 14.5"/></symbol>
+<symbol id="i-copy" viewBox="0 0 20 20"><rect x="7" y="7" width="9.5" height="9.5" rx="2"/><path d="M13 7V5.5A2 2 0 0 0 11 3.5H5.5A2 2 0 0 0 3.5 5.5V11A2 2 0 0 0 5.5 13H7"/></symbol>
+<symbol id="i-ellipse" viewBox="0 0 20 20"><circle cx="10" cy="10" r="6.5"/></symbol>
+<symbol id="i-folder" viewBox="0 0 20 20"><path d="M3.5 6A1.5 1.5 0 0 1 5 4.5H8L9.5 6H15A1.5 1.5 0 0 1 16.5 7.5V14.5A1.5 1.5 0 0 1 15 16H5A1.5 1.5 0 0 1 3.5 14.5Z"/><path d="M3.5 8.5H16.5"/></symbol>
+<symbol id="i-gif" viewBox="0 0 20 20"><rect x="2.5" y="4.5" width="15" height="11" rx="2"/><path d="M8.5 7.5H6.8A1.3 1.3 0 0 0 5.5 8.8V11.2A1.3 1.3 0 0 0 6.8 12.5H8.5V10.3H7.6"/><path d="M10.75 7.5V12.5"/><path d="M13 12.5V7.5H15M13 10H14.6"/></symbol>
+<symbol id="i-highlighter" viewBox="0 0 20 20"><path d="M12 3.5L16.5 8L10.5 14L6 9.5Z"/><path d="M6 9.5L4.5 13.5L6.5 15.5L10.5 14"/><path d="M4.5 13.5L3 16.5H7"/></symbol>
+<symbol id="i-line" viewBox="0 0 20 20"><path d="M4.5 15.5L15.5 4.5"/></symbol>
+<symbol id="i-mic-off" viewBox="0 0 20 20"><path d="M12.5 8.5V5.5A2.5 2.5 0 0 0 8.3 3.7M7.5 7.5V9A2.5 2.5 0 0 0 11.4 11.1"/><path d="M4.75 9.5A5.25 5.25 0 0 0 13.3 13.6M15.25 9.5A5.2 5.2 0 0 1 14.9 11.4"/><path d="M10 14.75V17"/><path d="M4 3.5L16 15.5"/></symbol>
+<symbol id="i-mic" viewBox="0 0 20 20"><rect x="7.5" y="3" width="5" height="8.5" rx="2.5"/><path d="M4.75 9.5A5.25 5.25 0 0 0 15.25 9.5"/><path d="M10 14.75V17"/></symbol>
+<symbol id="i-mute" viewBox="0 0 20 20"><path d="M3.5 8V12H6.5L10.5 15.5V4.5L6.5 8Z"/><path d="M13.5 8L17 11.5M17 8L13.5 11.5"/></symbol>
+<symbol id="i-ocr" viewBox="0 0 20 20"><path d="M3.5 7V5A1.5 1.5 0 0 1 5 3.5H7M13 3.5H15A1.5 1.5 0 0 1 16.5 5V7M16.5 13V15A1.5 1.5 0 0 1 15 16.5H13M7 16.5H5A1.5 1.5 0 0 1 3.5 15V13"/><path d="M7 7.5H13M7 10H13M7 12.5H10.5"/></symbol>
+<symbol id="i-open" viewBox="0 0 20 20"><path d="M11 3.5H16.5V9"/><path d="M16.5 3.5L9.5 10.5"/><path d="M14.5 12V15A1.5 1.5 0 0 1 13 16.5H5A1.5 1.5 0 0 1 3.5 15V7A1.5 1.5 0 0 1 5 5.5H8"/></symbol>
+<symbol id="i-pen" viewBox="0 0 20 20"><path d="M13.4 3.9L16.1 6.6L7.4 15.3L4 16L4.7 12.6Z"/><path d="M11.7 5.6L14.4 8.3"/></symbol>
+<symbol id="i-picker" viewBox="0 0 20 20"><path d="M12.5 4.25L15.75 7.5"/><path d="M11.25 5.5L14.5 8.75L7.25 16H4V12.75Z"/><path d="M13.25 3.5A1.77 1.77 0 0 1 16.5 6.75L15.75 7.5L12.5 4.25Z"/></symbol>
+<symbol id="i-pin" viewBox="0 0 20 20"><g transform="rotate(45 10 10)"><path d="M7 3.5H13"/><path d="M8.25 3.5V8L5.5 11.25H14.5L11.75 8V3.5"/><path d="M10 11.25V17"/></g></symbol>
+<symbol id="i-qr" viewBox="0 0 20 20"><rect x="3.5" y="3.5" width="5" height="5" rx="1"/><rect x="11.5" y="3.5" width="5" height="5" rx="1"/><rect x="3.5" y="11.5" width="5" height="5" rx="1"/><path d="M11.5 11.5H13.5V13.5M16.5 11.5V11.5M11.5 16.5H12M15 14V16.5H16.5"/></symbol>
+<symbol id="i-record" viewBox="0 0 20 20"><circle cx="10" cy="10" r="6.5"/><circle cx="10" cy="10" r="3.5" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-rect" viewBox="0 0 20 20"><rect x="3.5" y="4.5" width="13" height="11" rx="1.5"/></symbol>
+<symbol id="i-redact" viewBox="0 0 20 20"><path d="M3.5 5H16.5M3.5 15H10.5"/><rect x="3.5" y="8" width="13" height="4" rx="1" fill="currentColor"/></symbol>
+<symbol id="i-redo" viewBox="0 0 20 20"><path d="M13 8.5H7.5A3.5 3.5 0 0 0 7.5 15.5H11"/><path d="M10 5.5L13 8.5L10 11.5"/></symbol>
+<symbol id="i-region" viewBox="0 0 20 20"><path d="M3.5 6V4.5H5M8.25 4.5H11.75M15 4.5H16.5V6M16.5 8.5V11.5M16.5 14V15.5H15M11.75 15.5H8.25M5 15.5H3.5V14M3.5 11.5V8.5"/></symbol>
+<symbol id="i-save" viewBox="0 0 20 20"><path d="M10 3.5V12"/><path d="M6.5 8.5L10 12L13.5 8.5"/><path d="M4 13V15A1.5 1.5 0 0 0 5.5 16.5H14.5A1.5 1.5 0 0 0 16 15V13"/></symbol>
+<symbol id="i-screen" viewBox="0 0 20 20"><rect x="2.5" y="3.5" width="15" height="10" rx="1.5"/><path d="M7 16.5H13M10 13.5V16.5"/></symbol>
+<symbol id="i-scroll" viewBox="0 0 20 20"><path d="M4.5 8V5A1.5 1.5 0 0 1 6 3.5H14A1.5 1.5 0 0 1 15.5 5V8"/><path d="M10 6.5V16.5"/><path d="M6.5 13L10 16.5L13.5 13"/></symbol>
+<symbol id="i-select" viewBox="0 0 20 20"><path d="M5 3.5V15.5L8.2 12.4L10.4 16.9L12.3 16L10.2 11.6L14.6 11.4Z"/></symbol>
+<symbol id="i-step" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7"/><path d="M8.6 7.7L10.5 6.5V13.5"/></symbol>
+<symbol id="i-text" viewBox="0 0 20 20"><path d="M4.5 6V4.5H15.5V6"/><path d="M10 4.5V15.5"/><path d="M8 15.5H12"/></symbol>
+<symbol id="i-timer" viewBox="0 0 20 20"><circle cx="10" cy="11" r="6"/><path d="M10 8V11L12 12.5"/><path d="M8 2.75H12"/><path d="M15.2 5.3L16.2 4.3"/></symbol>
+<symbol id="i-trash" viewBox="0 0 20 20"><path d="M3.5 5.5H16.5"/><path d="M8 5.5V4A0.5 0.5 0 0 1 8.5 3.5H11.5A0.5 0.5 0 0 1 12 4V5.5"/><path d="M5 5.5L5.8 15.1A1.5 1.5 0 0 0 7.3 16.5H12.7A1.5 1.5 0 0 0 14.2 15.1L15 5.5"/><path d="M8.5 8.5V13.5M11.5 8.5V13.5"/></symbol>
+<symbol id="i-undo" viewBox="0 0 20 20"><path d="M7 8.5H12.5A3.5 3.5 0 0 1 12.5 15.5H9"/><path d="M10 5.5L7 8.5L10 11.5"/></symbol>
+<symbol id="i-window" viewBox="0 0 20 20"><rect x="3" y="4" width="14" height="12" rx="2"/><path d="M3 7.5H17"/><path d="M5.5 5.75H5.51M7.5 5.75H7.51"/></symbol>
+</svg>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav" id="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="../index.html#top" aria-label="Screepy, home"><img src="../icon.svg" alt="" width="30" height="30">Screepy</a>
+    <button class="nav-toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav-links"><span></span><span></span></button>
+    <nav class="nav-links" id="nav-links" aria-label="Site">
+      <a href="../index.html#features">Features</a>
+      <a href="../index.html#install">Install</a>
+      <a href="../index.html#shortcuts">Shortcuts</a>
+      <a href="../docs/index.html" aria-current="page">Guide</a>
+      <a href="https://github.com/erencanucarr/screepy-mac">GitHub</a>
+      <a class="nav-cta" href="../index.html#install">Install</a>
+    </nav>
+  </div>
+</header>
+
+<div class="docs wrap">
+  <aside class="side" id="side">
+    <div class="search" role="search">
+      <svg class="search-ic" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5"/><path d="M12.2 12.2L16.5 16.5"/></svg>
+      <input type="search" id="q" placeholder="Search the guide" aria-label="Search the guide" autocomplete="off" spellcheck="false">
+      <kbd class="search-key" aria-hidden="true">/</kbd>
+      <div class="hits" id="hits" hidden></div>
+    </div>
+    <button class="side-toggle" type="button" aria-expanded="false" aria-controls="side-nav"><span>Command line</span></button>
+    <nav class="side-nav" id="side-nav" aria-label="Guide">
+      <a href="index.html">Guide home</a>
+      <h2>Start</h2>
+      <a href="getting-started.html">Getting started</a>
+      <h2>Features</h2>
+      <a href="capture.html">Capture and editor</a>
+      <a href="recording.html">Recording</a>
+      <a href="text-qr.html">Text and QR codes</a>
+      <a href="pins.html">Pins</a>
+      <a href="scrolling.html">Scrolling capture</a>
+      <h2>Reference</h2>
+      <a href="shortcuts.html">Keyboard shortcuts</a>
+      <a href="commands.html" aria-current="page">Command line</a>
+      <a href="configuration.html">Configuration</a>
+      <h2>Help</h2>
+      <a href="troubleshooting.html">Troubleshooting</a>
+    </nav>
+  </aside>
+  <main class="doc" id="main">
+    <nav class="crumb" aria-label="Breadcrumb"><a href="../index.html">Screepy</a><span aria-hidden="true">›</span><a href="index.html">Guide</a><span aria-hidden="true">›</span><span>Reference</span></nav>
+    <h1>Command line</h1>
+    <p class="lead">Every screepy command, the environment variables it reads and the files it writes.</p>
+<h2 id="model">How it works</h2>
+<p>The daemon lives in <code>Screepy.app</code>. It owns the menu bar item, the global shortcuts, the overlay and every capture, so macOS asks for the Screen Recording permission once, for Screepy. Every other command talks to it over a Unix socket. <code>open</code> and <code>screen</code> start the daemon when it is not running; the others fail with exit status 1 instead.</p>
+
+<h2 id="commands">Commands</h2>
+    <div class="grid2">
+      <div class="sheet">
+        <h3><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg>Capture</h3>
+        <table class="kv cli">
+          <tr><td><code>screepy open</code></td><td>open the overlay for a screenshot of an area, window or screen</td></tr>
+          <tr><td><code>screepy screen</code></td><td>save and copy the screen under the pointer, without the overlay</td></tr>
+          <tr><td><code>screepy screen --all</code></td><td>every display in one image, scaled to the sharpest one</td></tr>
+          <tr><td><code>screepy scroll</code></td><td>open the overlay for a scrolling (long) screenshot</td></tr>
+          <tr><td><code>screepy record</code></td><td>open the overlay for a video (MP4, H.264); stops a running recording</td></tr>
+          <tr><td><code>screepy gif</code></td><td>open the overlay for a GIF; stops a running recording</td></tr>
+          <tr><td><code>screepy text</code></td><td>read the text in an area and copy it</td></tr>
+          <tr><td><code>screepy qr</code></td><td>read a QR code and copy its content</td></tr>
+          <tr><td><code>--mode region|window|screen</code></td><td>with any of the overlay commands: start in this selection mode</td></tr>
+        </table>
+      </div>
+      <div class="sheet" id="cmd-window">
+        <h3><svg class="ic" aria-hidden="true"><use href="#i-window"/></svg>One window, for scripts</h3>
+        <p><code>screepy window</code> captures one window, even a covered one, without the overlay. Without <code>-o</code> the image goes to the screenshot folder and its path is printed.</p>
+        <table class="kv cli">
+          <tr><td><code>--list</code></td><td>print the open windows as id, application (bundle id) and title, separated by tabs</td></tr>
+          <tr><td><code>--app-id &lt;id&gt;</code></td><td>bundle id of the application, exact</td></tr>
+          <tr><td><code>--title &lt;text&gt;</code></td><td>part of the window title</td></tr>
+          <tr><td><code>--id &lt;id&gt;</code></td><td>window id from <code>--list</code></td></tr>
+          <tr><td><code>-o, --output &lt;file&gt;</code></td><td>file to write, or <code>-</code> for a PNG on standard output</td></tr>
+          <tr><td><code>--copy</code></td><td>copy the image to the clipboard too</td></tr>
+        </table>
+      </div>
+      <div class="sheet">
+        <h3><svg class="ic" aria-hidden="true"><use href="#i-record"/></svg>While something is running</h3>
+        <table class="kv cli">
+          <tr><td><code>screepy stop</code></td><td>finish the running recording or scrolling capture</td></tr>
+          <tr><td><code>screepy cancel</code></td><td>cancel the overlay, a countdown or the running scrolling capture</td></tr>
+          <tr><td><code>screepy capture</code></td><td>confirm the current selection, like pressing Enter in the overlay</td></tr>
+          <tr><td><code>screepy mode &lt;mode&gt;</code></td><td>switch the open overlay to <code>region</code>, <code>window</code> or <code>screen</code></td></tr>
+        </table>
+      </div>
+      <div class="sheet">
+        <h3><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg>Pins and clipboard</h3>
+        <table class="kv cli">
+          <tr><td><code>screepy pin &lt;file&gt;</code></td><td>pin an image (PNG, JPEG, WebP or GIF) on the screen</td></tr>
+          <tr><td><code>screepy unpin-all</code></td><td>close every pinned image</td></tr>
+          <tr><td><code>screepy restore-clipboard</code></td><td>put back what the clipboard held before the last saved screenshot</td></tr>
+        </table>
+      </div>
+      <div class="sheet">
+        <h3><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg>Settings and setup</h3>
+        <table class="kv cli">
+          <tr><td><code>screepy config</code></td><td>open the configuration file in a text editor; needs no daemon</td></tr>
+          <tr><td><code>screepy config check</code></td><td>check the file and print what is wrong, with line numbers</td></tr>
+          <tr><td><code>screepy config path</code></td><td>print the path of the configuration file</td></tr>
+          <tr><td><code>screepy reload</code></td><td>reload the configuration file; the daemon also does so when the file changes</td></tr>
+          <tr><td><code>screepy setup</code></td><td>print the shortcuts and how to bind the other commands to keys</td></tr>
+          <tr><td><code>screepy service enable|disable|status</code></td><td>start Screepy at login, or stop doing so</td></tr>
+          <tr><td><code>screepy completions &lt;shell&gt;</code></td><td>print a shell completion script to standard output</td></tr>
+        </table>
+      </div>
+      <div class="sheet">
+        <h3><svg class="ic" aria-hidden="true"><use href="#i-screen"/></svg>Daemon and log</h3>
+        <table class="kv cli">
+          <tr><td><code>screepy daemon</code></td><td>run the daemon in the foreground; the capture commands start it on demand</td></tr>
+          <tr><td><code>screepy ping</code></td><td>check that the daemon is running (exit status 1 when it is not)</td></tr>
+          <tr><td><code>screepy quit</code></td><td>stop the daemon</td></tr>
+          <tr><td><code>screepy restart</code></td><td>stop the daemon and start the one of this version</td></tr>
+          <tr><td><code>screepy log</code></td><td>show the last lines of the log; <code>-n N</code> for how many, <code>-f</code> to keep printing</td></tr>
+          <tr><td><code>screepy log --path</code></td><td>print the path of the log file</td></tr>
+          <tr><td><code>screepy log --report</code></td><td>print a report to paste into a GitHub issue</td></tr>
+        </table>
+      </div>
+    </div>
+<p>While a recording runs, <code>record</code>, <code>open</code>, <code>gif</code> and <code>stop</code> end it and save the file.</p>
+
+<h2 id="help">Help in your terminal</h2>
+<div class="sheet"><table class="kv cli lines">
+  <tr><td><code>screepy --help</code></td><td>every command, the shortcuts, the environment and the files</td></tr>
+  <tr><td><code>man screepy</code></td><td>the same as a man page; every subcommand has its own, such as <code>man screepy-window</code></td></tr>
+  <tr><td><code>screepy completions zsh</code></td><td>a completion script; the cask installs the ones for bash, zsh and fish</td></tr>
+</table></div>
+
+<h2 id="environment">Environment</h2>
+<div class="sheet"><table class="kv cli">
+  <tr><td><code>SCREEPY_APPEARANCE</code></td><td><code>light</code> or <code>dark</code>; overrides the appearance setting and the system</td></tr>
+  <tr><td><code>LC_ALL</code>, <code>LC_MESSAGES</code>, <code>LANG</code></td><td>interface language (<code>en</code>, <code>tr</code>); unset, the system language is used</td></tr>
+  <tr><td><code>XDG_CONFIG_HOME</code></td><td>when absolute, the config is read from <code>$XDG_CONFIG_HOME/screepy</code></td></tr>
+  <tr><td><code>VISUAL</code>, <code>EDITOR</code></td><td>editor for <code>screepy config</code>; unset, the default text editor opens</td></tr>
+</table></div>
+
+<h2 id="files">Files</h2>
+<div class="sheet"><table class="kv cli">
+  <tr><td><code>~/Library/Application Support/screepy/config.toml</code></td><td>configuration</td></tr>
+  <tr><td><code>~/Library/Logs/screepy/screepy.log</code></td><td>log; at about 1 MB it moves to <code>screepy.log.1</code></td></tr>
+  <tr><td><code>~/Pictures/Screenshots</code></td><td>screenshots, unless <code>folders.pictures</code> says otherwise</td></tr>
+  <tr><td><code>~/Movies/Screen Recordings</code></td><td>recordings, unless <code>folders.videos</code> says otherwise</td></tr>
+</table></div>
+    <nav class="prevnext" aria-label="More articles">
+      <a class="prev" href="shortcuts.html"><small>Previous</small><span>Keyboard shortcuts</span></a>
+      <a class="next" href="configuration.html"><small>Next</small><span>Configuration</span></a>
+    </nav>
+  </main>
+  <nav class="toc" aria-label="On this page">
+    <h2>On this page</h2>
+    <ul>
+      <li><a href="#model">How it works</a></li>
+      <li><a href="#commands">Commands</a></li>
+      <li><a href="#help">Help in your terminal</a></li>
+      <li><a href="#environment">Environment</a></li>
+      <li><a href="#files">Files</a></li>
+    </ul>
+  </nav>
+</div>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>Screepy is signed ad hoc and not notarized; macOS asks for the Screen Recording and Microphone permissions again after every update. The pictures on this site are illustrations drawn in HTML and CSS with Screepy's own icons, not screenshots.</p>
+    <div class="foot-cols">
+      <div>
+        <h4>Screepy for macOS</h4>
+        <ul>
+          <li><a href="../index.html#features">Features</a></li>
+          <li><a href="../index.html#install">Install</a></li>
+          <li><a href="../index.html#shortcuts">Shortcuts</a></li>
+          <li><a href="../docs/index.html">Guide</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Guide</h4>
+        <ul>
+          <li><a href="../docs/getting-started.html">Getting started</a></li>
+          <li><a href="../docs/shortcuts.html">Keyboard shortcuts</a></li>
+          <li><a href="../docs/commands.html">Command line</a></li>
+          <li><a href="../docs/configuration.html">Configuration</a></li>
+          <li><a href="../docs/troubleshooting.html">Troubleshooting</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Project</h4>
+        <ul>
+          <li><a href="https://github.com/erencanucarr/screepy-mac">GitHub repository</a></li>
+          <li><a href="https://github.com/erencanucarr/screepy-mac/issues">Issues</a></li>
+          <li><a href="https://github.com/erencanucarr/screepy-mac/blob/main/CHANGELOG.md">Changelog</a></li>
+          <li><a href="https://github.com/erencanucarr/screepy-mac/blob/main/LICENSE">MIT licence</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Screepy for Linux</h4>
+        <ul>
+          <li><a href="https://erencanucarr.github.io/screepy/">Guide</a></li>
+          <li><a href="https://github.com/erencanucarr/screepy">GitHub repository</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-end">
+      <span>Released under the MIT licence.</span>
+      <span>Inter and JetBrains Mono are licensed under the SIL Open Font License 1.1.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="../site.js"></script>
+<script src="search.js"></script>
+<script src="docs.js"></script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+[workspace]
+resolver = "3"
+members = ["crates/screepy-core", "crates/screepy-mac"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.94"
+license = "MIT"
+repository = "https://github.com/erencanucarr/screepy-mac"
+homepage = "https://erencanucarr.github.io/screepy-mac/"
+
+[workspace.dependencies]
+anyhow = "1.0.105"
+image = { version = "0.25.10", default-features = false, features = ["png", "gif", "jpeg", "webp"] }
+screepy-core = { path = "crates/screepy-core" }
+
+block2 = "0.6.2"
+dispatch2 = "0.3.1"
+gpui = "=0.3.0"
+gpui_platform = { version = "=0.3.0", features = ["font-kit"] }
+objc2 = "0.6.5"
+objc2-app-kit = "=0.3.2"
+objc2-av-foundation = { version = "=0.3.2", features = ["objc2-core-media"] }
+objc2-avf-audio = "=0.3.2"
+objc2-core-audio-types = "=0.3.2"
+objc2-core-foundation = "=0.3.2"
+objc2-core-graphics = "=0.3.2"
+objc2-core-media = "=0.3.2"
+objc2-core-video = "=0.3.2"
+objc2-foundation = "=0.3.2"
+objc2-screen-capture-kit = "=0.3.2"
+objc2-service-management = "=0.3.2"
+objc2-user-notifications = "=0.3.2"
+objc2-vision = "=0.3.2"
+raw-window-handle = "0.6.2"
+
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 3
+
+[profile.release]
+lto = "thin"

@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Screepy for macOS: screenshots, recording, OCR and QR</title>
+<meta name="description" content="Screepy is a free, open source screenshot and screen recording tool for macOS: area, window and screen capture with an annotation editor, pins, scrolling capture, video and GIF with sound, text recognition and QR codes.">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Screepy for macOS">
+<meta property="og:description" content="Screenshots, annotations, pins, scrolling capture, video and GIF recording, text recognition and QR codes for macOS.">
+<meta property="og:url" content="https://erencanucarr.github.io/screepy-mac/">
+<link rel="canonical" href="https://erencanucarr.github.io/screepy-mac/">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.classList.add("js");</script>
+</head>
+<body>
+<svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="i-arrow" viewBox="0 0 20 20"><path d="M4.5 15.5L15.5 4.5"/><path d="M8.5 4.5H15.5V11.5"/></symbol>
+<symbol id="i-audio" viewBox="0 0 20 20"><path d="M3.5 8V12H6.5L10.5 15.5V4.5L6.5 8Z"/><path d="M13.25 7.5A3.5 3.5 0 0 1 13.25 12.5"/><path d="M15.25 5.25A6.5 6.5 0 0 1 15.25 14.75"/></symbol>
+<symbol id="i-blur" viewBox="0 0 20 20"><rect x="3.5" y="3.5" width="13" height="13" rx="2"/><path d="M4.2 4.2H7.1V7.1H4.2ZM12.9 4.2H15.8V7.1H12.9ZM8.55 8.55H11.45V11.45H8.55ZM4.2 12.9H7.1V15.8H4.2ZM12.9 12.9H15.8V15.8H12.9Z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-camera" viewBox="0 0 20 20"><path d="M2.75 7.25A1.5 1.5 0 0 1 4.25 5.75H6.25L7.5 3.75H12.5L13.75 5.75H15.75A1.5 1.5 0 0 1 17.25 7.25V14.75A1.5 1.5 0 0 1 15.75 16.25H4.25A1.5 1.5 0 0 1 2.75 14.75Z"/><circle cx="10" cy="10.75" r="3"/></symbol>
+<symbol id="i-check" viewBox="0 0 20 20"><path d="M4.5 10.5L8.3 14.2L15.5 5.8"/></symbol>
+<symbol id="i-close" viewBox="0 0 20 20"><path d="M5.5 5.5L14.5 14.5M14.5 5.5L5.5 14.5"/></symbol>
+<symbol id="i-copy" viewBox="0 0 20 20"><rect x="7" y="7" width="9.5" height="9.5" rx="2"/><path d="M13 7V5.5A2 2 0 0 0 11 3.5H5.5A2 2 0 0 0 3.5 5.5V11A2 2 0 0 0 5.5 13H7"/></symbol>
+<symbol id="i-ellipse" viewBox="0 0 20 20"><circle cx="10" cy="10" r="6.5"/></symbol>
+<symbol id="i-folder" viewBox="0 0 20 20"><path d="M3.5 6A1.5 1.5 0 0 1 5 4.5H8L9.5 6H15A1.5 1.5 0 0 1 16.5 7.5V14.5A1.5 1.5 0 0 1 15 16H5A1.5 1.5 0 0 1 3.5 14.5Z"/><path d="M3.5 8.5H16.5"/></symbol>
+<symbol id="i-gif" viewBox="0 0 20 20"><rect x="2.5" y="4.5" width="15" height="11" rx="2"/><path d="M8.5 7.5H6.8A1.3 1.3 0 0 0 5.5 8.8V11.2A1.3 1.3 0 0 0 6.8 12.5H8.5V10.3H7.6"/><path d="M10.75 7.5V12.5"/><path d="M13 12.5V7.5H15M13 10H14.6"/></symbol>
+<symbol id="i-highlighter" viewBox="0 0 20 20"><path d="M12 3.5L16.5 8L10.5 14L6 9.5Z"/><path d="M6 9.5L4.5 13.5L6.5 15.5L10.5 14"/><path d="M4.5 13.5L3 16.5H7"/></symbol>
+<symbol id="i-line" viewBox="0 0 20 20"><path d="M4.5 15.5L15.5 4.5"/></symbol>
+<symbol id="i-mic-off" viewBox="0 0 20 20"><path d="M12.5 8.5V5.5A2.5 2.5 0 0 0 8.3 3.7M7.5 7.5V9A2.5 2.5 0 0 0 11.4 11.1"/><path d="M4.75 9.5A5.25 5.25 0 0 0 13.3 13.6M15.25 9.5A5.2 5.2 0 0 1 14.9 11.4"/><path d="M10 14.75V17"/><path d="M4 3.5L16 15.5"/></symbol>
+<symbol id="i-mic" viewBox="0 0 20 20"><rect x="7.5" y="3" width="5" height="8.5" rx="2.5"/><path d="M4.75 9.5A5.25 5.25 0 0 0 15.25 9.5"/><path d="M10 14.75V17"/></symbol>
+<symbol id="i-mute" viewBox="0 0 20 20"><path d="M3.5 8V12H6.5L10.5 15.5V4.5L6.5 8Z"/><path d="M13.5 8L17 11.5M17 8L13.5 11.5"/></symbol>
+<symbol id="i-ocr" viewBox="0 0 20 20"><path d="M3.5 7V5A1.5 1.5 0 0 1 5 3.5H7M13 3.5H15A1.5 1.5 0 0 1 16.5 5V7M16.5 13V15A1.5 1.5 0 0 1 15 16.5H13M7 16.5H5A1.5 1.5 0 0 1 3.5 15V13"/><path d="M7 7.5H13M7 10H13M7 12.5H10.5"/></symbol>
+<symbol id="i-open" viewBox="0 0 20 20"><path d="M11 3.5H16.5V9"/><path d="M16.5 3.5L9.5 10.5"/><path d="M14.5 12V15A1.5 1.5 0 0 1 13 16.5H5A1.5 1.5 0 0 1 3.5 15V7A1.5 1.5 0 0 1 5 5.5H8"/></symbol>
+<symbol id="i-pen" viewBox="0 0 20 20"><path d="M13.4 3.9L16.1 6.6L7.4 15.3L4 16L4.7 12.6Z"/><path d="M11.7 5.6L14.4 8.3"/></symbol>
+<symbol id="i-picker" viewBox="0 0 20 20"><path d="M12.5 4.25L15.75 7.5"/><path d="M11.25 5.5L14.5 8.75L7.25 16H4V12.75Z"/><path d="M13.25 3.5A1.77 1.77 0 0 1 16.5 6.75L15.75 7.5L12.5 4.25Z"/></symbol>
+<symbol id="i-pin" viewBox="0 0 20 20"><g transform="rotate(45 10 10)"><path d="M7 3.5H13"/><path d="M8.25 3.5V8L5.5 11.25H14.5L11.75 8V3.5"/><path d="M10 11.25V17"/></g></symbol>
+<symbol id="i-qr" viewBox="0 0 20 20"><rect x="3.5" y="3.5" width="5" height="5" rx="1"/><rect x="11.5" y="3.5" width="5" height="5" rx="1"/><rect x="3.5" y="11.5" width="5" height="5" rx="1"/><path d="M11.5 11.5H13.5V13.5M16.5 11.5V11.5M11.5 16.5H12M15 14V16.5H16.5"/></symbol>
+<symbol id="i-record" viewBox="0 0 20 20"><circle cx="10" cy="10" r="6.5"/><circle cx="10" cy="10" r="3.5" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-rect" viewBox="0 0 20 20"><rect x="3.5" y="4.5" width="13" height="11" rx="1.5"/></symbol>
+<symbol id="i-redact" viewBox="0 0 20 20"><path d="M3.5 5H16.5M3.5 15H10.5"/><rect x="3.5" y="8" width="13" height="4" rx="1" fill="currentColor"/></symbol>
+<symbol id="i-redo" viewBox="0 0 20 20"><path d="M13 8.5H7.5A3.5 3.5 0 0 0 7.5 15.5H11"/><path d="M10 5.5L13 8.5L10 11.5"/></symbol>
+<symbol id="i-region" viewBox="0 0 20 20"><path d="M3.5 6V4.5H5M8.25 4.5H11.75M15 4.5H16.5V6M16.5 8.5V11.5M16.5 14V15.5H15M11.75 15.5H8.25M5 15.5H3.5V14M3.5 11.5V8.5"/></symbol>
+<symbol id="i-save" viewBox="0 0 20 20"><path d="M10 3.5V12"/><path d="M6.5 8.5L10 12L13.5 8.5"/><path d="M4 13V15A1.5 1.5 0 0 0 5.5 16.5H14.5A1.5 1.5 0 0 0 16 15V13"/></symbol>
+<symbol id="i-screen" viewBox="0 0 20 20"><rect x="2.5" y="3.5" width="15" height="10" rx="1.5"/><path d="M7 16.5H13M10 13.5V16.5"/></symbol>
+<symbol id="i-scroll" viewBox="0 0 20 20"><path d="M4.5 8V5A1.5 1.5 0 0 1 6 3.5H14A1.5 1.5 0 0 1 15.5 5V8"/><path d="M10 6.5V16.5"/><path d="M6.5 13L10 16.5L13.5 13"/></symbol>
+<symbol id="i-select" viewBox="0 0 20 20"><path d="M5 3.5V15.5L8.2 12.4L10.4 16.9L12.3 16L10.2 11.6L14.6 11.4Z"/></symbol>
+<symbol id="i-step" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7"/><path d="M8.6 7.7L10.5 6.5V13.5"/></symbol>
+<symbol id="i-text" viewBox="0 0 20 20"><path d="M4.5 6V4.5H15.5V6"/><path d="M10 4.5V15.5"/><path d="M8 15.5H12"/></symbol>
+<symbol id="i-timer" viewBox="0 0 20 20"><circle cx="10" cy="11" r="6"/><path d="M10 8V11L12 12.5"/><path d="M8 2.75H12"/><path d="M15.2 5.3L16.2 4.3"/></symbol>
+<symbol id="i-trash" viewBox="0 0 20 20"><path d="M3.5 5.5H16.5"/><path d="M8 5.5V4A0.5 0.5 0 0 1 8.5 3.5H11.5A0.5 0.5 0 0 1 12 4V5.5"/><path d="M5 5.5L5.8 15.1A1.5 1.5 0 0 0 7.3 16.5H12.7A1.5 1.5 0 0 0 14.2 15.1L15 5.5"/><path d="M8.5 8.5V13.5M11.5 8.5V13.5"/></symbol>
+<symbol id="i-undo" viewBox="0 0 20 20"><path d="M7 8.5H12.5A3.5 3.5 0 0 1 12.5 15.5H9"/><path d="M10 5.5L7 8.5L10 11.5"/></symbol>
+<symbol id="i-window" viewBox="0 0 20 20"><rect x="3" y="4" width="14" height="12" rx="2"/><path d="M3 7.5H17"/><path d="M5.5 5.75H5.51M7.5 5.75H7.51"/></symbol>
+</svg>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav" id="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="#top" aria-label="Screepy, home"><img src="icon.svg" alt="" width="30" height="30">Screepy</a>
+    <button class="nav-toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav-links"><span></span><span></span></button>
+    <nav class="nav-links" id="nav-links" aria-label="Site">
+      <a href="#features">Features</a>
+      <a href="#install">Install</a>
+      <a href="#shortcuts">Shortcuts</a>
+      <a href="docs/index.html">Guide</a>
+      <a href="https://github.com/erencanucarr/screepy-mac">GitHub</a>
+      <a class="nav-cta" href="#install">Install</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+<section class="hero" id="top">
+  <div class="wrap">
+    <img class="hero-icon reveal" src="icon.svg" alt="The Screepy application icon" width="148" height="148">
+    <p class="hero-kicker reveal">Screepy for macOS</p>
+    <h1 class="reveal" style="--d: .05s">Press a key. Drag a box.<br><em>Done.</em></h1>
+    <p class="hero-sub reveal" style="--d: .1s">Screenshots, annotations, pins, scrolling captures, video and GIF recording, text recognition and QR codes. One overlay, one menu bar item, one command.</p>
+    <div class="hero-cta reveal" style="--d: .15s">
+      <a class="btn" href="#install">Install with Homebrew</a>
+      <a class="more" href="#features">See what it does</a>
+    </div>
+    <div class="brew reveal" style="--d: .2s">
+      <span class="prompt" aria-hidden="true">$</span>
+      <code id="brew-line">brew install --cask erencanucarr/tap/screepy</code>
+      <button class="copy" type="button" data-copy="brew install --cask erencanucarr/tap/screepy" aria-label="Copy the install command"><svg class="ic ic-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="ic ic-done" aria-hidden="true"><use href="#i-check"/></svg><span>Copy</span></button>
+    </div>
+    <p class="hero-note reveal" style="--d: .25s"><span>macOS 15 or newer</span><span>Apple Silicon</span><span>Free and open source, MIT</span></p>
+
+    <div class="stage reveal" style="--d: .1s" aria-hidden="true">
+      <div class="desk">
+        <div class="win a">
+          <div class="win-bar"><i></i><i></i><i></i></div>
+          <div class="win-body">
+            <div class="sk t"></div>
+            <div class="sk w90"></div>
+            <div class="sk w80"></div>
+            <div class="sk w60"></div>
+            <div class="sk-row"><b></b><b></b><b></b></div>
+            <div class="sk w80"></div>
+            <div class="sk w60"></div>
+          </div>
+        </div>
+        <div class="win b">
+          <div class="win-bar"><i></i><i></i><i></i></div>
+          <div class="win-body">
+            <div class="sk t"></div>
+            <div class="sk w80"></div>
+            <div class="sk w90"></div>
+            <div class="sk w60"></div>
+            <div class="sk w80"></div>
+            <div class="sk w90"></div>
+            <div class="sk w60"></div>
+            <div class="sk w80"></div>
+          </div>
+        </div>
+        <div class="sel">
+          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+          <div class="sel-size">640 × 368</div>
+          <div class="bar">
+            <span class="on"><svg class="ic"><use href="#i-region"/></svg></span>
+            <span><svg class="ic"><use href="#i-window"/></svg></span>
+            <span><svg class="ic"><use href="#i-screen"/></svg></span>
+            <hr>
+            <span class="on"><svg class="ic"><use href="#i-camera"/></svg></span>
+            <span><svg class="ic"><use href="#i-scroll"/></svg></span>
+            <span><svg class="ic"><use href="#i-record"/></svg></span>
+            <span><svg class="ic"><use href="#i-gif"/></svg></span>
+            <span><svg class="ic"><use href="#i-ocr"/></svg></span>
+            <span><svg class="ic"><use href="#i-qr"/></svg></span>
+            <hr>
+            <span><svg class="ic"><use href="#i-timer"/></svg></span>
+          </div>
+        </div>
+        <div class="desk-menubar">
+          Finder<span>File</span><span>Edit</span><span>View</span>
+          <div class="right"><div class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M3 21V7h4l2-3h6l2 3h4v14H3zM9 11h6v6H9z"/></svg></div><span>9:41</span></div>
+        </div>
+      </div>
+      <p class="stage-cap">An illustration of the capture overlay: a selection with handles and the capture bar, drawn with Screepy's own icons.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="features">
+  <div class="wrap">
+    <div class="head reveal">
+      <p class="eyebrow">Capture</p>
+      <h2>An area, a window, or the whole screen.</h2>
+      <p>The screen freezes the moment the overlay opens, so what you select is exactly what you get. A loupe follows the pointer for pixel-exact edges.</p>
+    </div>
+    <div class="trio">
+      <article class="tile reveal">
+        <div class="badge"><svg class="ic" aria-hidden="true"><use href="#i-region"/></svg></div>
+        <h3>Area</h3>
+        <p>Drag any rectangle, also across displays. Afterwards move it or resize it by its handles.</p>
+        <p class="keys">drag</p>
+      </article>
+      <article class="tile reveal" style="--d: .08s">
+        <div class="badge violet"><svg class="ic" aria-hidden="true"><use href="#i-window"/></svg></div>
+        <h3>Window</h3>
+        <p>The frame snaps to the window under the pointer. Click it, and only that window is captured.</p>
+        <p class="keys"><kbd>Space</kbd></p>
+      </article>
+      <article class="tile reveal" style="--d: .16s">
+        <div class="badge teal"><svg class="ic" aria-hidden="true"><use href="#i-screen"/></svg></div>
+        <h3>Screen</h3>
+        <p>A whole display, or every display in one image. <kbd>⌥</kbd><kbd>⇧</kbd><kbd>2</kbd> takes the screen under the pointer without the overlay.</p>
+        <p class="keys"><kbd>Tab</kbd> &nbsp; <kbd>⌘</kbd><kbd>A</kbd></p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="band dark" id="editor">
+  <div class="wrap split">
+    <div class="copyblock reveal">
+      <p class="eyebrow">Editor</p>
+      <h2>Annotate before the capture leaves the screen.</h2>
+      <p>Once an area is selected, the editor is already there. Draw on the frozen frame, then press <kbd>Enter</kbd>: the image is saved and on your clipboard.</p>
+      <ul class="ticks">
+        <li><svg class="ic" aria-hidden="true"><use href="#i-pen"/></svg><span><b>Ten tools.</b> Pen, highlighter, line, arrow, rectangle, ellipse, numbered steps, text, blur and redact.</span></li>
+        <li><svg class="ic" aria-hidden="true"><use href="#i-picker"/></svg><span><b>Colours and sizes.</b> Seven swatches, three stroke widths, a colour picker that reads any pixel.</span></li>
+        <li><svg class="ic" aria-hidden="true"><use href="#i-undo"/></svg><span><b>Undo and redo.</b> Every mark stays movable and deletable until you save.</span></li>
+        <li><svg class="ic" aria-hidden="true"><use href="#i-redact"/></svg><span><b>Hide secrets.</b> Pixelate a region or cover it with a solid block before it is shared.</span></li>
+      </ul>
+    </div>
+    <div class="canvas reveal" style="--d: .1s" aria-hidden="true">
+      <div class="shot">
+        <div class="lines"><b></b><b></b><b></b><b></b></div>
+        <div class="chart"><b style="height: 42%"></b><b style="height: 64%"></b><b style="height: 52%"></b><b style="height: 88%"></b><b style="height: 71%"></b></div>
+        <div class="m-hl"></div>
+        <div class="m-rect"></div>
+        <div class="m-blur"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <svg class="m-arrow" viewBox="0 0 100 100" preserveAspectRatio="none" fill="none" stroke="#F5A524" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6 L92 80" vector-effect="non-scaling-stroke"/><path d="M92 52 L92 80 L66 80" vector-effect="non-scaling-stroke"/></svg>
+        <div class="m-step one">1</div>
+        <div class="m-step two">2</div>
+      </div>
+      <div class="bar-row">
+        <div class="bar">
+          <span><svg class="ic"><use href="#i-pen"/></svg></span>
+          <span><svg class="ic"><use href="#i-highlighter"/></svg></span>
+          <span><svg class="ic"><use href="#i-line"/></svg></span>
+          <span class="on"><svg class="ic"><use href="#i-arrow"/></svg></span>
+          <span><svg class="ic"><use href="#i-rect"/></svg></span>
+          <span><svg class="ic"><use href="#i-ellipse"/></svg></span>
+          <span><svg class="ic"><use href="#i-step"/></svg></span>
+          <span><svg class="ic"><use href="#i-text"/></svg></span>
+          <span><svg class="ic"><use href="#i-blur"/></svg></span>
+          <span><svg class="ic"><use href="#i-redact"/></svg></span>
+          <hr>
+          <span><i class="sw" style="background: #E5484D"></i></span>
+          <span><i class="sw ring" style="background: #F5A524"></i></span>
+          <span><i class="sw" style="background: #3DBE6B"></i></span>
+          <hr>
+          <span><svg class="ic"><use href="#i-undo"/></svg></span>
+          <span><svg class="ic"><use href="#i-redo"/></svg></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="more">
+  <div class="wrap">
+    <div class="head reveal">
+      <p class="eyebrow">And more</p>
+      <h2>Six kinds of capture. One overlay.</h2>
+      <p>Press <kbd>R</kbd> in the overlay to step from photo to scrolling capture, video, GIF, text and QR. Each kind also has its own command.</p>
+    </div>
+    <div class="bento">
+      <article class="tile wide reveal">
+        <div class="badge red"><svg class="ic" aria-hidden="true"><use href="#i-record"/></svg></div>
+        <h3>Video and GIF, with sound.</h3>
+        <p>Record an area, a window or a screen as MP4 (H.264) or as a GIF. Video takes the sound your Mac plays and, when you switch it on, your microphone, mixed into one track. The rest of the display dims so you see what is being recorded.</p>
+        <div class="art" aria-hidden="true">
+          <div class="rec">
+            <div class="area"></div>
+            <div class="pill"><i class="dot"></i>00:12<svg class="ic"><use href="#i-audio"/></svg><svg class="ic"><use href="#i-mic"/></svg></div>
+          </div>
+        </div>
+      </article>
+      <article class="tile wide reveal" style="--d: .08s">
+        <div class="badge green"><svg class="ic" aria-hidden="true"><use href="#i-ocr"/></svg></div>
+        <h3>Text, read by Vision.</h3>
+        <p>Select anything on screen and get its text. Recognition runs on your Mac with Apple's Vision framework; select words, a line or everything, and copy.</p>
+        <div class="art" aria-hidden="true">
+          <div class="ocr">
+            The quick brown fox <mark>jumps over the lazy dog</mark> and keeps running.
+            <br><span class="copied"><svg class="ic"><use href="#i-check"/></svg>Copied</span>
+          </div>
+        </div>
+      </article>
+      <article class="tile reveal">
+        <div class="badge orange"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg></div>
+        <h3>Pins.</h3>
+        <p>Keep any image floating above your windows. Zoom it, fade it, drag it, or let clicks pass through it.</p>
+        <div class="art" aria-hidden="true"><div class="pinart"><div class="card one"></div><div class="card two"></div></div></div>
+      </article>
+      <article class="tile reveal" style="--d: .08s">
+        <div class="badge teal"><svg class="ic" aria-hidden="true"><use href="#i-scroll"/></svg></div>
+        <h3>Scrolling capture.</h3>
+        <p>Select the part that scrolls and scroll down. Screepy stitches the frames into one tall image as you go.</p>
+        <div class="art" aria-hidden="true"><div class="scrollart"><b></b><b></b><b></b><b></b><b class="cut"></b><b></b><b></b><b></b><b></b><b class="cut"></b><b></b><b></b><b></b><b></b><b></b><b></b></div></div>
+      </article>
+      <article class="tile reveal" style="--d: .16s">
+        <div class="badge violet"><svg class="ic" aria-hidden="true"><use href="#i-qr"/></svg></div>
+        <h3>QR codes.</h3>
+        <p>Drag a box around a code on screen and its content is on your clipboard.</p>
+        <div class="art" aria-hidden="true"><div class="qrart"><svg class="ic"><use href="#i-qr"/></svg></div></div>
+      </article>
+      <article class="tile wide reveal">
+        <div class="badge ink"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg></div>
+        <h3>Lives in the menu bar.</h3>
+        <p>No Dock icon and no window to manage. The menu bar item holds every kind of capture, your pins, the settings file, the log and start at login.</p>
+        <div class="art" aria-hidden="true">
+          <ul class="menu">
+            <li class="on">Capture Area or Window</li>
+            <li>Capture Screen</li>
+            <li>Capture All Screens</li>
+            <li class="sep"></li>
+            <li>Scrolling Capture</li>
+            <li>Record Video</li>
+            <li>Record GIF</li>
+            <li>Read Text</li>
+            <li>Read QR Code</li>
+          </ul>
+        </div>
+      </article>
+      <article class="tile wide reveal" style="--d: .08s">
+        <div class="badge"><svg class="ic" aria-hidden="true"><use href="#i-open"/></svg></div>
+        <h3>A command for everything.</h3>
+        <p>One binary: a daemon inside <code>Screepy.app</code> and thin commands that talk to it. Bind them to keys, call them from scripts, capture a covered window to standard output.</p>
+        <div class="term" aria-hidden="true">
+          <div class="term-bar"><i></i><i></i><i></i></div>
+          <pre>screepy record --mode window
+screepy stop
+screepy window --title Notes -o notes.png
+screepy pin ~/Pictures/map.png</pre>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="install">
+  <div class="wrap">
+    <div class="head reveal">
+      <p class="eyebrow">Install</p>
+      <h2>Three lines in Terminal.</h2>
+      <p>Screepy is distributed with Homebrew only, from its own tap. There is no disk image and no updater of its own: <code>brew upgrade</code> is the update.</p>
+    </div>
+    <ol class="steps">
+      <li class="step reveal">
+        <h3>Add the tap</h3>
+        <p>Tell Homebrew where the Screepy cask lives.</p>
+        <div class="cmd"><code>brew tap erencanucarr/tap</code><button class="copy" type="button" data-copy="brew tap erencanucarr/tap" aria-label="Copy"><svg class="ic ic-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="ic ic-done" aria-hidden="true"><use href="#i-check"/></svg></button></div>
+      </li>
+      <li class="step reveal" style="--d: .08s">
+        <h3>Trust it</h3>
+        <p>Homebrew 6 and newer install from a tap outside the official ones only after it was trusted. Older versions do not know this command and do not need it.</p>
+        <div class="cmd"><code>brew trust --tap erencanucarr/tap</code><button class="copy" type="button" data-copy="brew trust --tap erencanucarr/tap" aria-label="Copy"><svg class="ic ic-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="ic ic-done" aria-hidden="true"><use href="#i-check"/></svg></button></div>
+      </li>
+      <li class="step reveal" style="--d: .16s">
+        <h3>Install</h3>
+        <p>Puts <code>Screepy.app</code> into <code>/Applications</code> and links the <code>screepy</code> command, its man pages and shell completions.</p>
+        <div class="cmd"><code>brew install --cask erencanucarr/tap/screepy</code><button class="copy" type="button" data-copy="brew install --cask erencanucarr/tap/screepy" aria-label="Copy"><svg class="ic ic-copy" aria-hidden="true"><use href="#i-copy"/></svg><svg class="ic ic-done" aria-hidden="true"><use href="#i-check"/></svg></button></div>
+      </li>
+    </ol>
+
+    <div class="specs">
+      <div class="spec reveal"><b>macOS 15</b><span>Sequoia or newer</span></div>
+      <div class="spec reveal" style="--d: .05s"><b>Apple Silicon</b><span>arm64 only, no Intel build</span></div>
+      <div class="spec reveal" style="--d: .1s"><b>Homebrew</b><span>the only way it is distributed</span></div>
+      <div class="spec reveal" style="--d: .15s"><b>MIT</b><span>free and open source</span></div>
+    </div>
+
+    <div class="panel callout reveal" style="margin-top: 20px">
+      <h3>macOS asks for permission again after every update.</h3>
+      <p>Screepy needs the Screen Recording permission, and the Microphone when you record your voice. It is signed ad hoc, without an Apple Developer ID, so macOS treats every update as a new application and asks again.</p>
+    </div>
+    <p class="note"><a class="more" href="docs/getting-started.html">Installation, permissions and the first capture</a></p>
+  </div>
+</section>
+
+<section class="band" id="shortcuts">
+  <div class="wrap">
+    <div class="head reveal">
+      <p class="eyebrow">Shortcuts</p>
+      <h2>Two keys to remember.</h2>
+      <p>Screepy registers two global shortcuts itself. Inside the overlay, the editor and pins, everything has a single key.</p>
+    </div>
+    <div class="hotkeys">
+      <div class="hotkey reveal">
+        <div class="caps"><kbd>⌥<small>option</small></kbd><kbd>⇧<small>shift</small></kbd><kbd>1</kbd></div>
+        <h3>Open the overlay</h3>
+        <p>Drag an area, click a window, or press Enter for the screen.</p>
+      </div>
+      <div class="hotkey reveal" style="--d: .08s">
+        <div class="caps"><kbd>⌥<small>option</small></kbd><kbd>⇧<small>shift</small></kbd><kbd>2</kbd></div>
+        <h3>Capture the screen</h3>
+        <p>Saves and copies the screen under the pointer, without the overlay.</p>
+      </div>
+    </div>
+    <p class="note"><a class="more" href="docs/shortcuts.html">All keyboard shortcuts</a></p>
+  </div>
+</section>
+
+<section class="band alt" id="guide">
+  <div class="wrap">
+    <div class="head reveal">
+      <p class="eyebrow">Guide</p>
+      <h2>Everything else is in the guide.</h2>
+      <p>Every command, every shortcut and every setting, one topic per page, with a search box.</p>
+    </div>
+    <div class="topics three">
+      <a class="topic reveal" href="docs/getting-started.html"><span class="badge"><svg class="ic" aria-hidden="true"><use href="#i-save"/></svg></span><b>Getting started</b><span>Install, permissions, the first capture, updating.</span></a>
+      <a class="topic reveal" style="--d: .05s" href="docs/capture.html"><span class="badge violet"><svg class="ic" aria-hidden="true"><use href="#i-region"/></svg></span><b>Capture and editor</b><span>Modes, kinds, delay and the annotation tools.</span></a>
+      <a class="topic reveal" style="--d: .1s" href="docs/recording.html"><span class="badge red"><svg class="ic" aria-hidden="true"><use href="#i-record"/></svg></span><b>Recording</b><span>Video and GIF, system sound and microphone.</span></a>
+      <a class="topic reveal" href="docs/text-qr.html"><span class="badge green"><svg class="ic" aria-hidden="true"><use href="#i-ocr"/></svg></span><b>Text and QR codes</b><span>Text recognition with Vision, languages, QR.</span></a>
+      <a class="topic reveal" style="--d: .05s" href="docs/pins.html"><span class="badge orange"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg></span><b>Pins</b><span>Images that float above your windows.</span></a>
+      <a class="topic reveal" style="--d: .1s" href="docs/scrolling.html"><span class="badge teal"><svg class="ic" aria-hidden="true"><use href="#i-scroll"/></svg></span><b>Scrolling capture</b><span>One tall image of a long page.</span></a>
+      <a class="topic reveal" href="docs/commands.html"><span class="badge ink"><svg class="ic" aria-hidden="true"><use href="#i-open"/></svg></span><b>Command line</b><span>Every command, the environment, the files.</span></a>
+      <a class="topic reveal" style="--d: .05s" href="docs/configuration.html"><span class="badge"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg></span><b>Configuration</b><span>All 35 settings, the theme and the default file.</span></a>
+      <a class="topic reveal" style="--d: .1s" href="docs/troubleshooting.html"><span class="badge red"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></span><b>Troubleshooting</b><span>Permissions, Gatekeeper, updates, reports.</span></a>
+    </div>
+    <div class="hero-cta reveal" style="margin-top: 44px">
+      <a class="btn" href="docs/index.html">Read the guide</a>
+    </div>
+  </div>
+</section>
+
+<section class="closing">
+  <div class="wrap">
+    <img class="reveal" src="icon.svg" alt="" width="108" height="108">
+    <h2 class="reveal">Get Screepy.</h2>
+    <p class="reveal">Free and open source. Installed in three lines.</p>
+    <div class="hero-cta reveal">
+      <a class="btn" href="#install">Install with Homebrew</a>
+      <a class="more" href="https://github.com/erencanucarr/screepy-mac">View the source on GitHub</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>Screepy is signed ad hoc and not notarized; macOS asks for the Screen Recording and Microphone permissions again after every update. The pictures on this site are illustrations drawn in HTML and CSS with Screepy's own icons, not screenshots.</p>
+    <div class="foot-cols">
+      <div>
+        <h4>Screepy for macOS</h4>
+        <ul>
+          <li><a href="#features">Features</a></li>
+          <li><a href="#install">Install</a></li>
+          <li><a href="#shortcuts">Shortcuts</a></li>
+          <li><a href="docs/index.html">Guide</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Guide</h4>
+        <ul>
+          <li><a href="docs/getting-started.html">Getting started</a></li>
+          <li><a href="docs/shortcuts.html">Keyboard shortcuts</a></li>
+          <li><a href="docs/commands.html">Command line</a></li>
+          <li><a href="docs/configuration.html">Configuration</a></li>
+          <li><a href="docs/troubleshooting.html">Troubleshooting</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Project</h4>
+        <ul>
+          <li><a href="https://github.com/erencanucarr/screepy-mac">GitHub repository</a></li>
+          <li><a href="https://github.com/erencanucarr/screepy-mac/issues">Issues</a></li>
+          <li><a href="https://github.com/erencanucarr/screepy-mac/blob/main/CHANGELOG.md">Changelog</a></li>
+          <li><a href="https://github.com/erencanucarr/screepy-mac/blob/main/LICENSE">MIT licence</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Screepy for Linux</h4>
+        <ul>
+          <li><a href="https://erencanucarr.github.io/screepy/">Guide</a></li>
+          <li><a href="https://github.com/erencanucarr/screepy">GitHub repository</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-end">
+      <span>Released under the MIT licence.</span>
+      <span>Inter and JetBrains Mono are licensed under the SIL Open Font License 1.1.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="site.js"></script>
+</body>
+</html>

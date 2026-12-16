@@ -1,0 +1,58 @@
+# Changelog
+
+Versions of the macOS port. They are independent of the Linux versions; `UPSTREAM.md` names
+the Linux commit the core was ported from.
+
+## 0.1.0 - 2026-12-16
+
+The first release: screepy for macOS 15 or newer on Apple Silicon, installed with Homebrew.
+Ported from screepy 0.1.15 for Wayland (`34d07f6`).
+
+### Capturing
+
+- Screenshots of an area, a window or a screen from a frozen overlay, with a loupe, a delay
+  and selection across displays; `screen` and `screen --all` without the overlay.
+- Annotation editor: pen, highlighter, line, arrow, rectangle, ellipse, numbered steps, text,
+  blur and redact, with undo and a colour picker.
+- Video (MP4, H.264) and GIF recording of an area, a window or a screen, with system sound
+  and the microphone mixed into one track, a highlight around the recorded area and a
+  countdown.
+- Scrolling screenshots stitched while you scroll.
+- Text recognition and QR codes with the Vision framework.
+- Result card with drag and drop, pinned images that float above other windows, and a
+  clipboard that can be put back.
+- `window` captures one window, even a covered one, for scripts.
+- A recording that is still running when Screepy quits or restarts is finished, copied to the
+  clipboard and announced by a notification.
+
+### Application
+
+- A menu bar item with every capture kind, the pinned images, the settings file, the log,
+  start at login and the version.
+- Global shortcuts: `option+shift+1` opens the overlay, `option+shift+2` captures the
+  screen; both can be changed under `[keys]`.
+- English and Turkish interface, light and dark appearance, the Linux theme settings.
+
+### Command line
+
+- The Linux commands, with the daemon inside `Screepy.app`: `open`, `screen`, `scroll`,
+  `record`, `gif`, `text`, `qr`, `stop`, `cancel`, `capture`, `mode`, `pin`, `unpin-all`,
+  `restore-clipboard`, `window`, `reload`, `ping`, `quit`.
+- `service enable|disable|status` starts Screepy at login.
+- `setup` prints the shortcuts, how to free the macOS screenshot shortcuts and examples for
+  skhd, Raycast and the Shortcuts app.
+- `log --report` prints a report for a bug report, without the home directory and user
+  name.
+- `config`, `config check` and `config path`; `config` uses `$VISUAL` or `$EDITOR` when set.
+- `restart` replaces a daemon left running from another version.
+- Completions for bash, zsh and fish, and man pages.
+
+### Known limits
+
+- Screepy is signed ad hoc and not notarized. macOS asks for the Screen Recording and
+  Microphone permissions again after every update.
+- `video.quality` has little effect: VideoToolbox does not hold the bit rate it is given on
+  very busy pictures. Ordinary screen content stays small at every setting.
+- Text recognition uses Vision only; `ocr.engine = "tesseract"` and `"paddle"` fall back to
+  it.
+- During a recording the menu bar item can hide behind the notch on a crowded menu bar.

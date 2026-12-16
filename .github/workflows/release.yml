@@ -1,0 +1,73 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: build, test and publish for Apple Silicon
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v5
+      - name: Runner architecture
+        run: test "$(uname -m)" = arm64
+      - name: Toolchain
+        run: rustup show active-toolchain || rustup toolchain install
+      - name: Metal compiler
+        run: |
+          printf 'float probe() { return 0.0; }\n' >"$RUNNER_TEMP/probe.metal"
+          if ! xcrun metal -c "$RUNNER_TEMP/probe.metal" -o "$RUNNER_TEMP/probe.air" 2>/dev/null; then
+            xcodebuild -downloadComponent MetalToolchain
+            xcrun metal -c "$RUNNER_TEMP/probe.metal" -o "$RUNNER_TEMP/probe.air"
+          fi
+      - name: Format
+        run: cargo fmt --all --check
+      - name: Clippy
+        run: cargo clippy --locked --all-targets -- -D warnings
+      - name: Test
+        run: cargo test --locked --features screepy-mac/test-support
+      - name: Build, bundle, sign ad hoc and archive
+        run: tools/release.sh "$GITHUB_REF_NAME"
+      - name: Release notes
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          awk -v head="## $version " '
+            index($0, head) == 1 { on = 1; next }
+            on && /^## / { exit }
+            on { print }
+          ' CHANGELOG.md >dist/notes.md
+          test -s dist/notes.md
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          gh release create "$GITHUB_REF_NAME" \
+            "dist/Screepy-$version-arm64.zip" \
+            "dist/Screepy-$version-arm64.zip.sha256" \
+            dist/screepy.rb \
+            --verify-tag \
+            --title "Screepy $version" \
+            --notes-file dist/notes.md
+      - name: Cask for the tap
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          {
+            echo "### Casks/screepy.rb for erencanucarr/homebrew-tap"
+            echo
+            echo "SHA-256: \`$(cut -d ' ' -f 1 "dist/Screepy-$version-arm64.zip.sha256")\`"
+            echo
+            echo '```ruby'
+            cat dist/screepy.rb
+            echo '```'
+          } >>"$GITHUB_STEP_SUMMARY"
+          cat dist/screepy.rb
