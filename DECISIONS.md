@@ -26,7 +26,7 @@ Design questions of the port and their answers. Three states:
 
 | # | Question | Assumption | Where it shows |
 | --- | --- | --- | --- |
-| 2 | Minimum macOS | 15 | `LSMinimumSystemVersion` in `bundle/Info.plist`, `depends_on macos: :sequoia` in the cask. CI builds on the `macos-26` runner, the system the tests ran on |
+| 2 | Minimum macOS | 15 | `LSMinimumSystemVersion` in `bundle/Info.plist`, `depends_on macos: :sequoia` in the cask. CI builds on the `macos-15` runner, the oldest supported system |
 | 6 | CLI and daemon model | Kept: one binary, `screepy daemon` plus thin clients over a Unix socket | `screepy_core::ipc` |
 | 9 | Config location | `~/Library/Application Support/screepy/config.toml`; an absolute `$XDG_CONFIG_HOME` wins when set | `Config::dir` in `crates/screepy-core/src/config.rs` |
 | - | Log location | `~/Library/Logs/screepy/screepy.log` | `files::log_dir` in `crates/screepy-core/src/files.rs` |
