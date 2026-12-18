@@ -3,7 +3,7 @@
 Versions of the macOS port. They are independent of the Linux versions; `UPSTREAM.md` names
 the Linux commit the core was ported from.
 
-## Unreleased
+## 0.1.1 - 2026-12-18
 
 ### Added
 

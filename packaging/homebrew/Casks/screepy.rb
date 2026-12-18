@@ -1,5 +1,5 @@
 cask "screepy" do
-  version "0.1.0"
+  version "0.1.1"
   sha256 "0000000000000000000000000000000000000000000000000000000000000000"
 
   url "https://github.com/erencanucarr/screepy-mac/releases/download/v#{version}/Screepy-#{version}-arm64.zip"
