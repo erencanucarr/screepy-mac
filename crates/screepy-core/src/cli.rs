@@ -299,8 +299,8 @@ fn shortcuts() -> String {
 
 const ENVIRONMENT: &str =
     "  SCREEPY_APPEARANCE   light or dark; overrides the appearance setting and the system
-  LC_ALL, LC_MESSAGES, LANG
-                       interface language (en, tr); unset, the system language is used
+  LC_ALL, LC_MESSAGES  interface language (en, tr); unset, the system language is used
+  LANG                 interface language when the system names none
   XDG_CONFIG_HOME      when absolute, the config is read from $XDG_CONFIG_HOME/screepy
   VISUAL, EDITOR       editor for `screepy config`; unset, the default text editor opens";
 

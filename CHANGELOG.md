@@ -3,6 +3,14 @@
 Versions of the macOS port. They are independent of the Linux versions; `UPSTREAM.md` names
 the Linux commit the core was ported from.
 
+## Unreleased
+
+### Fixed
+
+- Screepy follows the macOS interface language. A Mac in English with the region set to
+  Turkey showed Screepy in Turkish, because macOS sets `LANG` from the region; `LANG` is now
+  used only when the system names no language, and `LC_ALL` or `LC_MESSAGES` still override it.
+
 ## 0.1.0 - 2026-12-16
 
 The first release: screepy for macOS 15 or newer on Apple Silicon, installed with Homebrew.

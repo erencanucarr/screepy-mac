@@ -157,12 +157,15 @@ pub fn lang_from(locale: &str) -> &'static str {
     if locale.starts_with("tr") { "tr" } else { "en" }
 }
 
-fn locale() -> String {
-    ["LC_ALL", "LC_MESSAGES", "LANG"]
-        .iter()
+fn env_locale(keys: &[&str]) -> String {
+    keys.iter()
         .filter_map(|k| std::env::var(k).ok())
-        .find(|v| !v.is_empty())
+        .find(|v| names_language(v))
         .unwrap_or_default()
+}
+
+fn locale() -> String {
+    env_locale(&["LC_ALL", "LC_MESSAGES", "LANG"])
 }
 
 pub fn for_lang(lang: &str) -> &'static Strings {
@@ -171,19 +174,23 @@ pub fn for_lang(lang: &str) -> &'static Strings {
 
 static CURRENT: OnceLock<&'static Strings> = OnceLock::new();
 
-// C and POSIX name no language; a terminal or LaunchServices may set them for any user.
-fn chosen<'a>(env: &'a str, system: &'a str) -> &'a str {
-    let name = env.split(['.', '@']).next().unwrap_or_default();
-    if env.is_empty() || name == "C" || name == "POSIX" {
-        system
-    } else {
-        env
-    }
+fn names_language(locale: &str) -> bool {
+    let name = locale.split(['.', '@']).next().unwrap_or_default();
+    !name.is_empty() && name != "C" && name != "POSIX"
+}
+
+// LaunchServices and Terminal set LANG from the region, not the interface language.
+fn chosen<'a>(explicit: &'a str, system: &'a str, lang: &'a str) -> &'a str {
+    [explicit, system, lang]
+        .into_iter()
+        .find(|l| names_language(l))
+        .unwrap_or_default()
 }
 
 pub fn init(system: &str) {
-    let env = locale();
-    let _ = CURRENT.set(for_lang(lang_from(chosen(&env, system))));
+    let explicit = env_locale(&["LC_ALL", "LC_MESSAGES"]);
+    let lang = env_locale(&["LANG"]);
+    let _ = CURRENT.set(for_lang(lang_from(chosen(&explicit, system, &lang))));
 }
 
 pub fn t() -> &'static Strings {
@@ -572,12 +579,21 @@ mod tests {
 
     #[test]
     fn c_and_posix_locales_defer_to_the_system() {
-        assert_eq!(chosen("C.UTF-8", "tr-TR"), "tr-TR");
-        assert_eq!(chosen("C", "tr-TR"), "tr-TR");
-        assert_eq!(chosen("POSIX", "tr-TR"), "tr-TR");
-        assert_eq!(chosen("", "tr-TR"), "tr-TR");
-        assert_eq!(chosen("en_US.UTF-8", "tr-TR"), "en_US.UTF-8");
-        assert_eq!(chosen("C.UTF-8", ""), "");
+        assert_eq!(chosen("C.UTF-8", "tr-TR", ""), "tr-TR");
+        assert_eq!(chosen("C", "tr-TR", ""), "tr-TR");
+        assert_eq!(chosen("POSIX", "tr-TR", ""), "tr-TR");
+        assert_eq!(chosen("", "tr-TR", ""), "tr-TR");
+        assert_eq!(chosen("C.UTF-8", "", "C"), "");
+        assert!(!names_language("C@euro"));
+        assert!(names_language("tr_TR.UTF-8"));
+    }
+
+    #[test]
+    fn system_language_outranks_lang_but_not_lc_variables() {
+        assert_eq!(chosen("", "en-US", "tr_TR.UTF-8"), "en-US");
+        assert_eq!(lang_from(chosen("", "en-TR", "tr_TR.UTF-8")), "en");
+        assert_eq!(chosen("en_US.UTF-8", "tr-TR", "tr_TR.UTF-8"), "en_US.UTF-8");
+        assert_eq!(chosen("", "", "tr_TR.UTF-8"), "tr_TR.UTF-8");
     }
 
     #[test]
