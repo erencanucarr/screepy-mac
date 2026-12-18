@@ -59,6 +59,7 @@ What can be checked from Linux:
 | `…/src/overlay.rs` | The selection overlay as a pure state machine (`Model`): phases, modes, drag and handles, keys, loupe placement, bar state, the capture `Plan` |
 | `…/src/config.rs`, `config/` | TOML config, defaults, clamping, settings table, `check`, `template`; `file`: check report, template creation, polling watcher |
 | `…/src/keys.rs` | Shortcut strings (`option+shift+1`): parsing, display, slots |
+| `…/src/takeover.rs` | Who answers cmd+shift+3, 4 and 5 (macOS, nobody, Screepy) from macOS's symbolic hot keys, and writing them into `[keys]` without losing the file's comments |
 | `…/src/theme.rs` | Ecu Slate tokens (light/dark), metrics, inks, strokes, overrides, `Theme::resolve_with` |
 | `…/src/i18n.rs` | `Strings` tables, English and Turkish; `init(system_locale)`, environment variables override |
 | `…/src/ipc/` | `Command`, `Reply` (wire format), `parse_args`, `socket_path`; `server` (lock, accept loop, handler as a parameter), `client` (daemon starter as a parameter, stale version warning), `scratch` |
@@ -88,6 +89,7 @@ What can be checked from Linux:
 | `…/platform/displays.rs` | Active displays (`CGDisplayBounds`, pixel size from the display mode), pointer position, on-screen window list |
 | `…/platform/capture.rs` | ScreenCaptureKit screenshots: BGRA frames of every display with a cached `SCShareableContent`; the RGBA helpers of the spikes |
 | `…/platform/status_item.rs` | `NSStatusItem` with an `NSMenu`; the template image from `assets/logo/MenuBarTemplate*.png`; picks arrive as ids |
+| `…/platform/shortcuts.rs` | Reads macOS's own screenshot shortcuts from `com.apple.symbolichotkeys` |
 | `…/platform/hotkey.rs`, `keycodes.rs` | Carbon `RegisterEventHotKey` (hand-written FFI); virtual key codes and modifier bits (pure, tested) |
 | `…/platform/window.rs` | `NSWindow` behind a `raw-window-handle`: window number, level, `fill_screen` (drops the Titled bit, frame = screen frame) |
 | `…/platform/launch.rs`, `signals.rs` | Starting the daemon and a text editor with `/usr/bin/open`; SIGINT/SIGTERM/SIGHUP |
@@ -101,7 +103,7 @@ What can be checked from Linux:
 | `…/platform/writer.rs` | `AVAssetWriter`: H.264 with an average bit rate and a hard limit, one AAC track (the system sound as it arrives, or the mix of system sound and microphone from `record/mix.rs`), end time of the last frame |
 | `…/platform/mic.rs` | Microphone authorization status and request |
 | `…/platform/runloop.rs`, `reply.rs` | Run loop helpers of the spikes; completion handler plumbing (channel wait with a timeout, `NSError` text) |
-| `…/src/ui/` (feature `ui`) | GPUI side, no objc2: `editor` (annotation painting and the edit bar inside the overlay), `card` (result card window), `pin` (one window per pinned image), `record` (recording indicator and spotlight windows), `scroll` (scrolling capture control and outline), `overlay` (one `SurfaceView` per display over a shared `Model`), `widgets` (toolbar, buttons, pill, tooltip), `permission`, `panel::overlay_options`, `assets` (SVG icons), `style` |
+| `…/src/ui/` (feature `ui`) | GPUI side, no objc2: `editor` (annotation painting and the edit bar inside the overlay), `card` (result card window), `pin` (one window per pinned image), `record` (recording indicator and spotlight windows), `scroll` (scrolling capture control and outline), `overlay` (one `SurfaceView` per display over a shared `Model`), `widgets` (toolbar, buttons, pill, tooltip), `permission`, `shortcuts` (who answers cmd+shift+3, 4 and 5), `panel::overlay_options`, `assets` (SVG icons), `style` |
 | `…/examples/spike*.rs` | Phase 0 spikes |
 | `assets/icons/` | SVG icons copied from the Linux repository |
 | `bundle/` | `Info.plist`, `entitlements.plist` |

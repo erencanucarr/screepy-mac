@@ -189,17 +189,19 @@
 <p>Set them under <a href="configuration.html#cfg-keys-open"><code>[keys]</code></a>; an empty string turns one off. The daemon picks the change up when the file is saved.</p>
 <div class="term"><pre>[keys]
 open = "option+shift+1"
-screen = "option+shift+2"</pre></div>
+screen = "option+shift+2"
+record = ""</pre></div>
 <p>If another application already holds a shortcut, Screepy says so in a notification and in <code>screepy log</code>.</p>
 
 <h2 id="system-keys">Using ⌘⇧3, ⌘⇧4 and ⌘⇧5</h2>
-<p>macOS answers these itself. To hand them to Screepy:</p>
+<p>macOS answers these itself. Choose <em>Keyboard Shortcuts…</em> in the menu bar item; Screepy also shows this window once, at its first start. It lists who answers each of the three keys, opens Keyboard settings, notices when you turn macOS's rows off, and then gives the keys to Screepy: <kbd>⌘</kbd><kbd>⇧</kbd><kbd>3</kbd> the screen under the pointer, <kbd>⌘</kbd><kbd>⇧</kbd><kbd>4</kbd> the overlay, <kbd>⌘</kbd><kbd>⇧</kbd><kbd>5</kbd> a video recording. It writes them under <code>[keys]</code> and keeps the file's comments.</p>
+<p>To do the same by hand:</p>
 <ol class="walk">
   <li><h3>Open the Screenshots shortcuts</h3><p>System Settings &gt; Keyboard &gt; Keyboard Shortcuts… &gt; Screenshots.</p></li>
   <li><h3>Untick the three rows</h3><p>"Save picture of screen as a file" (<kbd>⌘</kbd><kbd>⇧</kbd><kbd>3</kbd>), "Save picture of selected area as a file" (<kbd>⌘</kbd><kbd>⇧</kbd><kbd>4</kbd>) and "Screenshot and recording options" (<kbd>⌘</kbd><kbd>⇧</kbd><kbd>5</kbd>). The "Copy picture …" rows use <kbd>⌃</kbd> as well and can stay.</p></li>
-  <li><h3>Set the keys</h3><p>For example <code>open = "cmd+shift+4"</code> and <code>screen = "cmd+shift+3"</code> under <code>[keys]</code>.</p></li>
+  <li><h3>Set the keys</h3><p><code>screen = "cmd+shift+3"</code>, <code>open = "cmd+shift+4"</code> and <code>record = "cmd+shift+5"</code> under <code>[keys]</code>.</p></li>
 </ol>
-<p>Screepy cannot see whether they are off. While one is still on, macOS answers first, and <code>screepy log</code> shows a warning that names the shortcut.</p>
+<p>While one is still on, macOS answers first; Screepy says so in a notification and in <code>screepy log</code>.</p>
 
 <h2 id="other">Keys for the other commands</h2>
 <p><code>record</code>, <code>gif</code>, <code>scroll</code>, <code>text</code> and <code>qr</code> have no shortcut of their own; the menu bar item lists them. To put them on keys, let a launcher such as skhd, Raycast or the Shortcuts app run the commands. <code>screepy setup</code> prints ready-made examples for all three, with the full path of <code>screepy</code>, since launchers do not read your shell's <code>PATH</code>.</p>

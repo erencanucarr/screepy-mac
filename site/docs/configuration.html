@@ -305,11 +305,15 @@ accent = "#5FB3C8"</pre></div>
       <div class="group-head"><h3>Shortcuts</h3><span><code>[keys]</code></span></div>
       <div class="setting" id="cfg-keys-open">
         <div class="k"><code>keys.open</code><span class="def">default <code>"option+shift+1"</code></span><span class="vals">modifiers + key</span></div>
-        <div class="d"><p>Global shortcut that opens the capture overlay. Write modifiers and one key joined by <code>+</code>: <code>ctrl</code>, <code>option</code>, <code>shift</code>, <code>cmd</code>, then a letter, a digit, <code>f1</code>–<code>f12</code>, <code>space</code>, <code>tab</code>, <code>return</code> or <code>escape</code>. A shortcut needs <code>ctrl</code>, <code>option</code> or <code>cmd</code>, or it would take the key from typing. An empty string turns the shortcut off.</p><p>macOS keeps <code>cmd+shift+3</code>, <code>4</code> and <code>5</code> for itself unless you turn them off under System Settings &gt; Keyboard &gt; Keyboard Shortcuts &gt; Screenshots; <code>screepy setup</code> prints the steps. While one is still on, macOS answers first and <code>screepy log</code> shows a warning that names the shortcut.</p></div>
+        <div class="d"><p>Global shortcut that opens the capture overlay. Write modifiers and one key joined by <code>+</code>: <code>ctrl</code>, <code>option</code>, <code>shift</code>, <code>cmd</code>, then a letter, a digit, <code>f1</code>–<code>f12</code>, <code>space</code>, <code>tab</code>, <code>return</code> or <code>escape</code>. A shortcut needs <code>ctrl</code>, <code>option</code> or <code>cmd</code>, or it would take the key from typing. An empty string turns the shortcut off.</p><p>macOS keeps <code>cmd+shift+3</code>, <code>4</code> and <code>5</code> for itself unless you turn them off under System Settings &gt; Keyboard &gt; Keyboard Shortcuts &gt; Screenshots. Choose <em>Keyboard shortcuts…</em> in the menu bar item: Screepy shows which of them macOS still answers, opens Keyboard settings, and once they are off puts <code>keys.screen</code>, <code>keys.open</code> and <code>keys.record</code> on them. While one is still on, macOS answers first and Screepy says so in a notification.</p></div>
       </div>
       <div class="setting" id="cfg-keys-screen">
         <div class="k"><code>keys.screen</code><span class="def">default <code>"option+shift+2"</code></span><span class="vals">modifiers + key</span></div>
         <div class="d"><p>Global shortcut that saves and copies the screen under the pointer, without the overlay. Written like <code>keys.open</code>; an empty string turns it off.</p></div>
+      </div>
+      <div class="setting" id="cfg-keys-record">
+        <div class="k"><code>keys.record</code><span class="def">not set by default</span><span class="vals">modifiers + key</span></div>
+        <div class="d"><p>Global shortcut that opens the overlay for a video recording, like <code>screepy record</code>; pressed while a recording runs, it stops it. Written like <code>keys.open</code>. <em>Keyboard shortcuts…</em> sets it to <code>cmd+shift+5</code>.</p></div>
       </div>
     </div>
 
@@ -502,6 +506,9 @@ accent = "#5FB3C8"</pre></div>
 
 # Global shortcut that captures the screen under the pointer; "" turns it off.
 # screen = "option+shift+2"
+
+# Global shortcut that opens the overlay for a video recording; "" leaves it unset.
+# record = ""
 
 [theme]
 # Fonts, sizes and editor colours, for the light and the dark appearance alike.

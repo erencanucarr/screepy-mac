@@ -283,6 +283,7 @@ impl Default for Delay {
 pub struct Keys {
     pub open: String,
     pub screen: String,
+    pub record: String,
 }
 
 pub const KEY_OPEN: &str = "option+shift+1";
@@ -293,6 +294,7 @@ impl Default for Keys {
         Self {
             open: KEY_OPEN.into(),
             screen: KEY_SCREEN.into(),
+            record: String::new(),
         }
     }
 }
@@ -302,6 +304,7 @@ impl Keys {
         match slot {
             crate::keys::Slot::Open => &self.open,
             crate::keys::Slot::Screen => &self.screen,
+            crate::keys::Slot::Record => &self.record,
         }
     }
 
@@ -560,6 +563,12 @@ impl Config {
             "screen",
             std::mem::take(&mut self.keys.screen),
             KEY_SCREEN,
+            &mut notes,
+        );
+        self.keys.record = shortcut(
+            "record",
+            std::mem::take(&mut self.keys.record),
+            "",
             &mut notes,
         );
         (self, notes)

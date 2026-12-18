@@ -31,19 +31,21 @@ use screepy_core::pins::model::{Cmd as PinCmd, Pin};
 use screepy_core::result_card::{self, thumb};
 use screepy_core::service::{self, Step};
 use screepy_core::shot::{Area, Kind, Mode, ResultKind, ShotResult};
+use screepy_core::takeover::{self, Owner, Stage};
 use screepy_core::theme::Theme;
 use screepy_core::window::{self, Delivered, Request as WindowRequest};
 use screepy_core::{deliver, files, notify};
 
 use crate::focus;
 use crate::menu::{self, MenuAction, Running};
-use crate::platform::host::{Frame, Host, MenuEntry, MicAccess, PRIVACY_URL, Sys};
+use crate::platform::host::{Frame, Host, KEYBOARD_URL, MenuEntry, MicAccess, PRIVACY_URL, Sys};
 use crate::platform::{launch, signals};
 use crate::ui::assets::Assets;
 use crate::ui::card::{self, CardAct, CardView};
 use crate::ui::overlay::{self, Done, Pointer, Shared, Shot, SurfaceView};
 use crate::ui::permission::{self, Choice};
 use crate::ui::pin::{self, PinEvent, PinView};
+use crate::ui::shortcuts::{self as shortcut_window, Action as ShortcutAction, ShortcutsView};
 use crate::ui::style::{SYSTEM_FONT, SYSTEM_MONO, pick_font};
 use crate::ui::{self, panel};
 
@@ -233,6 +235,8 @@ const PIN_SETTLE: Duration = Duration::from_millis(60);
 
 const FOCUS_CHECK: Duration = Duration::from_millis(300);
 const SPACE_GRACE: Duration = Duration::from_millis(400);
+const SHORTCUTS_WATCH: Duration = Duration::from_secs(1);
+const SHORTCUTS_OFFERED: &str = "shortcuts-offered";
 
 struct Session {
     shared: Entity<Shared>,
@@ -283,6 +287,8 @@ pub struct Daemon {
     countdown: Cell<u64>,
     permission: RefCell<Option<AnyWindowHandle>>,
     permission_opening: Cell<bool>,
+    shortcuts: RefCell<Option<WindowHandle<ShortcutsView>>>,
+    shortcuts_opening: Cell<bool>,
     fonts: RefCell<Option<FontChoice>>,
     sizes: Cell<Option<Sizes>>,
     clip: RefCell<Ledger>,
@@ -331,6 +337,8 @@ impl Daemon {
             countdown: Cell::new(0),
             permission: RefCell::new(None),
             permission_opening: Cell::new(false),
+            shortcuts: RefCell::new(None),
+            shortcuts_opening: Cell::new(false),
             fonts: RefCell::new(None),
             sizes: Cell::new(None),
             clip: RefCell::new(Ledger::default()),
@@ -396,15 +404,20 @@ impl Daemon {
 
     fn apply_keys(&self, cx: &App) {
         let keys = self.config.borrow().keys.clone();
+        let owners = self.shortcut_owners();
         for slot in Slot::ALL {
             let shortcut = Shortcut::parse(keys.get(slot)).ok().flatten();
             if let Some(s) = &shortcut
                 && s.system_owned()
             {
-                screepy_core::log_warn!(
-                    "{} = {s} is also a macOS screenshot shortcut; macOS may answer it first",
-                    slot.key()
-                );
+                let row = takeover::ROWS.iter().position(|r| r.shortcut() == *s);
+                if row.is_none_or(|i| owners[i] == Owner::Mac) {
+                    screepy_core::log_warn!(
+                        "{} = {s} is also a macOS screenshot shortcut; macOS answers it first",
+                        slot.key()
+                    );
+                    self.notify(self.t.app, &(self.t.mac.keys_mac_again)(&s.symbols()), cx);
+                }
             }
             if let Err(e) = Sys::set_hotkey(slot.id(), shortcut.as_ref()) {
                 let symbols = shortcut.as_ref().map(Shortcut::symbols).unwrap_or_default();
@@ -514,6 +527,108 @@ impl Daemon {
             }
         })
         .detach();
+    }
+
+    // ---- macOS screenshot shortcuts
+
+    fn shortcut_owners(&self) -> [Owner; 3] {
+        let found = Sys::screenshot_shortcuts();
+        let entry = |id: u32| found.iter().find(|(i, _)| *i == id).map(|(_, e)| *e);
+        takeover::owners(entry, &self.config.borrow().keys)
+    }
+
+    fn offer_shortcuts(self: &Rc<Self>, cx: &mut App) {
+        let Some(marker) = files::data_dir().map(|d| d.join(SHORTCUTS_OFFERED)) else {
+            return;
+        };
+        if marker.exists() || takeover::stage(&self.shortcut_owners()) == Stage::Taken {
+            return;
+        }
+        let written = marker
+            .parent()
+            .map_or(Ok(()), std::fs::create_dir_all)
+            .and_then(|()| std::fs::write(&marker, b""));
+        if let Err(e) = written {
+            screepy_core::log_warn!("cannot write {}: {e}", marker.display());
+        }
+        self.show_shortcuts(cx);
+    }
+
+    fn show_shortcuts(self: &Rc<Self>, cx: &mut App) {
+        cx.activate(true);
+        if let Some(open) = *self.shortcuts.borrow() {
+            let shown = open.update(cx, |_, window, _| window.activate_window());
+            if shown.is_ok() {
+                return;
+            }
+        }
+        if self.shortcuts_opening.replace(true) {
+            return;
+        }
+        let weak = Rc::downgrade(self);
+        let on_action: shortcut_window::OnAction =
+            Rc::new(move |action, window, cx| match action {
+                ShortcutAction::OpenSettings => cx.open_url(KEYBOARD_URL),
+                ShortcutAction::Assign => {
+                    if let Some(this) = weak.upgrade() {
+                        this.assign_shortcuts(cx);
+                    }
+                }
+                ShortcutAction::Later | ShortcutAction::Done => window.remove_window(),
+            });
+        let opening = shortcut_window::open(
+            self.refresh_theme(cx),
+            self.t,
+            self.shortcut_owners(),
+            on_action,
+            cx,
+        );
+        let this = self.clone();
+        cx.spawn(async move |cx| {
+            let opened = opening.await;
+            this.shortcuts_opening.set(false);
+            let handle = match opened {
+                Ok(handle) => handle,
+                Err(e) => {
+                    screepy_core::log_error!("cannot open the shortcuts window: {e:#}");
+                    return;
+                }
+            };
+            this.shortcuts.replace(Some(handle));
+            loop {
+                cx.background_executor().timer(SHORTCUTS_WATCH).await;
+                let owners = this.shortcut_owners();
+                let shown = cx.update(|cx| handle.update(cx, |view, _, cx| view.show(owners, cx)));
+                if shown.is_err() {
+                    this.shortcuts.replace(None);
+                    return;
+                }
+            }
+        })
+        .detach();
+    }
+
+    fn assign_shortcuts(&self, cx: &mut App) {
+        let path = Config::path();
+        let written = file::ensure(&path, self.t.pictures_dir, self.t.videos_dir)
+            .and_then(|_| file::read_optional(&path))
+            .and_then(|text| {
+                takeover::write_keys(&text.unwrap_or_default(), &takeover::assignments())
+            })
+            .and_then(|text| files::write_atomic(&path, text.as_bytes()));
+        if let Err(e) = written {
+            screepy_core::log_error!("cannot give the screenshot shortcuts to Screepy: {e:#}");
+            self.fail(self.t.mac.keys_failed, &e, cx);
+            return;
+        }
+        screepy_core::log_info!("the macOS screenshot shortcuts now belong to Screepy");
+        if let Err(e) = self.reload(cx) {
+            screepy_core::log_error!("{e:#}");
+        }
+        let owners = self.shortcut_owners();
+        if let Some(handle) = *self.shortcuts.borrow() {
+            let _ = handle.update(cx, |view, _, cx| view.show(owners, cx));
+        }
     }
 
     // ---- overlay
@@ -1924,6 +2039,9 @@ impl Daemon {
                 Some(Slot::Screen) => {
                     self.screen(false, cx);
                 }
+                Some(Slot::Record) => {
+                    self.open(Kind::Video, None, cx);
+                }
                 None => {}
             },
             Event::Menu(id) => match MenuAction::from_id(id) {
@@ -1949,6 +2067,7 @@ impl Daemon {
                     self.screen(true, cx);
                 }
                 Some(MenuAction::Config) => self.edit_config(cx),
+                Some(MenuAction::Shortcuts) => self.show_shortcuts(cx),
                 Some(MenuAction::Permissions) => {
                     if Sys::screen_access() {
                         cx.open_url(PRIVACY_URL);
@@ -2043,6 +2162,7 @@ fn start(cx: &mut App, events: async_channel::Receiver<Event>) {
         cx.background_executor()
             .spawn(async { Sys::prepare_capture() })
             .detach();
+        daemon.offer_shortcuts(cx);
     } else {
         daemon.ask_permission(cx);
     }

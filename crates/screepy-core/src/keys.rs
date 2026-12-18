@@ -123,15 +123,17 @@ pub fn problem(text: &str) -> Option<String> {
 pub enum Slot {
     Open,
     Screen,
+    Record,
 }
 
 impl Slot {
-    pub const ALL: [Slot; 2] = [Slot::Open, Slot::Screen];
+    pub const ALL: [Slot; 3] = [Slot::Open, Slot::Screen, Slot::Record];
 
     pub fn id(self) -> u32 {
         match self {
             Slot::Open => 1,
             Slot::Screen => 2,
+            Slot::Record => 3,
         }
     }
 
@@ -143,6 +145,7 @@ impl Slot {
         match self {
             Slot::Open => "keys.open",
             Slot::Screen => "keys.screen",
+            Slot::Record => "keys.record",
         }
     }
 }

@@ -54,7 +54,7 @@ const fn int(range: (u32, u32)) -> Kind {
     Kind::Int { range }
 }
 
-pub const SETTINGS: [Setting; 35] = [
+pub const SETTINGS: [Setting; 36] = [
     setting(
         "appearance",
         Kind::Enum(&Appearance::NAMES),
@@ -263,6 +263,12 @@ pub const SETTINGS: [Setting; 35] = [
         "Global shortcut that captures the screen under the pointer; \"\" turns it off.",
         "cfg-keys-screen",
     ),
+    setting(
+        "keys.record",
+        Kind::Shortcut,
+        "Global shortcut that opens the overlay for a video recording; \"\" leaves it unset.",
+        "cfg-keys-record",
+    ),
 ];
 
 pub const THEME: &str = "theme";
@@ -426,6 +432,7 @@ mod tests {
             keys: Keys {
                 open: "ctrl+shift+9".into(),
                 screen: "ctrl+shift+8".into(),
+                record: "ctrl+shift+7".into(),
             },
             theme: ThemeOverrides {
                 common: Default::default(),

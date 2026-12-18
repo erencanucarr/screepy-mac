@@ -114,6 +114,10 @@ impl Host for Stub {
         ONLY_MAC.to_owned()
     }
 
+    fn screenshot_shortcuts() -> Vec<(u32, screepy_core::takeover::Entry)> {
+        Vec::new()
+    }
+
     fn login_item() -> LoginItem {
         LoginItem::Unknown
     }

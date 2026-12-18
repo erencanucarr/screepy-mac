@@ -28,6 +28,8 @@ pub mod permissions;
 #[cfg(target_os = "macos")]
 pub mod runloop;
 #[cfg(target_os = "macos")]
+pub mod shortcuts;
+#[cfg(target_os = "macos")]
 pub mod spaces;
 #[cfg(target_os = "macos")]
 pub mod status_item;

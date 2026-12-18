@@ -22,6 +22,7 @@ pub mod scroll;
 pub mod service;
 pub mod setup;
 pub mod shot;
+pub mod takeover;
 pub mod theme;
 pub mod tools;
 pub mod ui;

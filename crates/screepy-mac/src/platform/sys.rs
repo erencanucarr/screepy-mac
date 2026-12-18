@@ -233,6 +233,10 @@ impl Host for Mac {
         notify::state()
     }
 
+    fn screenshot_shortcuts() -> Vec<(u32, screepy_core::takeover::Entry)> {
+        super::shortcuts::screenshot_shortcuts()
+    }
+
     fn login_item() -> LoginItem {
         login::state()
     }

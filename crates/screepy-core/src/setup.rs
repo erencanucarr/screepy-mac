@@ -11,9 +11,10 @@ pub const BINDINGS: [(&str, &str, &str); 5] = [
 
 pub const BREW_BINARIES: [&str; 2] = ["/opt/homebrew/bin/screepy", "/usr/local/bin/screepy"];
 
-const OWN: [(&str, &str); 2] = [
+const OWN: [(&str, &str); 3] = [
     ("open", "area, window or screen"),
     ("screen", "the screen under the pointer"),
+    ("record", "video recording"),
 ];
 
 fn shown(text: &str) -> String {
@@ -44,7 +45,7 @@ pub fn skhd_key(shortcut: &Shortcut) -> String {
 }
 
 fn own_keys(keys: &Keys) -> String {
-    let set = [shown(&keys.open), shown(&keys.screen)];
+    let set = [shown(&keys.open), shown(&keys.screen), shown(&keys.record)];
     let width = set.iter().map(|s| s.chars().count()).max().unwrap_or(0);
     let mut out = String::new();
     for ((command, what), key) in OWN.iter().zip(&set) {
@@ -88,25 +89,29 @@ Change them, or turn one off with an empty string, under [keys] in the config
   [keys]
   open = \"{open}\"
   screen = \"{screen}\"
+  record = \"{record}\"
 
 USING CMD+SHIFT+3, 4 AND 5
 
-macOS answers these itself. To hand them to Screepy:
+macOS answers these itself. Choose \"Keyboard shortcuts...\" in the menu bar item:
+Screepy shows which of them macOS still answers, opens Keyboard settings, and
+once they are off puts screen, open and record on them.
+To do the same by hand:
 
   1. Open System Settings > Keyboard > Keyboard Shortcuts... > Screenshots.
   2. Untick \"Save picture of screen as a file\" (cmd+shift+3), \"Save picture of
      selected area as a file\" (cmd+shift+4) and \"Screenshot and recording
      options\" (cmd+shift+5). The \"Copy picture ...\" rows use ctrl as well and
      can stay.
-  3. Set, for example, open = \"cmd+shift+4\" and screen = \"cmd+shift+3\" in [keys].
+  3. Set screen = \"cmd+shift+3\", open = \"cmd+shift+4\" and
+     record = \"cmd+shift+5\" in [keys].
 
-Screepy cannot see whether they are off. While one is still on, macOS answers
-first, and `screepy log` shows a warning that names the shortcut.
+While one is still on, macOS answers first; Screepy says so in a notification.
 
 THE OTHER COMMANDS
 
-record, gif, scroll, text and qr have no shortcut of their own; the menu bar item
-lists them. To put them on keys, let a launcher run the commands. Launchers do
+gif, scroll, text and qr have no shortcut of their own, and record has none
+unless keys.record is set; the menu bar item lists them all. To put them on keys, let a launcher run the commands. Launchers do
 not read your shell's PATH, so the examples use the full path of screepy.
 
   Suggested keys:
@@ -134,6 +139,7 @@ the Screen Recording permission stays with Screepy.
         own = own_keys(keys),
         open = keys.open,
         screen = keys.screen,
+        record = keys.record,
         table = table(),
         skhd = skhd(exe),
     )
@@ -165,6 +171,7 @@ mod tests {
         let custom = Keys {
             open: "cmd+shift+4".into(),
             screen: String::new(),
+            record: String::new(),
         };
         let out = text(&custom, EXE);
         assert!(out.contains("  shift+cmd+4 (⇧⌘4)   screepy open    area, window or screen\n"));

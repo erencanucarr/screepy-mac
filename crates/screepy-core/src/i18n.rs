@@ -35,6 +35,22 @@ pub struct Mac {
     pub perm_open: &'static str,
     pub perm_retry: &'static str,
     pub perm_quit: &'static str,
+    pub menu_shortcuts: &'static str,
+    pub keys_mac_title: &'static str,
+    pub keys_mac_body: &'static str,
+    pub keys_free_title: &'static str,
+    pub keys_free_body: &'static str,
+    pub keys_taken_title: &'static str,
+    pub keys_taken_body: &'static str,
+    pub keys_open: &'static str,
+    pub keys_waiting: &'static str,
+    pub keys_assign: &'static str,
+    pub keys_later: &'static str,
+    pub keys_done: &'static str,
+    pub keys_rows: [&'static str; 3],
+    pub keys_owners: [&'static str; 3],
+    pub keys_failed: &'static str,
+    pub keys_mac_again: fn(&str) -> String,
 }
 
 pub struct Strings {
@@ -380,6 +396,30 @@ pub static EN: Strings = Strings {
         perm_open: "Open System Settings",
         perm_retry: "Check Again",
         perm_quit: "Quit Screepy",
+        menu_shortcuts: "Keyboard Shortcuts…",
+        keys_mac_title: "macOS uses its screenshot shortcuts",
+        keys_mac_body: "macOS answers ⌘⇧3, ⌘⇧4 and ⌘⇧5 itself. Turn them off in Keyboard settings, under Keyboard Shortcuts… > Screenshots; Screepy sees the change while this window is open.",
+        keys_free_title: "macOS screenshot shortcuts are off",
+        keys_free_body: "These shortcuts are free. Give them to Screepy? They replace the open, screen and record shortcuts in the settings file.",
+        keys_taken_title: "The shortcuts are Screepy's",
+        keys_taken_body: "The [keys] section of the settings file is updated. If macOS takes one back, Screepy tells you.",
+        keys_open: "Open Keyboard Settings",
+        keys_waiting: "Waiting for the change",
+        keys_assign: "Give Them to Screepy",
+        keys_later: "Not Now",
+        keys_done: "Done",
+        keys_rows: [
+            "Screen under the pointer",
+            "Area or window",
+            "Video recording",
+        ],
+        keys_owners: ["macOS", "Free", "Screepy"],
+        keys_failed: "Cannot update the settings file",
+        keys_mac_again: |key| {
+            format!(
+                "macOS answers {key} again. Turn it off in Keyboard settings, under Keyboard Shortcuts… > Screenshots."
+            )
+        },
     },
 };
 
@@ -563,6 +603,26 @@ pub static TR: Strings = Strings {
         perm_open: "Sistem Ayarları'nı Aç",
         perm_retry: "Yeniden Denetle",
         perm_quit: "Screepy'den Çık",
+        menu_shortcuts: "Klavye Kısayolları…",
+        keys_mac_title: "macOS ekran görüntüsü kısayollarını kullanıyor",
+        keys_mac_body: "⌘⇧3, ⌘⇧4 ve ⌘⇧5'e macOS kendisi cevap veriyor. Bunları Klavye ayarlarında, Klavye Kestirmeleri… > Ekran Resimleri altında kapat; bu pencere açıkken Screepy değişikliği kendisi görür.",
+        keys_free_title: "macOS kısayolları kapalı",
+        keys_free_body: "Bu kısayollar boşta. Screepy'ye atansın mı? Ayar dosyasındaki open, screen ve record kısayollarının yerini alırlar.",
+        keys_taken_title: "Kısayollar Screepy'de",
+        keys_taken_body: "Ayar dosyasındaki [keys] bölümü güncellendi. macOS birini geri alırsa Screepy haber verir.",
+        keys_open: "Klavye Ayarlarını Aç",
+        keys_waiting: "Değişiklik bekleniyor",
+        keys_assign: "Screepy'ye Ata",
+        keys_later: "Şimdi Değil",
+        keys_done: "Tamam",
+        keys_rows: ["İmlecin olduğu ekran", "Alan veya pencere", "Video kaydı"],
+        keys_owners: ["macOS", "Boşta", "Screepy"],
+        keys_failed: "Ayar dosyası güncellenemedi",
+        keys_mac_again: |key| {
+            format!(
+                "{key} kısayoluna yine macOS cevap veriyor. Klavye ayarlarında, Klavye Kestirmeleri… > Ekran Resimleri altında kapat."
+            )
+        },
     },
 };
 
@@ -688,10 +748,28 @@ mod tests {
             ("perm_open", mac.perm_open),
             ("perm_retry", mac.perm_retry),
             ("perm_quit", mac.perm_quit),
+            ("menu_shortcuts", mac.menu_shortcuts),
+            ("keys_mac_title", mac.keys_mac_title),
+            ("keys_mac_body", mac.keys_mac_body),
+            ("keys_free_title", mac.keys_free_title),
+            ("keys_free_body", mac.keys_free_body),
+            ("keys_taken_title", mac.keys_taken_title),
+            ("keys_taken_body", mac.keys_taken_body),
+            ("keys_open", mac.keys_open),
+            ("keys_waiting", mac.keys_waiting),
+            ("keys_assign", mac.keys_assign),
+            ("keys_later", mac.keys_later),
+            ("keys_done", mac.keys_done),
+            ("keys_failed", mac.keys_failed),
         ] {
             out.push((format!("mac.{k}"), v.into()));
         }
         out.push(("mac.key_taken".into(), (mac.key_taken)("x")));
+        out.push(("mac.keys_mac_again".into(), (mac.keys_mac_again)("x")));
+        for (i, (row, owner)) in mac.keys_rows.iter().zip(mac.keys_owners).enumerate() {
+            out.push((format!("mac.keys_rows.{i}"), (*row).into()));
+            out.push((format!("mac.keys_owners.{i}"), owner.into()));
+        }
         let m = &s.menu;
         for (k, v) in [
             ("copy", m.copy),

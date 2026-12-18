@@ -7,6 +7,7 @@ pub mod permission;
 pub mod pin;
 pub mod record;
 pub mod scroll;
+pub mod shortcuts;
 pub mod style;
 pub mod widgets;
 

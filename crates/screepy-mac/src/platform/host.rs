@@ -112,6 +112,7 @@ pub enum MicAccess {
 
 pub const PRIVACY_URL: &str =
     "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture";
+pub const KEYBOARD_URL: &str = "x-apple.systempreferences:com.apple.Keyboard-Settings.extension";
 
 pub trait Host {
     fn temp_root() -> Option<PathBuf>;
@@ -152,6 +153,8 @@ pub trait Host {
     fn request_notifications();
     fn notification_state() -> String;
     fn login_item() -> LoginItem;
+    /// macOS's own screenshot shortcuts that its preferences name, by symbolic hot key id.
+    fn screenshot_shortcuts() -> Vec<(u32, screepy_core::takeover::Entry)>;
     fn set_login_item(on: bool) -> Result<()>;
     fn os_version() -> String;
     fn hardware() -> String;

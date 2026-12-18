@@ -107,7 +107,8 @@ are copied unchanged to `assets/icons/` at the repository root.
 
 ## Local only
 
-Core modules with no upstream file: `keys.rs` (shortcut strings), `capture/pixels.rs`
+Core modules with no upstream file: `keys.rs` (shortcut strings), `takeover.rs` (who answers
+cmd+shift+3, 4 and 5, and writing them into `[keys]`), `capture/pixels.rs`
 (BGRA frames, cropping, joining displays), `capture/desk.rs` (window list filtering, focused
 display), `config/file.rs`, `ocr/vision.rs` (Vision results to the word model), `ui/cursor.rs`
 (cursor shapes drawn in the overlay).

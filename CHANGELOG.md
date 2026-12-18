@@ -5,6 +5,15 @@ the Linux commit the core was ported from.
 
 ## Unreleased
 
+### Added
+
+- A Keyboard Shortcuts window, in the menu bar item and once at the first start: it shows
+  whether macOS still answers cmd+shift+3, 4 and 5, opens Keyboard settings, notices when
+  they are turned off, and then gives them to Screepy (screen, area or window, and video
+  recording) in `[keys]`, keeping the file's comments.
+- `keys.record`, a global shortcut for the video recording overlay; not set by default.
+- A notification when a shortcut in `[keys]` is one macOS still answers.
+
 ### Fixed
 
 - Screepy follows the macOS interface language. A Mac in English with the region set to
