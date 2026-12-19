@@ -1,5 +1,6 @@
 use std::sync::OnceLock;
 
+use crate::history::time::{Age, Kept};
 use crate::shot::Kind;
 
 pub struct Menu {
@@ -51,6 +52,23 @@ pub struct Mac {
     pub keys_owners: [&'static str; 3],
     pub keys_failed: &'static str,
     pub keys_mac_again: fn(&str) -> String,
+    pub menu_history: &'static str,
+    pub hist_title: &'static str,
+    pub hist_filters: [&'static str; 4],
+    pub hist_restore: &'static str,
+    pub hist_remove: &'static str,
+    pub hist_clear: &'static str,
+    pub hist_more: &'static str,
+    pub hist_empty: &'static str,
+    pub hist_empty_body: fn(Kept) -> String,
+    pub hist_none: &'static str,
+    pub hist_gone: &'static str,
+    pub hist_off: &'static str,
+    pub hist_restored: &'static str,
+    pub hist_failed: &'static str,
+    pub hist_hint: &'static str,
+    pub hist_ago: fn(Age) -> String,
+    pub hist_count: fn(usize, Kept) -> String,
 }
 
 pub struct Strings {
@@ -420,8 +438,56 @@ pub static EN: Strings = Strings {
                 "macOS answers {key} again. Turn it off in Keyboard settings, under Keyboard Shortcuts… > Screenshots."
             )
         },
+        menu_history: "Capture History",
+        hist_title: "History",
+        hist_filters: ["All", "Screenshots", "Videos", "GIFs"],
+        hist_restore: "Restore",
+        hist_remove: "Remove from History",
+        hist_clear: "Clear History",
+        hist_more: "More",
+        hist_empty: "No captures yet",
+        hist_empty_body: |kept| {
+            format!(
+                "Screenshots, recordings and GIFs you take show up here and stay for {}.",
+                kept_en(kept)
+            )
+        },
+        hist_none: "Nothing of this kind in the history",
+        hist_gone: "File moved or deleted",
+        hist_off: "The capture history is turned off",
+        hist_restored: "From the history · click to open",
+        hist_failed: "Could not bring the capture back",
+        hist_hint: "←→  move     ↩  restore     ⌫  remove     ⌘1–4  filter     esc  close",
+        hist_ago: |age| match age {
+            Age::Now => "just now".to_owned(),
+            Age::Seconds(n) => format!("{} ago", plural(n as usize, "second", "seconds")),
+            Age::Minutes(n) => format!("{} ago", plural(n as usize, "minute", "minutes")),
+            Age::Hours(n) => format!("{} ago", plural(n as usize, "hour", "hours")),
+            Age::Days(n) => format!("{} ago", plural(n as usize, "day", "days")),
+        },
+        hist_count: |n, kept| {
+            format!(
+                "{} · kept for {}",
+                plural(n, "capture", "captures"),
+                kept_en(kept)
+            )
+        },
     },
 };
+
+fn kept_en(kept: Kept) -> String {
+    match kept {
+        Kept::Hours(n) => plural(n as usize, "hour", "hours"),
+        Kept::Days(n) => plural(n as usize, "day", "days"),
+    }
+}
+
+fn kept_tr(kept: Kept) -> String {
+    match kept {
+        Kept::Hours(n) => format!("{n} saat"),
+        Kept::Days(n) => format!("{n} gün"),
+    }
+}
 
 // ---- turkish
 
@@ -623,6 +689,34 @@ pub static TR: Strings = Strings {
                 "{key} kısayoluna yine macOS cevap veriyor. Klavye ayarlarında, Klavye Kestirmeleri… > Ekran Resimleri altında kapat."
             )
         },
+        menu_history: "Yakalama Geçmişi",
+        hist_title: "Geçmiş",
+        hist_filters: ["Tümü", "Ekran görüntüleri", "Videolar", "GIF'ler"],
+        hist_restore: "Geri Getir",
+        hist_remove: "Geçmişten Kaldır",
+        hist_clear: "Geçmişi Temizle",
+        hist_more: "Diğer",
+        hist_empty: "Henüz yakalama yok",
+        hist_empty_body: |kept| {
+            format!(
+                "Aldığın ekran görüntüleri, kayıtlar ve GIF'ler burada görünür ve {} saklanır.",
+                kept_tr(kept)
+            )
+        },
+        hist_none: "Geçmişte bu türden bir yakalama yok",
+        hist_gone: "Dosya taşınmış ya da silinmiş",
+        hist_off: "Yakalama geçmişi kapalı",
+        hist_restored: "Geçmişten · açmak için tıkla",
+        hist_failed: "Yakalama geri getirilemedi",
+        hist_hint: "←→  gezin     ↩  geri getir     ⌫  kaldır     ⌘1–4  süzgeç     esc  kapat",
+        hist_ago: |age| match age {
+            Age::Now => "az önce".to_owned(),
+            Age::Seconds(n) => format!("{n} saniye önce"),
+            Age::Minutes(n) => format!("{n} dakika önce"),
+            Age::Hours(n) => format!("{n} saat önce"),
+            Age::Days(n) => format!("{n} gün önce"),
+        },
+        hist_count: |n, kept| format!("{n} yakalama · {} saklanır", kept_tr(kept)),
     },
 };
 
@@ -761,11 +855,33 @@ mod tests {
             ("keys_later", mac.keys_later),
             ("keys_done", mac.keys_done),
             ("keys_failed", mac.keys_failed),
+            ("menu_history", mac.menu_history),
+            ("hist_title", mac.hist_title),
+            ("hist_restore", mac.hist_restore),
+            ("hist_remove", mac.hist_remove),
+            ("hist_clear", mac.hist_clear),
+            ("hist_more", mac.hist_more),
+            ("hist_empty", mac.hist_empty),
+            ("hist_none", mac.hist_none),
+            ("hist_gone", mac.hist_gone),
+            ("hist_off", mac.hist_off),
+            ("hist_restored", mac.hist_restored),
+            ("hist_failed", mac.hist_failed),
+            ("hist_hint", mac.hist_hint),
         ] {
             out.push((format!("mac.{k}"), v.into()));
         }
         out.push(("mac.key_taken".into(), (mac.key_taken)("x")));
         out.push(("mac.keys_mac_again".into(), (mac.keys_mac_again)("x")));
+        out.push((
+            "mac.hist_empty_body".into(),
+            (mac.hist_empty_body)(Kept::Hours(24)),
+        ));
+        out.push(("mac.hist_ago".into(), (mac.hist_ago)(Age::Minutes(3))));
+        out.push(("mac.hist_count".into(), (mac.hist_count)(4, Kept::Days(2))));
+        for (i, filter) in mac.hist_filters.iter().enumerate() {
+            out.push((format!("mac.hist_filters.{i}"), (*filter).into()));
+        }
         for (i, (row, owner)) in mac.keys_rows.iter().zip(mac.keys_owners).enumerate() {
             out.push((format!("mac.keys_rows.{i}"), (*row).into()));
             out.push((format!("mac.keys_owners.{i}"), owner.into()));
@@ -831,6 +947,45 @@ mod tests {
             assert!((s.rec_hint)(true).len() > (s.rec_hint)(false).len());
             assert_eq!(s.kind(Kind::Video), "video");
             assert!(!s.kind_tip(Kind::Text).is_empty());
+        }
+    }
+
+    #[test]
+    fn history_times_read_naturally() {
+        let en = EN.mac.hist_ago;
+        assert_eq!(en(Age::Now), "just now");
+        assert_eq!(en(Age::Seconds(8)), "8 seconds ago");
+        assert_eq!(en(Age::Minutes(1)), "1 minute ago");
+        assert_eq!(en(Age::Hours(3)), "3 hours ago");
+        assert_eq!(en(Age::Days(1)), "1 day ago");
+        let tr = TR.mac.hist_ago;
+        assert_eq!(tr(Age::Now), "az önce");
+        assert_eq!(tr(Age::Seconds(8)), "8 saniye önce");
+        assert_eq!(tr(Age::Minutes(1)), "1 dakika önce");
+        assert_eq!(tr(Age::Hours(3)), "3 saat önce");
+        assert_eq!(tr(Age::Days(2)), "2 gün önce");
+        assert_eq!(
+            (EN.mac.hist_count)(1, Kept::Hours(24)),
+            "1 capture · kept for 24 hours"
+        );
+        assert_eq!(
+            (EN.mac.hist_count)(12, Kept::Hours(1)),
+            "12 captures · kept for 1 hour"
+        );
+        assert_eq!(
+            (EN.mac.hist_count)(2, Kept::Days(3)),
+            "2 captures · kept for 3 days"
+        );
+        assert_eq!(
+            (TR.mac.hist_count)(12, Kept::Days(3)),
+            "12 yakalama · 3 gün saklanır"
+        );
+        assert!((EN.mac.hist_empty_body)(Kept::Hours(24)).ends_with("stay for 24 hours."));
+        assert!((TR.mac.hist_empty_body)(Kept::Hours(24)).ends_with("24 saat saklanır."));
+        for s in [&EN, &TR] {
+            for part in ["←→", "↩", "⌫", "⌘1–4", "esc"] {
+                assert!(s.mac.hist_hint.contains(part), "{part}");
+            }
         }
     }
 

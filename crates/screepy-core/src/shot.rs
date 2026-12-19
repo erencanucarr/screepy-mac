@@ -113,6 +113,7 @@ pub struct ShotResult {
     pub body: String,
     pub empty: bool,
     pub area: Option<Area>,
+    pub restored: bool,
 }
 
 impl ShotResult {
@@ -126,6 +127,7 @@ impl ShotResult {
             body: String::new(),
             empty: false,
             area: None,
+            restored: false,
         }
     }
 }

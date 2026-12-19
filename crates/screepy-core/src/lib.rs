@@ -7,6 +7,7 @@ pub mod editor;
 pub mod files;
 pub mod geom;
 pub mod hint;
+pub mod history;
 pub mod i18n;
 pub mod ipc;
 pub mod keys;

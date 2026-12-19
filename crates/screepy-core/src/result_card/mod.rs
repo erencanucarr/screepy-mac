@@ -83,6 +83,14 @@ pub fn status(kind: ResultKind, empty: bool, t: &Strings) -> &'static str {
     }
 }
 
+pub fn status_of(r: &ShotResult, t: &Strings) -> &'static str {
+    if r.restored && !r.empty {
+        t.mac.hist_restored
+    } else {
+        status(r.kind, r.empty, t)
+    }
+}
+
 pub fn wait_ms(kind: ResultKind) -> u32 {
     if is_media(kind) { MEDIA_MS } else { SCAN_MS }
 }
@@ -313,6 +321,18 @@ mod tests {
         assert_eq!(wait_ms(ResultKind::Photo), MEDIA_MS);
         assert_eq!(wait_ms(ResultKind::Qr), SCAN_MS);
         assert_eq!(wait_ms(ResultKind::Copy), SCAN_MS);
+    }
+
+    #[test]
+    fn a_restored_card_says_where_it_came_from() {
+        use crate::i18n::{EN, TR};
+        let mut r = photo();
+        assert_eq!(status_of(&r, &EN), EN.photo_saved);
+        r.restored = true;
+        assert_eq!(status_of(&r, &EN), "From the history · click to open");
+        assert_eq!(status_of(&r, &TR), TR.mac.hist_restored);
+        r.kind = ResultKind::Copy;
+        assert_eq!(status_of(&r, &EN), EN.mac.hist_restored);
     }
 
     #[test]

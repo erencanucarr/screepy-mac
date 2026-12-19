@@ -72,8 +72,12 @@ pub fn still_size(sw: u32, sh: u32, density: f64) -> (u32, u32) {
 /// tens of megabytes; it is reduced straight from the decoded pixels, without a copy
 /// of the cropped part or a floating-point one in between.
 pub fn shrink(img: &RgbaImage, density: f64) -> RgbaImage {
+    shrink_to(img, (MAX_W, MAX_H), density)
+}
+
+pub fn shrink_to(img: &RgbaImage, (max_w, max_h): (f64, f64), density: f64) -> RgbaImage {
     let (sw, sh) = img.dimensions();
-    let (bw, bh) = frame_size(f64::from(sw), f64::from(sh), MAX_W, MAX_H);
+    let (bw, bh) = frame_size(f64::from(sw), f64::from(sh), max_w, max_h);
     let part = visible_part(sw, sh, bw, bh);
     let view = imageops::crop_imm(img, part.x, part.y, part.w, part.h);
     let tw = (bw * density).round() as u32;
@@ -173,6 +177,14 @@ mod tests {
         assert_eq!(shrink(&tiny, 4.0).dimensions(), (40, 30));
         let tall = RgbaImage::from_pixel(100, 4000, image::Rgba([1, 2, 3, 255]));
         assert_eq!(shrink(&tall, 2.0).dimensions(), (100, 133));
+        assert_eq!(
+            shrink_to(&big, (208.0, 128.0), 2.0).dimensions(),
+            (394, 256)
+        );
+        assert_eq!(
+            shrink_to(&tall, (208.0, 128.0), 2.0).dimensions(),
+            (100, 133)
+        );
     }
 
     #[test]
