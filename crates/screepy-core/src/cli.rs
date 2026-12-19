@@ -152,6 +152,15 @@ output."
     },
     #[command(about = "Close every pinned image")]
     UnpinAll,
+    #[command(
+        about = "Show or hide the capture history",
+        long_about = "Show the capture history on the screen under the pointer, or hide it when \
+it is open: the screenshots, scrolling captures, recordings and GIFs of the last day \
+(`history.hours` in the config, 24 by default; 0 turns the history off). Return puts the selected capture \
+back as its result card, Delete removes it from the history, Esc closes the panel. Saved \
+files are never deleted by the history."
+    )]
+    History,
     #[command(about = "Put back what the clipboard held before the last saved screenshot")]
     RestoreClipboard,
     #[command(
@@ -289,11 +298,13 @@ fn shortcuts() -> String {
         "  The daemon registers global shortcuts from the [keys] section of the config:
   keys.open    (default {open})   opens the overlay
   keys.screen  (default {screen})   captures the screen under the pointer
+  keys.history (default {history})   shows or hides the capture history
   macOS keeps cmd+shift+3, 4 and 5 for itself unless they are turned off in
   System Settings > Keyboard > Keyboard Shortcuts > Screenshots.
   `screepy setup` prints the steps and examples for the other commands.",
         open = keys.open,
         screen = keys.screen,
+        history = keys.history,
     )
 }
 
@@ -341,6 +352,7 @@ fn words(cmd: &Cmd) -> Vec<String> {
             vec!["pin".to_owned(), file.to_string_lossy().into_owned()]
         }
         Cmd::UnpinAll => one("unpin-all"),
+        Cmd::History => one("history"),
         Cmd::Window {
             list,
             app_id,
@@ -531,6 +543,10 @@ mod tests {
         assert_eq!(sent("screepy reload"), Command::Reload);
         assert_eq!(sent("screepy ping"), Command::Ping);
         assert_eq!(sent("screepy quit"), Command::Quit);
+        assert_eq!(sent("screepy history"), Command::History);
+        assert!(Command::History.starts_daemon());
+        assert_eq!(Command::History.word(), "history");
+        assert!(run("screepy history now").is_err());
         assert!(matches!(
             run("screepy daemon"),
             Ok(Action::Run(Invocation::Daemon))
@@ -568,6 +584,7 @@ mod tests {
             "pin",
             "unpin-all",
             "restore-clipboard",
+            "history",
             "restart",
             "setup",
             "service",
@@ -708,6 +725,7 @@ mod tests {
             completions(shell, &mut out);
             let script = String::from_utf8_lossy(&out);
             assert!(script.contains("restore-clipboard"), "{shell}");
+            assert!(script.contains("history"), "{shell}");
             assert!(script.contains("service"), "{shell}");
         }
     }

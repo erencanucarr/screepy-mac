@@ -1,6 +1,7 @@
 pub mod assets;
 pub mod card;
 pub mod editor;
+pub mod history;
 pub mod overlay;
 pub mod panel;
 pub mod permission;

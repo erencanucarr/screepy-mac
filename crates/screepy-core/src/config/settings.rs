@@ -1,7 +1,7 @@
 use super::{
     Appearance, Config, DELAY_CHOICES, DELAY_SECONDS, Engine, Format, GIF_FPS, GIF_WIDTH,
-    Highlight, Invert, JPEG_QUALITY, OCR_DPI, OCR_OEM, OCR_PSM, RECORD_DIM, SCROLL_HEIGHT,
-    SCROLL_INTERVAL, VIDEO_FPS, VIDEO_QUALITY,
+    HISTORY_HOURS, Highlight, Invert, JPEG_QUALITY, OCR_DPI, OCR_OEM, OCR_PSM, RECORD_DIM,
+    SCROLL_HEIGHT, SCROLL_INTERVAL, VIDEO_FPS, VIDEO_QUALITY,
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -54,7 +54,7 @@ const fn int(range: (u32, u32)) -> Kind {
     Kind::Int { range }
 }
 
-pub const SETTINGS: [Setting; 36] = [
+pub const SETTINGS: [Setting; 38] = [
     setting(
         "appearance",
         Kind::Enum(&Appearance::NAMES),
@@ -252,6 +252,12 @@ pub const SETTINGS: [Setting; 36] = [
         "cfg-scroll-maxheight",
     ),
     setting(
+        "history.hours",
+        int(HISTORY_HOURS),
+        "Hours a capture stays in the capture history; 0 turns the history off and empties it.",
+        "cfg-history-hours",
+    ),
+    setting(
         "keys.open",
         Kind::Shortcut,
         "Global shortcut that opens the capture overlay, like \"option+shift+1\"; \"\" turns it off.",
@@ -268,6 +274,12 @@ pub const SETTINGS: [Setting; 36] = [
         Kind::Shortcut,
         "Global shortcut that opens the overlay for a video recording; \"\" leaves it unset.",
         "cfg-keys-record",
+    ),
+    setting(
+        "keys.history",
+        Kind::Shortcut,
+        "Global shortcut that shows or hides the capture history; \"\" turns it off.",
+        "cfg-keys-history",
     ),
 ];
 
@@ -378,8 +390,8 @@ mod tests {
 
     fn full() -> Config {
         use crate::config::{
-            Appearance, Delay, Engine, Folders, Format, Gif, Highlight, Invert, Keys, Ocr, Qr,
-            Screenshot, Scroll, ThemeOverrides, Video,
+            Appearance, Delay, Engine, Folders, Format, Gif, Highlight, History, Invert, Keys, Ocr,
+            Qr, Screenshot, Scroll, ThemeOverrides, Video,
         };
         Config {
             appearance: Appearance::Auto,
@@ -429,10 +441,12 @@ mod tests {
                 interval: 150,
                 max_height: 30000,
             },
+            history: History { hours: 24 },
             keys: Keys {
                 open: "ctrl+shift+9".into(),
                 screen: "ctrl+shift+8".into(),
                 record: "ctrl+shift+7".into(),
+                history: "ctrl+shift+6".into(),
             },
             theme: ThemeOverrides {
                 common: Default::default(),
@@ -533,7 +547,7 @@ mod tests {
                 .unwrap();
             assert!((i64::from(lo)..=i64::from(hi)).contains(&default));
         }
-        assert_eq!(seen, 12);
+        assert_eq!(seen, 13);
     }
 
     #[test]
@@ -571,6 +585,7 @@ mod tests {
                 "ocr",
                 "qr",
                 "scroll",
+                "history",
                 "keys",
                 "theme"
             ]

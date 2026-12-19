@@ -27,6 +27,7 @@ cask "screepy" do
   manpage "#{appdir}/Screepy.app/Contents/Resources/man/man1/screepy-config-path.1"
   manpage "#{appdir}/Screepy.app/Contents/Resources/man/man1/screepy-daemon.1"
   manpage "#{appdir}/Screepy.app/Contents/Resources/man/man1/screepy-gif.1"
+  manpage "#{appdir}/Screepy.app/Contents/Resources/man/man1/screepy-history.1"
   manpage "#{appdir}/Screepy.app/Contents/Resources/man/man1/screepy-log.1"
   manpage "#{appdir}/Screepy.app/Contents/Resources/man/man1/screepy-mode.1"
   manpage "#{appdir}/Screepy.app/Contents/Resources/man/man1/screepy-open.1"

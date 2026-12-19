@@ -201,6 +201,7 @@ mod tests {
                 "[ocr.options]",
                 "[qr]",
                 "[scroll]",
+                "[history]",
                 "[keys]",
                 "[theme]",
                 "[theme.light]",

@@ -32,6 +32,7 @@ pub enum Command {
         path: PathBuf,
     },
     UnpinAll,
+    History,
     RestoreClipboard,
     Window {
         request: Request,
@@ -63,6 +64,7 @@ impl Command {
             Command::Mode { .. } => "mode",
             Command::Pin { .. } => "pin",
             Command::UnpinAll => "unpin-all",
+            Command::History => "history",
             Command::RestoreClipboard => "restore-clipboard",
             Command::Window { .. } => "window",
             Command::Reload => "reload",
@@ -80,6 +82,7 @@ impl Command {
                 | Command::Screen
                 | Command::ScreenAll
                 | Command::Pin { .. }
+                | Command::History
                 | Command::RestoreClipboard
                 | Command::Window { .. }
                 | Command::Service { .. }
@@ -232,6 +235,7 @@ pub fn parse_args(args: &[String]) -> Result<Invocation, String> {
         ["cancel"] => Ok(Invocation::Send(Command::Cancel)),
         ["capture"] => Ok(Invocation::Send(Command::Capture)),
         ["unpin-all"] => Ok(Invocation::Send(Command::UnpinAll)),
+        ["history"] => Ok(Invocation::Send(Command::History)),
         ["restore-clipboard"] => Ok(Invocation::Send(Command::RestoreClipboard)),
         ["reload"] => Ok(Invocation::Send(Command::Reload)),
         ["ping"] => Ok(Invocation::Send(Command::Ping)),
@@ -258,7 +262,7 @@ pub const USAGE: &str = "usage: screepy daemon
        screepy open|scroll|record|gif|text|qr --mode region|window|screen
        screepy screen --all
        screepy mode region|window|screen
-       screepy unpin-all|restore-clipboard|reload|quit
+       screepy unpin-all|restore-clipboard|history|reload|quit
        screepy pin <file>
        screepy window --list | [--app-id <id>] [--title <text>] [--id <id>] [-o <file>|-] [--copy]";
 
@@ -354,6 +358,7 @@ mod tests {
                 path: PathBuf::from("/tmp/a.png"),
             },
             Command::RestoreClipboard,
+            Command::History,
         ];
         let idle = [
             Command::Stop,
@@ -424,5 +429,14 @@ mod tests {
             serde_json::to_string(&Command::UnpinAll).unwrap(),
             r#"{"cmd":"unpin-all"}"#
         );
+        assert_eq!(
+            serde_json::to_string(&Command::History).unwrap(),
+            r#"{"cmd":"history"}"#
+        );
+        assert!(matches!(
+            parse("history"),
+            Ok(Invocation::Send(Command::History))
+        ));
+        assert!(parse("history all").is_err());
     }
 }

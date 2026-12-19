@@ -21,6 +21,7 @@ use screepy_core::editor::mark::Mark;
 use screepy_core::editor::model::{Setup as EditorSetup, Sizes};
 use screepy_core::editor::raster;
 use screepy_core::geom::{PixelRect, Point, Rect};
+use screepy_core::history::panel::MenuCmd as HistoryCmd;
 use screepy_core::i18n::{self, Strings};
 use screepy_core::ipc::{self, Command, Reply};
 use screepy_core::keys::{Shortcut, Slot};
@@ -49,6 +50,7 @@ use crate::ui::shortcuts::{self as shortcut_window, Action as ShortcutAction, Sh
 use crate::ui::style::{SYSTEM_FONT, SYSTEM_MONO, pick_font};
 use crate::ui::{self, panel};
 
+mod history;
 mod record;
 mod scroll;
 mod windows;
@@ -303,6 +305,7 @@ pub struct Daemon {
     rec_gen: Cell<u64>,
     scroll: RefCell<Option<scroll::Scroll>>,
     scroll_gen: Cell<u64>,
+    history: history::History,
 }
 
 fn system_dark(cx: &App) -> bool {
@@ -353,6 +356,7 @@ impl Daemon {
             rec_gen: Cell::new(0),
             scroll: RefCell::new(None),
             scroll_gen: Cell::new(0),
+            history: history::History::new(),
         })
     }
 
@@ -406,7 +410,10 @@ impl Daemon {
         let keys = self.config.borrow().keys.clone();
         let owners = self.shortcut_owners();
         for slot in Slot::ALL {
-            let shortcut = Shortcut::parse(keys.get(slot)).ok().flatten();
+            let shortcut = Shortcut::parse(keys.get(slot))
+                .ok()
+                .flatten()
+                .filter(|_| slot != Slot::History || self.history_on());
             if let Some(s) = &shortcut
                 && s.system_owned()
             {
@@ -443,6 +450,7 @@ impl Daemon {
             running,
             offers: &offers,
             login: Sys::login_item().starts(),
+            history: self.history_on(),
             version: ipc::VERSION,
         };
         let entries = menu::entries(self.t, &keys, &shown);
@@ -473,6 +481,12 @@ impl Daemon {
         }
         self.apply_keys(cx);
         self.restyle_rec(cx);
+        Ok(())
+    }
+
+    fn reconfigure(self: &Rc<Self>, cx: &mut App) -> Result<()> {
+        self.reload(cx)?;
+        self.history_reconfigured(cx);
         Ok(())
     }
 
@@ -668,6 +682,8 @@ impl Daemon {
         if !self.allowed(cx) {
             return Reply::err(NO_PERMISSION);
         }
+        self.note_source();
+        self.drop_history(cx);
         self.hide_card(cx);
         let started = Instant::now();
         self.pending_mode.set(mode);
@@ -1034,6 +1050,7 @@ impl Daemon {
                     result.what = what;
                     result.dims = stored.dims;
                     result.area = area;
+                    this.remember(&result, false, 0, cx);
                     this.show_card(result, cx);
                 }
                 Err(e) => this.fail(t.save_failed, &e, cx),
@@ -1084,6 +1101,8 @@ impl Daemon {
         if !self.allowed(cx) {
             return Reply::err(NO_PERMISSION);
         }
+        self.note_source();
+        self.drop_history(cx);
         self.hide_card(cx);
         self.freezing.set(true);
         let this = self.clone();
@@ -1332,6 +1351,7 @@ impl Daemon {
                     && let Some(file) = result.file.clone()
                 {
                     self.restore_clipboard();
+                    self.forget_file(&file, cx);
                     let mut doomed = vec![file];
                     doomed.extend(result.image.filter(|image| !doomed.contains(image)));
                     cx.background_executor()
@@ -1498,7 +1518,7 @@ impl Daemon {
                     let list = Sys::toplevels()?;
                     let (query, output, copy) = match request {
                         WindowRequest::List => {
-                            return Ok((Reply::text(window::listing(&list)), None));
+                            return Ok((Reply::text(window::listing(&list)), None, None));
                         }
                         WindowRequest::Capture {
                             query,
@@ -1515,20 +1535,34 @@ impl Daemon {
                     } else {
                         None
                     };
+                    let saved = match &done {
+                        Delivered::Line(line) => {
+                            let mut result = ShotResult::new(ResultKind::Photo);
+                            result.image = Some(PathBuf::from(line));
+                            result.file = Some(PathBuf::from(line));
+                            result.what = format!("{} · {}", t.modes[1], files::clock());
+                            result.dims = deliver::dims(rgb.width(), rgb.height());
+                            Some((result, target.app_id.clone()))
+                        }
+                        Delivered::Nothing | Delivered::Data(_) => None,
+                    };
                     let answer = match done {
                         Delivered::Nothing => Reply::ok(),
                         Delivered::Line(line) => Reply::text(line + "\n"),
                         Delivered::Data(path) => Reply::data(&path),
                     };
-                    anyhow::Ok((answer, png))
+                    anyhow::Ok((answer, png, saved))
                 })
                 .await;
             let answer = match job {
-                Ok((answer, png)) => {
+                Ok((answer, png, saved)) => {
                     if let Some(png) = png
                         && let Err(e) = this.copy(&Clip::Png(png), false)
                     {
                         screepy_core::log_error!("window: {e:#}");
+                    }
+                    if let Some((result, bundle)) = saved {
+                        cx.update(|cx| this.remember_from(&result, bundle, cx));
                     }
                     answer
                 }
@@ -1969,6 +2003,7 @@ impl Daemon {
         }
         self.shutdown_scroll(cx);
         let notified = self.shutdown_rec(cx);
+        self.drop_history(cx);
         self.hide_card(cx);
         self.close_pins(cx);
         ipc::remove_socket();
@@ -2004,10 +2039,11 @@ impl Daemon {
                 }
             }
             Command::Reload => {
-                if let Err(e) = self.reload(cx) {
+                if let Err(e) = self.reconfigure(cx) {
                     return Reply::err(format!("{e:#}"));
                 }
             }
+            Command::History => return self.toggle_history(cx),
             Command::Service { step } => return self.service(step),
             Command::Facts => return self.facts(),
             Command::Ping | Command::Window { .. } => {}
@@ -2042,6 +2078,9 @@ impl Daemon {
                 Some(Slot::Record) => {
                     self.open(Kind::Video, None, cx);
                 }
+                Some(Slot::History) => {
+                    self.toggle_history(cx);
+                }
                 None => {}
             },
             Event::Menu(id) => match MenuAction::from_id(id) {
@@ -2068,6 +2107,9 @@ impl Daemon {
                 }
                 Some(MenuAction::Config) => self.edit_config(cx),
                 Some(MenuAction::Shortcuts) => self.show_shortcuts(cx),
+                Some(MenuAction::History) => {
+                    self.toggle_history(cx);
+                }
                 Some(MenuAction::Permissions) => {
                     if Sys::screen_access() {
                         cx.open_url(PRIVACY_URL);
@@ -2085,13 +2127,17 @@ impl Daemon {
                 }
                 Some(MenuAction::Quit) => self.quit(cx),
                 None => {
-                    if let (Some(cmd), Some(uid)) = (PinCmd::from_id(id), self.menu_pin.get()) {
+                    if let Some(cmd) = HistoryCmd::from_id(id) {
+                        self.history_menu(cmd, cx);
+                    } else if let (Some(cmd), Some(uid)) =
+                        (PinCmd::from_id(id), self.menu_pin.get())
+                    {
                         self.pin_cmd(uid, cmd, cx);
                     }
                 }
             },
             Event::ConfigChanged => {
-                if let Err(e) = self.reload(cx) {
+                if let Err(e) = self.reconfigure(cx) {
                     screepy_core::log_error!("{e:#}");
                     self.notify(
                         self.t.config_invalid,
@@ -2101,6 +2147,9 @@ impl Daemon {
                 }
             }
             Event::SpaceChanged => {
+                if self.history_open() {
+                    self.close_history(true, cx);
+                }
                 let fresh = self.session.borrow().as_ref().map(|s| {
                     s.left_space.set(true);
                     s.opened.elapsed() < SPACE_GRACE
@@ -2148,6 +2197,7 @@ fn start(cx: &mut App, events: async_channel::Receiver<Event>) {
         screepy_core::log_warn!("global shortcuts are off: {e:#}");
     }
     daemon.apply_keys(cx);
+    daemon.start_history(cx);
     Sys::request_notifications();
     if let Err(e) = Sys::watch_spaces(on_space) {
         screepy_core::log_warn!("cannot watch for Space changes: {e:#}");

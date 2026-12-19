@@ -278,16 +278,36 @@ impl Default for Delay {
     }
 }
 
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct History {
+    pub hours: u32,
+}
+
+impl Default for History {
+    fn default() -> Self {
+        Self { hours: 24 }
+    }
+}
+
+impl History {
+    pub fn enabled(&self) -> bool {
+        self.hours > 0
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Keys {
     pub open: String,
     pub screen: String,
     pub record: String,
+    pub history: String,
 }
 
 pub const KEY_OPEN: &str = "option+shift+1";
 pub const KEY_SCREEN: &str = "option+shift+2";
+pub const KEY_HISTORY: &str = "option+shift+h";
 
 impl Default for Keys {
     fn default() -> Self {
@@ -295,6 +315,7 @@ impl Default for Keys {
             open: KEY_OPEN.into(),
             screen: KEY_SCREEN.into(),
             record: String::new(),
+            history: KEY_HISTORY.into(),
         }
     }
 }
@@ -305,6 +326,7 @@ impl Keys {
             crate::keys::Slot::Open => &self.open,
             crate::keys::Slot::Screen => &self.screen,
             crate::keys::Slot::Record => &self.record,
+            crate::keys::Slot::History => &self.history,
         }
     }
 
@@ -364,6 +386,7 @@ pub struct Config {
     pub ocr: Ocr,
     pub qr: Qr,
     pub scroll: Scroll,
+    pub history: History,
     pub keys: Keys,
     #[serde(skip_serializing_if = "ThemeOverrides::is_empty")]
     pub theme: ThemeOverrides,
@@ -379,6 +402,7 @@ pub const SCROLL_HEIGHT: (u32, u32) = (500, 200_000);
 pub const OCR_PSM: (u32, u32) = (1, 13);
 pub const OCR_OEM: (u32, u32) = (0, 3);
 pub const OCR_DPI: (u32, u32) = (70, 2400);
+pub const HISTORY_HOURS: (u32, u32) = (0, 720);
 pub const DELAY_SECONDS: (u32, u32) = (0, 60);
 pub const DELAY_CHOICES: usize = 6;
 pub const JPEG_QUALITY: (u32, u32) = (1, 100);
@@ -534,6 +558,7 @@ impl Config {
         clamp(&mut self.gif.max_width, GIF_WIDTH);
         clamp(&mut self.scroll.interval, SCROLL_INTERVAL);
         clamp(&mut self.scroll.max_height, SCROLL_HEIGHT);
+        clamp(&mut self.history.hours, HISTORY_HOURS);
         self.delay.choices = delay_choices(&self.delay.choices);
         clamp(&mut self.screenshot.quality, JPEG_QUALITY);
         self.folders.pictures = folder("pictures", self.folders.pictures.take(), &mut notes);
@@ -569,6 +594,12 @@ impl Config {
             "record",
             std::mem::take(&mut self.keys.record),
             "",
+            &mut notes,
+        );
+        self.keys.history = shortcut(
+            "history",
+            std::mem::take(&mut self.keys.history),
+            KEY_HISTORY,
             &mut notes,
         );
         (self, notes)

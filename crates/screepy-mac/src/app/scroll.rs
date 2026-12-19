@@ -317,6 +317,7 @@ impl Daemon {
                                     output: scroll.output,
                                     rect: scroll.area,
                                 });
+                                this.remember(&result, true, 0, cx);
                                 this.show_card(result, cx);
                             }
                             Err(e) => this.fail(t.scroll_failed, &e, cx),

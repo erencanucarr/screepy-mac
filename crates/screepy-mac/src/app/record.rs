@@ -568,6 +568,7 @@ impl Daemon {
             output: req.output.name.clone(),
             rect: req.area,
         });
+        self.remember(&result, false, recorded.millis, cx);
         self.show_card(result, cx);
         if let Some((headline, why)) = rec.session.notice(t) {
             self.notify(headline, &notify::with_hint(&why, t.log_hint), cx);
@@ -621,6 +622,20 @@ impl Daemon {
             self.t.video_saved
         };
         self.notify(notify::headline(words), &file.display().to_string(), cx);
+        let mut result = ShotResult::new(if rec.session.req().kind == Kind::Gif {
+            ResultKind::Gif
+        } else {
+            ResultKind::Video
+        });
+        result.image = rec.thumb.take();
+        result.what = format!(
+            "{} · {}",
+            self.t.kind(rec.session.req().kind),
+            files::clock()
+        );
+        result.dims = record::clock(rec.session.elapsed());
+        result.file = Some(file);
+        self.remember_now(&result, recorded.millis);
         true
     }
 }

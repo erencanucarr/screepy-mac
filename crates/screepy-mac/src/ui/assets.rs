@@ -25,9 +25,11 @@ icons!(
     "folder",
     "gif",
     "highlighter",
+    "history",
     "line",
     "mic",
     "mic-off",
+    "more",
     "mute",
     "ocr",
     "open",
@@ -102,7 +104,7 @@ mod tests {
         }
         for name in [
             "undo", "redo", "ocr", "pin", "save", "copy", "close", "check", "picker", "open",
-            "folder", "trash",
+            "folder", "trash", "history", "more",
         ] {
             assert!(has(name), "{name}");
         }

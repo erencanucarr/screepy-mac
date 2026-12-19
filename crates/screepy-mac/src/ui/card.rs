@@ -354,7 +354,7 @@ impl Render for CardView {
                 .px(px(4.0))
                 .text_size(px(11.0))
                 .text_color(color(t.c(if r.empty { "hot" } else { "dim" })))
-                .child(SharedString::from(rules::status(r.kind, r.empty, words))),
+                .child(SharedString::from(rules::status_of(r, words))),
         );
 
         let mut buttons = div()

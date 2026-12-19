@@ -124,16 +124,18 @@ pub enum Slot {
     Open,
     Screen,
     Record,
+    History,
 }
 
 impl Slot {
-    pub const ALL: [Slot; 3] = [Slot::Open, Slot::Screen, Slot::Record];
+    pub const ALL: [Slot; 4] = [Slot::Open, Slot::Screen, Slot::Record, Slot::History];
 
     pub fn id(self) -> u32 {
         match self {
             Slot::Open => 1,
             Slot::Screen => 2,
             Slot::Record => 3,
+            Slot::History => 4,
         }
     }
 
@@ -146,6 +148,7 @@ impl Slot {
             Slot::Open => "keys.open",
             Slot::Screen => "keys.screen",
             Slot::Record => "keys.record",
+            Slot::History => "keys.history",
         }
     }
 }

@@ -189,6 +189,7 @@ mod tests {
             open: "cmd+shift+4".into(),
             screen: "shift+cmd+3".into(),
             record: "cmd+shift+5".into(),
+            ..Keys::default()
         }
     }
 

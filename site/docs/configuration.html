@@ -29,6 +29,7 @@
 <symbol id="i-folder" viewBox="0 0 20 20"><path d="M3.5 6A1.5 1.5 0 0 1 5 4.5H8L9.5 6H15A1.5 1.5 0 0 1 16.5 7.5V14.5A1.5 1.5 0 0 1 15 16H5A1.5 1.5 0 0 1 3.5 14.5Z"/><path d="M3.5 8.5H16.5"/></symbol>
 <symbol id="i-gif" viewBox="0 0 20 20"><rect x="2.5" y="4.5" width="15" height="11" rx="2"/><path d="M8.5 7.5H6.8A1.3 1.3 0 0 0 5.5 8.8V11.2A1.3 1.3 0 0 0 6.8 12.5H8.5V10.3H7.6"/><path d="M10.75 7.5V12.5"/><path d="M13 12.5V7.5H15M13 10H14.6"/></symbol>
 <symbol id="i-highlighter" viewBox="0 0 20 20"><path d="M12 3.5L16.5 8L10.5 14L6 9.5Z"/><path d="M6 9.5L4.5 13.5L6.5 15.5L10.5 14"/><path d="M4.5 13.5L3 16.5H7"/></symbol>
+<symbol id="i-history" viewBox="0 0 20 20"><path d="M3.6 10A6.4 6.4 0 1 0 5.6 5.35"/><path d="M3.4 3.4V6.1H6.1"/><path d="M10 6.75V10L12.25 11.5"/></symbol>
 <symbol id="i-line" viewBox="0 0 20 20"><path d="M4.5 15.5L15.5 4.5"/></symbol>
 <symbol id="i-mic-off" viewBox="0 0 20 20"><path d="M12.5 8.5V5.5A2.5 2.5 0 0 0 8.3 3.7M7.5 7.5V9A2.5 2.5 0 0 0 11.4 11.1"/><path d="M4.75 9.5A5.25 5.25 0 0 0 13.3 13.6M15.25 9.5A5.2 5.2 0 0 1 14.9 11.4"/><path d="M10 14.75V17"/><path d="M4 3.5L16 15.5"/></symbol>
 <symbol id="i-mic" viewBox="0 0 20 20"><rect x="7.5" y="3" width="5" height="8.5" rx="2.5"/><path d="M4.75 9.5A5.25 5.25 0 0 0 15.25 9.5"/><path d="M10 14.75V17"/></symbol>
@@ -91,6 +92,7 @@
       <a href="text-qr.html">Text and QR codes</a>
       <a href="pins.html">Pins</a>
       <a href="scrolling.html">Scrolling capture</a>
+      <a href="history.html">Capture history</a>
       <h2>Reference</h2>
       <a href="shortcuts.html">Keyboard shortcuts</a>
       <a href="commands.html">Command line</a>
@@ -301,6 +303,14 @@ accent = "#5FB3C8"</pre></div>
       </div>
     </div>
 
+    <div class="group" id="cfg-history" data-toc="Capture history">
+      <div class="group-head"><h3>Capture history</h3><span><code>[history]</code></span></div>
+      <div class="setting" id="cfg-history-hours">
+        <div class="k"><code>history.hours</code><span class="def">default <code>24</code></span><span class="vals">0–720 hours</span></div>
+        <div class="d"><p>How long a screenshot, scrolling capture, recording or GIF stays in the <a href="history.html">capture history</a>. Older entries are dropped when Screepy starts and every few minutes while it runs. <code>0</code> turns the history off: nothing is recorded, the menu entry disappears and what the history held is emptied.</p><p>Dropping an entry removes its thumbnail and, for a capture that was only copied, the copy the history kept. A file Screepy saved for you is never deleted by the history.</p></div>
+      </div>
+    </div>
+
     <div class="group" id="cfg-keys" data-toc="Shortcuts">
       <div class="group-head"><h3>Shortcuts</h3><span><code>[keys]</code></span></div>
       <div class="setting" id="cfg-keys-open">
@@ -314,6 +324,10 @@ accent = "#5FB3C8"</pre></div>
       <div class="setting" id="cfg-keys-record">
         <div class="k"><code>keys.record</code><span class="def">not set by default</span><span class="vals">modifiers + key</span></div>
         <div class="d"><p>Global shortcut that opens the overlay for a video recording, like <code>screepy record</code>; pressed while a recording runs, it stops it. Written like <code>keys.open</code>. <em>Keyboard shortcuts…</em> sets it to <code>cmd+shift+5</code>.</p></div>
+      </div>
+      <div class="setting" id="cfg-keys-history">
+        <div class="k"><code>keys.history</code><span class="def">default <code>"option+shift+h"</code></span><span class="vals">modifiers + key</span></div>
+        <div class="d"><p>Global shortcut that shows the <a href="history.html">capture history</a> on the screen under the pointer, and hides it when it is open, like <code>screepy history</code>. Written like <code>keys.open</code>; an empty string turns it off.</p></div>
       </div>
     </div>
 
@@ -500,6 +514,10 @@ accent = "#5FB3C8"</pre></div>
 # Tallest a scrolling capture can get, in pixels. 500 to 200000.
 # maxHeight = 30000
 
+[history]
+# Hours a capture stays in the capture history; 0 turns the history off and empties it. 0 to 720.
+# hours = 24
+
 [keys]
 # Global shortcut that opens the capture overlay, like "option+shift+1"; "" turns it off.
 # open = "option+shift+1"
@@ -509,6 +527,9 @@ accent = "#5FB3C8"</pre></div>
 
 # Global shortcut that opens the overlay for a video recording; "" leaves it unset.
 # record = ""
+
+# Global shortcut that shows or hides the capture history; "" turns it off.
+# history = "option+shift+h"
 
 [theme]
 # Fonts, sizes and editor colours, for the light and the dark appearance alike.
@@ -714,6 +735,7 @@ accent = "#5FB3C8"</pre></div>
       <li><a href="#cfg-ocr">Text recognition</a></li>
       <li><a href="#cfg-qr">QR</a></li>
       <li><a href="#cfg-scroll">Scrolling capture</a></li>
+      <li><a href="#cfg-history">Capture history</a></li>
       <li><a href="#cfg-keys">Shortcuts</a></li>
       <li><a href="#cfg-theme">Theme</a></li>
       <li><a href="#theme-fonts">Fonts and editor choices</a></li>

@@ -11,10 +11,11 @@ pub const BINDINGS: [(&str, &str, &str); 5] = [
 
 pub const BREW_BINARIES: [&str; 2] = ["/opt/homebrew/bin/screepy", "/usr/local/bin/screepy"];
 
-const OWN: [(&str, &str); 3] = [
+const OWN: [(&str, &str); 4] = [
     ("open", "area, window or screen"),
     ("screen", "the screen under the pointer"),
     ("record", "video recording"),
+    ("history", "the capture history"),
 ];
 
 fn shown(text: &str) -> String {
@@ -45,7 +46,12 @@ pub fn skhd_key(shortcut: &Shortcut) -> String {
 }
 
 fn own_keys(keys: &Keys) -> String {
-    let set = [shown(&keys.open), shown(&keys.screen), shown(&keys.record)];
+    let set = [
+        shown(&keys.open),
+        shown(&keys.screen),
+        shown(&keys.record),
+        shown(&keys.history),
+    ];
     let width = set.iter().map(|s| s.chars().count()).max().unwrap_or(0);
     let mut out = String::new();
     for ((command, what), key) in OWN.iter().zip(&set) {
@@ -90,6 +96,7 @@ Change them, or turn one off with an empty string, under [keys] in the config
   open = \"{open}\"
   screen = \"{screen}\"
   record = \"{record}\"
+  history = \"{history}\"
 
 USING CMD+SHIFT+3, 4 AND 5
 
@@ -140,6 +147,7 @@ the Screen Recording permission stays with Screepy.
         open = keys.open,
         screen = keys.screen,
         record = keys.record,
+        history = keys.history,
         table = table(),
         skhd = skhd(exe),
     )
@@ -172,6 +180,7 @@ mod tests {
             open: "cmd+shift+4".into(),
             screen: String::new(),
             record: String::new(),
+            history: String::new(),
         };
         let out = text(&custom, EXE);
         assert!(out.contains("  shift+cmd+4 (⇧⌘4)   screepy open    area, window or screen\n"));
@@ -224,6 +233,7 @@ mod tests {
             assert!(!parsed.system_owned());
             assert_ne!(key, own.open);
             assert_ne!(key, own.screen);
+            assert_ne!(key, own.history);
         }
     }
 

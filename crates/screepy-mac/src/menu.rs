@@ -24,10 +24,11 @@ pub enum MenuAction {
     Login,
     Version,
     Shortcuts,
+    History,
 }
 
 impl MenuAction {
-    pub const ALL: [MenuAction; 17] = [
+    pub const ALL: [MenuAction; 18] = [
         MenuAction::Open,
         MenuAction::Screen,
         MenuAction::ScreenAll,
@@ -45,6 +46,7 @@ impl MenuAction {
         MenuAction::Login,
         MenuAction::Version,
         MenuAction::Shortcuts,
+        MenuAction::History,
     ];
 
     pub fn id(self) -> u32 {
@@ -66,6 +68,7 @@ impl MenuAction {
             MenuAction::Login => 15,
             MenuAction::Version => 16,
             MenuAction::Shortcuts => 17,
+            MenuAction::History => 18,
         }
     }
 
@@ -102,6 +105,7 @@ pub struct Shown<'a> {
     pub running: Running,
     pub offers: &'a dyn Fn(Kind) -> bool,
     pub login: bool,
+    pub history: bool,
     pub version: &'a str,
 }
 
@@ -154,8 +158,15 @@ pub fn entries(t: &Strings, keys: &Keys, shown: &Shown<'_>) -> Vec<MenuEntry> {
             menu.extend(offered);
         }
     }
+    menu.push(MenuEntry::separator());
+    if shown.history {
+        menu.push(item(
+            MenuAction::History,
+            words.menu_history,
+            key(keys, Slot::History),
+        ));
+    }
     menu.extend([
-        MenuEntry::separator(),
         item(MenuAction::UnpinAll, t.menu.close_all, None),
         MenuEntry::separator(),
         item(MenuAction::Shortcuts, words.menu_shortcuts, None),
@@ -190,6 +201,7 @@ mod tests {
             running: Running::Nothing,
             offers,
             login: false,
+            history: true,
             version: "0.1.0",
         }
     }
@@ -204,7 +216,7 @@ mod tests {
         let mut ids: Vec<u32> = MenuAction::ALL.iter().map(|a| a.id()).collect();
         ids.sort_unstable();
         ids.dedup();
-        assert_eq!(ids, (1..=17).collect::<Vec<u32>>());
+        assert_eq!(ids, (1..=18).collect::<Vec<u32>>());
         assert_eq!(MenuAction::from_id(0), None);
         assert_eq!(MenuAction::from_id(99), None);
     }
@@ -217,8 +229,13 @@ mod tests {
         assert_eq!(
             ids,
             [
-                1, 2, 3, 9, 0, 10, 11, 0, 12, 13, 0, 7, 0, 17, 4, 14, 6, 15, 0, 16, 5
+                1, 2, 3, 9, 0, 10, 11, 0, 12, 13, 0, 18, 7, 0, 17, 4, 14, 6, 15, 0, 16, 5
             ]
+        );
+        assert_eq!(menu[11].title, "Capture History");
+        assert_eq!(
+            menu[11].key.as_ref().map(Shortcut::symbols),
+            Some("⌥⇧H".into())
         );
         assert_eq!(menu[0].title, "Capture Area or Window");
         assert_eq!(
@@ -241,7 +258,7 @@ mod tests {
             menu[5].key.as_ref().map(Shortcut::symbols),
             Some("⇧⌘5".into())
         );
-        assert_eq!(menu[13].title, "Keyboard Shortcuts…");
+        assert_eq!(menu[14].title, "Keyboard Shortcuts…");
         let off = Keys {
             open: String::new(),
             ..Keys::default()
@@ -250,6 +267,23 @@ mod tests {
         assert_eq!(turkish[0].key, None);
         assert_eq!(turkish.last().unwrap().title, "Screepy'den Çık");
         assert_eq!(turkish[3].title, "Kaydırmalı Yakalama");
+        assert_eq!(turkish[11].title, "Yakalama Geçmişi");
+    }
+
+    #[test]
+    fn the_history_row_leaves_when_the_history_is_off() {
+        let keys = Keys::default();
+        let off = entries(
+            &EN,
+            &keys,
+            &Shown {
+                history: false,
+                ..idle(&all)
+            },
+        );
+        assert!(off.iter().all(|e| e.id != MenuAction::History.id()));
+        let ids: Vec<u32> = off.iter().map(|e| e.id).collect();
+        assert_eq!(ids[9..13], [13, 0, 7, 0]);
     }
 
     #[test]
@@ -281,7 +315,7 @@ mod tests {
             .iter()
             .map(|e| e.id)
             .collect();
-        assert_eq!(ids, [1, 2, 3, 9, 0, 7, 0, 17, 4, 14, 6, 15, 0, 16, 5]);
+        assert_eq!(ids, [1, 2, 3, 9, 0, 18, 7, 0, 17, 4, 14, 6, 15, 0, 16, 5]);
     }
 
     #[test]
@@ -324,7 +358,7 @@ mod tests {
         assert_eq!(recording[0].id, MenuAction::Stop.id());
         assert_eq!(recording[0].title, EN.rec_stop);
         assert_eq!(recording[1].id, MenuEntry::SEPARATOR);
-        assert_eq!(recording.len(), 23);
+        assert_eq!(recording.len(), 24);
         let scrolling = entries(
             &TR,
             &keys,
