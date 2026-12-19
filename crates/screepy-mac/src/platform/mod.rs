@@ -18,6 +18,8 @@ pub mod drag;
 #[cfg(target_os = "macos")]
 pub mod hotkey;
 #[cfg(target_os = "macos")]
+pub mod icons;
+#[cfg(target_os = "macos")]
 pub mod login;
 #[cfg(target_os = "macos")]
 pub mod mic;

@@ -1,11 +1,14 @@
 use anyhow::{Context, Result, bail};
+use block2::RcBlock;
 use objc2::MainThreadMarker;
 use objc2::rc::Retained;
+use objc2::runtime::Bool;
 use objc2_app_kit::{
-    NSApplication, NSApplicationActivationOptions, NSRunningApplication, NSView, NSWindow,
+    NSApplication, NSApplicationActivationOptions, NSBezierPath, NSColor, NSImage,
+    NSRunningApplication, NSView, NSVisualEffectState, NSVisualEffectView, NSWindow,
     NSWindowStyleMask, NSWorkspace,
 };
-use objc2_foundation::NSRect;
+use objc2_foundation::{NSEdgeInsets, NSRect, NSSize};
 use raw_window_handle::{HasWindowHandle, RawWindowHandle};
 
 pub const LEVEL_NORMAL: isize = 0;
@@ -67,6 +70,52 @@ pub fn make_plain(window: &NSWindow) {
     window.setStyleMask(style);
     window.setHasShadow(false);
     window.setFrame_display(frame, true);
+}
+
+fn corner_mask(radius: f64) -> Retained<NSImage> {
+    let side = radius * 2.0 + 1.0;
+    let draw = RcBlock::new(move |rect: NSRect| -> Bool {
+        NSColor::blackColor().set();
+        NSBezierPath::bezierPathWithRoundedRect_xRadius_yRadius(rect, radius, radius).fill();
+        Bool::YES
+    });
+    let image =
+        NSImage::imageWithSize_flipped_drawingHandler(NSSize::new(side, side), false, &draw);
+    image.setCapInsets(NSEdgeInsets {
+        top: radius,
+        left: radius,
+        bottom: radius,
+        right: radius,
+    });
+    image
+}
+
+pub fn frost(window: &NSWindow, radius: f64) -> bool {
+    let frame = window.frame();
+    let mut style = window.styleMask();
+    style.remove(NSWindowStyleMask::Titled);
+    window.setStyleMask(style);
+    window.setFrame_display(frame, true);
+    let mut frosted = false;
+    if let Some(content) = window.contentView() {
+        for view in content.subviews().iter() {
+            if let Ok(effect) = view.downcast::<NSVisualEffectView>() {
+                effect.setState(NSVisualEffectState::Active);
+                effect.setMaskImage(Some(&corner_mask(radius)));
+                frosted = true;
+            }
+        }
+    }
+    window.setHasShadow(true);
+    window.invalidateShadow();
+    frosted
+}
+
+pub fn app_of(pid: i32) -> Option<(String, String)> {
+    let app = NSRunningApplication::runningApplicationWithProcessIdentifier(pid)?;
+    let bundle = app.bundleIdentifier()?.to_string();
+    let name = app.localizedName().map(|n| n.to_string());
+    Some((bundle, name.unwrap_or_default()))
 }
 
 pub fn is_key(window: &NSWindow) -> bool {

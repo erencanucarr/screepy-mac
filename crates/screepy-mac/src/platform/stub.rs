@@ -160,6 +160,18 @@ impl Host for Stub {
 
     fn make_plain(_number: isize) {}
 
+    fn frost(_number: isize, _radius: f64) -> bool {
+        false
+    }
+
+    fn app_of(_pid: i32) -> Option<(String, String)> {
+        None
+    }
+
+    fn app_icon(_bundle: &str, _pixels: u32) -> Option<RgbaImage> {
+        None
+    }
+
     fn ocr_languages() -> Result<Vec<String>> {
         Ok(Vec::new())
     }

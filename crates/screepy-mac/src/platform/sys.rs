@@ -24,8 +24,8 @@ use screepy_core::window::Toplevel;
 use super::host::{Display, Frame, Host, MenuEntry, MicAccess, RecordSpec, Recorded};
 use super::hotkey::HotKey;
 use super::{
-    capture, clipboard, coords, displays, drag, hotkey, keycodes, login, mic, notify, permissions,
-    spaces, status_item, stream, system, vision, window,
+    capture, clipboard, coords, displays, drag, hotkey, icons, keycodes, login, mic, notify,
+    permissions, spaces, status_item, stream, system, vision, window,
 };
 
 pub struct Mac;
@@ -311,6 +311,21 @@ impl Host for Mac {
         if let Some(found) = native(number) {
             window::make_plain(&found);
         }
+    }
+
+    fn frost(number: isize, radius: f64) -> bool {
+        native(number).is_some_and(|found| {
+            found.setAnimationBehavior(NSWindowAnimationBehavior::None);
+            window::frost(&found, radius)
+        })
+    }
+
+    fn app_of(pid: i32) -> Option<(String, String)> {
+        window::app_of(pid)
+    }
+
+    fn app_icon(bundle: &str, pixels: u32) -> Option<RgbaImage> {
+        icons::of_bundle(bundle, pixels)
     }
 
     fn ocr_languages() -> Result<Vec<String>> {

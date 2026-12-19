@@ -170,6 +170,9 @@ pub trait Host {
     fn sink(number: isize);
     /// Removes the frame and shadow AppKit draws around a transparent pop-up window.
     fn make_plain(number: isize);
+    fn frost(number: isize, radius: f64) -> bool;
+    fn app_of(pid: i32) -> Option<(String, String)>;
+    fn app_icon(bundle: &str, pixels: u32) -> Option<RgbaImage>;
     fn ocr_languages() -> Result<Vec<String>>;
     fn ocr(image: &Path, languages: &[String]) -> Result<Vec<Seen>>;
     fn qr_codes(image: &Path) -> Result<Vec<String>>;
