@@ -29,6 +29,7 @@
 <symbol id="i-folder" viewBox="0 0 20 20"><path d="M3.5 6A1.5 1.5 0 0 1 5 4.5H8L9.5 6H15A1.5 1.5 0 0 1 16.5 7.5V14.5A1.5 1.5 0 0 1 15 16H5A1.5 1.5 0 0 1 3.5 14.5Z"/><path d="M3.5 8.5H16.5"/></symbol>
 <symbol id="i-gif" viewBox="0 0 20 20"><rect x="2.5" y="4.5" width="15" height="11" rx="2"/><path d="M8.5 7.5H6.8A1.3 1.3 0 0 0 5.5 8.8V11.2A1.3 1.3 0 0 0 6.8 12.5H8.5V10.3H7.6"/><path d="M10.75 7.5V12.5"/><path d="M13 12.5V7.5H15M13 10H14.6"/></symbol>
 <symbol id="i-highlighter" viewBox="0 0 20 20"><path d="M12 3.5L16.5 8L10.5 14L6 9.5Z"/><path d="M6 9.5L4.5 13.5L6.5 15.5L10.5 14"/><path d="M4.5 13.5L3 16.5H7"/></symbol>
+<symbol id="i-history" viewBox="0 0 20 20"><path d="M3.6 10A6.4 6.4 0 1 0 5.6 5.35"/><path d="M3.4 3.4V6.1H6.1"/><path d="M10 6.75V10L12.25 11.5"/></symbol>
 <symbol id="i-line" viewBox="0 0 20 20"><path d="M4.5 15.5L15.5 4.5"/></symbol>
 <symbol id="i-mic-off" viewBox="0 0 20 20"><path d="M12.5 8.5V5.5A2.5 2.5 0 0 0 8.3 3.7M7.5 7.5V9A2.5 2.5 0 0 0 11.4 11.1"/><path d="M4.75 9.5A5.25 5.25 0 0 0 13.3 13.6M15.25 9.5A5.2 5.2 0 0 1 14.9 11.4"/><path d="M10 14.75V17"/><path d="M4 3.5L16 15.5"/></symbol>
 <symbol id="i-mic" viewBox="0 0 20 20"><rect x="7.5" y="3" width="5" height="8.5" rx="2.5"/><path d="M4.75 9.5A5.25 5.25 0 0 0 15.25 9.5"/><path d="M10 14.75V17"/></symbol>
@@ -276,7 +277,7 @@
       <article class="tile wide reveal">
         <div class="badge ink"><svg class="ic" aria-hidden="true"><use href="#i-camera"/></svg></div>
         <h3>Lives in the menu bar.</h3>
-        <p>No Dock icon and no window to manage. The menu bar item holds every kind of capture, your pins, the settings file, the log and start at login.</p>
+        <p>No Dock icon and no window to manage. The menu bar item holds every kind of capture, the history of what you captured in the last 24 hours, your pins, the settings file, the log and start at login.</p>
         <div class="art" aria-hidden="true">
           <ul class="menu">
             <li class="on">Capture Area or Window</li>
@@ -288,6 +289,8 @@
             <li>Record GIF</li>
             <li>Read Text</li>
             <li>Read QR Code</li>
+            <li class="sep"></li>
+            <li>Capture History</li>
           </ul>
         </div>
       </article>
@@ -352,7 +355,7 @@ screepy pin ~/Pictures/map.png</pre>
     <div class="head reveal">
       <p class="eyebrow">Shortcuts</p>
       <h2>Two keys to remember.</h2>
-      <p>Screepy registers two global shortcuts itself. Inside the overlay, the editor and pins, everything has a single key.</p>
+      <p>Screepy registers its global shortcuts itself: these two, and <kbd>⌥</kbd><kbd>⇧</kbd><kbd>H</kbd> for the capture history. Inside the overlay, the editor and pins, everything has a single key.</p>
     </div>
     <div class="hotkeys">
       <div class="hotkey reveal">
@@ -384,9 +387,10 @@ screepy pin ~/Pictures/map.png</pre>
       <a class="topic reveal" href="docs/text-qr.html"><span class="badge green"><svg class="ic" aria-hidden="true"><use href="#i-ocr"/></svg></span><b>Text and QR codes</b><span>Text recognition with Vision, languages, QR.</span></a>
       <a class="topic reveal" style="--d: .05s" href="docs/pins.html"><span class="badge orange"><svg class="ic" aria-hidden="true"><use href="#i-pin"/></svg></span><b>Pins</b><span>Images that float above your windows.</span></a>
       <a class="topic reveal" style="--d: .1s" href="docs/scrolling.html"><span class="badge teal"><svg class="ic" aria-hidden="true"><use href="#i-scroll"/></svg></span><b>Scrolling capture</b><span>One tall image of a long page.</span></a>
-      <a class="topic reveal" href="docs/commands.html"><span class="badge ink"><svg class="ic" aria-hidden="true"><use href="#i-open"/></svg></span><b>Command line</b><span>Every command, the environment, the files.</span></a>
-      <a class="topic reveal" style="--d: .05s" href="docs/configuration.html"><span class="badge"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg></span><b>Configuration</b><span>All 35 settings, the theme and the default file.</span></a>
-      <a class="topic reveal" style="--d: .1s" href="docs/troubleshooting.html"><span class="badge red"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></span><b>Troubleshooting</b><span>Permissions, Gatekeeper, updates, reports.</span></a>
+      <a class="topic reveal" href="docs/history.html"><span class="badge violet"><svg class="ic" aria-hidden="true"><use href="#i-history"/></svg></span><b>Capture history</b><span>The last 24 hours of captures, one key away.</span></a>
+      <a class="topic reveal" style="--d: .05s" href="docs/commands.html"><span class="badge ink"><svg class="ic" aria-hidden="true"><use href="#i-open"/></svg></span><b>Command line</b><span>Every command, the environment, the files.</span></a>
+      <a class="topic reveal" style="--d: .1s" href="docs/configuration.html"><span class="badge"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg></span><b>Configuration</b><span>All 37 settings, the theme and the default file.</span></a>
+      <a class="topic reveal" href="docs/troubleshooting.html"><span class="badge red"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></span><b>Troubleshooting</b><span>Permissions, Gatekeeper, updates, reports.</span></a>
     </div>
     <div class="hero-cta reveal" style="margin-top: 44px">
       <a class="btn" href="docs/index.html">Read the guide</a>

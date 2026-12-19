@@ -3,6 +3,24 @@
 Versions of the macOS port. They are independent of the Linux versions; `UPSTREAM.md` names
 the Linux commit the core was ported from.
 
+## Unreleased
+
+### Added
+
+- A capture history: every screenshot, scrolling capture, video and GIF that was saved or
+  copied is kept for 24 hours and shown in a panel along the top of the screen, with a
+  thumbnail, its age, its size and the application that was in front. Open it with
+  option+shift+H, `screepy history` or Capture History in the menu bar item. Restore brings
+  a capture's result card back, so copy, pin, drag and delete work as right after the
+  capture; a capture can also be copied, opened, shown in Finder or removed from the panel,
+  with the keyboard (arrows, Return, Space, cmd+C, cmd+R, Delete, cmd+1 to 4 for the
+  filters), a right-click menu or the buttons on a card.
+- `history.hours`, how long a capture stays in the history (default 24, at most 720); 0
+  turns the history off and empties it. Captures that were only copied are kept as a private
+  copy under `~/Library/Application Support/screepy/history` for that time; a saved file is
+  never deleted by the history.
+- `keys.history`, the global shortcut of the history, option+shift+H by default.
+
 ## 0.1.1 - 2026-12-18
 
 ### Added

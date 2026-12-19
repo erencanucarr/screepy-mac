@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Keyboard shortcuts - Screepy Guide</title>
-<meta name="description" content="The two global shortcuts, every key inside Screepy, and how to choose your own.">
+<meta name="description" content="The global shortcuts, every key inside Screepy, and how to choose your own.">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Keyboard shortcuts - Screepy Guide">
-<meta property="og:description" content="The two global shortcuts, every key inside Screepy, and how to choose your own.">
+<meta property="og:description" content="The global shortcuts, every key inside Screepy, and how to choose your own.">
 <meta property="og:url" content="https://erencanucarr.github.io/screepy-mac/docs/shortcuts.html">
 <link rel="canonical" href="https://erencanucarr.github.io/screepy-mac/docs/shortcuts.html">
 <link rel="icon" type="image/svg+xml" href="../icon.svg">
@@ -29,6 +29,7 @@
 <symbol id="i-folder" viewBox="0 0 20 20"><path d="M3.5 6A1.5 1.5 0 0 1 5 4.5H8L9.5 6H15A1.5 1.5 0 0 1 16.5 7.5V14.5A1.5 1.5 0 0 1 15 16H5A1.5 1.5 0 0 1 3.5 14.5Z"/><path d="M3.5 8.5H16.5"/></symbol>
 <symbol id="i-gif" viewBox="0 0 20 20"><rect x="2.5" y="4.5" width="15" height="11" rx="2"/><path d="M8.5 7.5H6.8A1.3 1.3 0 0 0 5.5 8.8V11.2A1.3 1.3 0 0 0 6.8 12.5H8.5V10.3H7.6"/><path d="M10.75 7.5V12.5"/><path d="M13 12.5V7.5H15M13 10H14.6"/></symbol>
 <symbol id="i-highlighter" viewBox="0 0 20 20"><path d="M12 3.5L16.5 8L10.5 14L6 9.5Z"/><path d="M6 9.5L4.5 13.5L6.5 15.5L10.5 14"/><path d="M4.5 13.5L3 16.5H7"/></symbol>
+<symbol id="i-history" viewBox="0 0 20 20"><path d="M3.6 10A6.4 6.4 0 1 0 5.6 5.35"/><path d="M3.4 3.4V6.1H6.1"/><path d="M10 6.75V10L12.25 11.5"/></symbol>
 <symbol id="i-line" viewBox="0 0 20 20"><path d="M4.5 15.5L15.5 4.5"/></symbol>
 <symbol id="i-mic-off" viewBox="0 0 20 20"><path d="M12.5 8.5V5.5A2.5 2.5 0 0 0 8.3 3.7M7.5 7.5V9A2.5 2.5 0 0 0 11.4 11.1"/><path d="M4.75 9.5A5.25 5.25 0 0 0 13.3 13.6M15.25 9.5A5.2 5.2 0 0 1 14.9 11.4"/><path d="M10 14.75V17"/><path d="M4 3.5L16 15.5"/></symbol>
 <symbol id="i-mic" viewBox="0 0 20 20"><rect x="7.5" y="3" width="5" height="8.5" rx="2.5"/><path d="M4.75 9.5A5.25 5.25 0 0 0 15.25 9.5"/><path d="M10 14.75V17"/></symbol>
@@ -91,6 +92,7 @@
       <a href="text-qr.html">Text and QR codes</a>
       <a href="pins.html">Pins</a>
       <a href="scrolling.html">Scrolling capture</a>
+      <a href="history.html">Capture history</a>
       <h2>Reference</h2>
       <a href="shortcuts.html" aria-current="page">Keyboard shortcuts</a>
       <a href="commands.html">Command line</a>
@@ -102,9 +104,9 @@
   <main class="doc" id="main">
     <nav class="crumb" aria-label="Breadcrumb"><a href="../index.html">Screepy</a><span aria-hidden="true">›</span><a href="index.html">Guide</a><span aria-hidden="true">›</span><span>Reference</span></nav>
     <h1>Keyboard shortcuts</h1>
-    <p class="lead">The two global shortcuts, every key inside Screepy, and how to choose your own.</p>
+    <p class="lead">The global shortcuts, every key inside Screepy, and how to choose your own.</p>
 <h2 id="global">Global shortcuts</h2>
-<p>Screepy registers two shortcuts itself, so nothing has to be bound for these.</p>
+<p>Screepy registers these itself, so nothing has to be bound for them. A third one, <kbd>⌥</kbd><kbd>⇧</kbd><kbd>H</kbd>, shows and hides the <a href="history.html">capture history</a>.</p>
     <div class="hotkeys">
       <div class="hotkey">
         <div class="caps"><kbd>⌥<small>option</small></kbd><kbd>⇧<small>shift</small></kbd><kbd>1</kbd></div>
@@ -180,8 +182,20 @@
         </table>
       </div>
       <div class="sheet">
+        <h3><svg class="ic" aria-hidden="true"><use href="#i-history"/></svg>Capture history</h3>
+        <table class="kv">
+          <tr><td><kbd>←</kbd> <kbd>→</kbd> <kbd>Tab</kbd></td><td>previous, next capture</td></tr>
+          <tr><td><kbd>Return</kbd></td><td>restore the capture's result card</td></tr>
+          <tr><td><kbd>Space</kbd></td><td>open the file</td></tr>
+          <tr><td><kbd>⌘</kbd><kbd>C</kbd> <kbd>⌘</kbd><kbd>R</kbd></td><td>copy, show in Finder</td></tr>
+          <tr><td><kbd>⌫</kbd></td><td>remove from the history</td></tr>
+          <tr><td><kbd>⌘</kbd><kbd>1</kbd> … <kbd>⌘</kbd><kbd>4</kbd></td><td>All, Screenshots, Videos, GIFs</td></tr>
+          <tr><td><kbd>Esc</kbd></td><td>close the <a href="history.html">history</a></td></tr>
+        </table>
+      </div>
+      <div class="sheet">
         <h3><svg class="ic" aria-hidden="true"><use href="#i-record"/></svg>Your own keys</h3>
-        <p>Change the two global shortcuts under <a href="configuration.html#cfg-keys-open"><code>[keys]</code></a>. The other commands have no shortcut of their own; <code>screepy setup</code> prints examples for skhd, Raycast and the Shortcuts app, and the steps that hand <kbd>⌘</kbd><kbd>⇧</kbd><kbd>3</kbd>, <kbd>4</kbd> and <kbd>5</kbd> to Screepy.</p>
+        <p>Change the global shortcuts under <a href="configuration.html#cfg-keys-open"><code>[keys]</code></a>. The other commands have no shortcut of their own; <code>screepy setup</code> prints examples for skhd, Raycast and the Shortcuts app, and the steps that hand <kbd>⌘</kbd><kbd>⇧</kbd><kbd>3</kbd>, <kbd>4</kbd> and <kbd>5</kbd> to Screepy.</p>
       </div>
     </div>
 
@@ -190,7 +204,8 @@
 <div class="term"><pre>[keys]
 open = "option+shift+1"
 screen = "option+shift+2"
-record = ""</pre></div>
+record = ""
+history = "option+shift+h"</pre></div>
 <p>If another application already holds a shortcut, Screepy says so in a notification and in <code>screepy log</code>.</p>
 
 <h2 id="system-keys">Using ⌘⇧3, ⌘⇧4 and ⌘⇧5</h2>
@@ -214,7 +229,7 @@ record = ""</pre></div>
 </table></div>
 <p>These commands only talk to the daemon, so they need no permission of their own; the Screen Recording permission stays with Screepy.</p>
     <nav class="prevnext" aria-label="More articles">
-      <a class="prev" href="scrolling.html"><small>Previous</small><span>Scrolling capture</span></a>
+      <a class="prev" href="history.html"><small>Previous</small><span>Capture history</span></a>
       <a class="next" href="commands.html"><small>Next</small><span>Command line</span></a>
     </nav>
   </main>

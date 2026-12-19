@@ -3,8 +3,8 @@
 The macOS port of [screepy](https://github.com/erencanucarr/screepy), the screenshot,
 recording, OCR and QR tool for Wayland: screenshots of an area, a window or a screen with an
 annotation editor, video and GIF recording with sound, scrolling screenshots, text
-recognition and QR codes. One command line tool with a daemon inside `Screepy.app`, a menu
-bar item and two global shortcuts.
+recognition and QR codes, and a history of the last 24 hours of captures. One command line
+tool with a daemon inside `Screepy.app`, a menu bar item and three global shortcuts.
 
 Needs macOS 15 or newer on Apple Silicon. Licence: MIT.
 
@@ -54,6 +54,7 @@ Gatekeeper refuses to open an application that is not notarized.
 | --- | --- |
 | `option+shift+1` (⌥⇧1) | open the overlay: drag an area, click a window, or press Enter for the screen |
 | `option+shift+2` (⌥⇧2) | capture the screen under the pointer |
+| `option+shift+h` (⌥⇧H), `screepy history` | show or hide the capture history: every screenshot, recording and GIF of the last 24 hours, to restore, copy, open or drag out again |
 | `screepy record`, `gif`, `scroll`, `text`, `qr` | open the overlay for a video, a GIF, a scrolling screenshot, text recognition or a QR code |
 | `screepy stop` | stop the recording |
 | `screepy config` | open the settings file; saving it is enough |

@@ -32,28 +32,28 @@ Paths on the left are in the Linux repository, the copies live under
 | Upstream | Copy | Changes |
 | --- | --- | --- |
 | `src/geom.rs` | `geom.rs` | none |
-| `src/shot.rs` | `shot.rs` | `Area` derives `PartialEq` (the overlay plan is compared in tests) |
+| `src/shot.rs` | `shot.rs` | `Area` derives `PartialEq` (the overlay plan is compared in tests); `ShotResult.restored` marks a card reopened from the capture history |
 | `src/editor/mark.rs` | `editor/mark.rs` | none |
 | `src/scroll/stitch.rs` | `scroll/stitch.rs` | none |
 | `src/scroll/place.rs` | `scroll/place.rs` | none |
 | `src/pins/place.rs` | `pins/place.rs` | none |
-| `src/result_card/thumb.rs` | `result_card/thumb.rs` | `make` is split: `shrink` reduces the visible part straight from the decoded pixels (`imageops::thumbnail` from half size down, no cropped copy); `still_size` says how large a recording's still has to be for the card |
+| `src/result_card/thumb.rs` | `result_card/thumb.rs` | `make` is split: `shrink` reduces the visible part straight from the decoded pixels (`imageops::thumbnail` from half size down, no cropped copy); `still_size` says how large a recording's still has to be for the card; `shrink_to` is `shrink` for any box, used for the history thumbnails |
 | `src/ocr/model.rs` | `ocr/model.rs` | none |
 | `src/ocr/mixed.rs` | `ocr/mixed.rs` | none |
 | `src/config/check.rs` | `config/check.rs` | knows `Kind::Shortcut` (warns about shortcuts that cannot be registered); one test word changed because `keys` is a section now |
 | `src/tools.rs` | `tools.rs` | none |
 | `src/capture/span.rs` | `capture/span.rs` | `OutputInfo` is imported from `super` instead of `crate::compositor` |
 | `src/compositor/mod.rs` | `capture/mod.rs` | only the `OutputInfo` struct; the `Compositor` trait and backends are not copied |
-| `src/i18n.rs` | `i18n.rs` | `init(system)` added: the platform passes the system locale, `LC_ALL`/`LC_MESSAGES` still win when set, `LANG` only when the system names no language (macOS sets `LANG` from the region, not the interface language); `t()` falls back to the environment when `init` was not called. Upstream strings untouched; a `mac` table (`i18n::Mac`: menu bar, permission window, overlay hint, shortcut error) was added in both languages |
-| `src/config.rs` | `config.rs` | file watcher (`watch`, `gio::FileMonitor`) and the `gtk4` import removed; `pub mod edit` removed (`config/edit.rs` is not copied); `Config::dir` honours an absolute `$XDG_CONFIG_HOME` before `dirs::config_dir()` (`~/Library/Application Support` on macOS); `Keys` section (`keys.open`, `keys.screen`) with its sanitising; `pub mod file` (check report, template creation, polling watcher) |
-| `src/config/settings.rs` | `config/settings.rs` | `include_str!` path of the guide (`site/docs/configuration.html`); `Kind::Shortcut` and the two `keys.*` settings (35 settings) |
-| `src/config/template.rs` | `config/template.rs` | same fixture path; `GUIDE` points at the macOS configuration page, `https://erencanucarr.github.io/screepy-mac/docs/configuration.html`; the test compares themes with `==` instead of their CSS; `[keys]` in the expected headers |
+| `src/i18n.rs` | `i18n.rs` | `init(system)` added: the platform passes the system locale, `LC_ALL`/`LC_MESSAGES` still win when set, `LANG` only when the system names no language (macOS sets `LANG` from the region, not the interface language); `t()` falls back to the environment when `init` was not called. Upstream strings untouched; a `mac` table (`i18n::Mac`: menu bar, permission window, overlay hint, shortcut error) was added in both languages; the capture history strings (`menu_history`, `hist_*`) in `Mac` |
+| `src/config.rs` | `config.rs` | file watcher (`watch`, `gio::FileMonitor`) and the `gtk4` import removed; `pub mod edit` removed (`config/edit.rs` is not copied); `Config::dir` honours an absolute `$XDG_CONFIG_HOME` before `dirs::config_dir()` (`~/Library/Application Support` on macOS); `Keys` section (`keys.open`, `keys.screen`) with its sanitising; `pub mod file` (check report, template creation, polling watcher); `[history]` with `hours` (0 to 720, default 24) and `keys.history` (default `option+shift+h`) |
+| `src/config/settings.rs` | `config/settings.rs` | `include_str!` path of the guide (`site/docs/configuration.html`); `Kind::Shortcut` and the two `keys.*` settings (35 settings); rows for `history.hours` and `keys.history` |
+| `src/config/template.rs` | `config/template.rs` | same fixture path; `GUIDE` points at the macOS configuration page, `https://erencanucarr.github.io/screepy-mac/docs/configuration.html`; the test compares themes with `==` instead of their CSS; `[keys]` in the expected headers; the template has the `[history]` table |
 | `src/theme.rs` | `theme.rs` | GTK parts removed: `Color::rgba`, `Color::css`, `Theme::rgba`, `Theme::css`, CSS provider (`PRIORITY`, `install`), system colour scheme watching (`watch_system`, `gnome_scheme_is_dark`, portal and gsettings). `Metrics` and `Theme` derive `PartialEq`; three tests check fields or equality instead of the CSS text; the gsettings assertions are dropped |
-| `src/ipc/mod.rs` | `ipc/mod.rs` | wire format, `parse_args`, `USAGE`. `socket_path` is `<runtime dir>/screepy.sock` (`SOCKET`), without `$WAYLAND_DISPLAY` |
+| `src/ipc/mod.rs` | `ipc/mod.rs` | wire format, `parse_args`, `USAGE`. `socket_path` is `<runtime dir>/screepy.sock` (`SOCKET`), without `$WAYLAND_DISPLAY`; `Command::History` (`history`) toggles the capture history |
 | `src/ipc/server.rs` | `ipc/server.rs` | the command handler is a parameter (`listen(handler)`, `listen_at`), it runs on the socket thread and the platform forwards to its main loop; no GLib. Refuses socket paths over 103 bytes (`sun_path` on macOS) |
 | `src/ipc/client.rs` | `ipc/client.rs` | starting the daemon is a parameter (`send(cmd, start)`), the platform starts it through LaunchServices; waits 10 s; no systemd or `current_exe` spawn. The stale daemon warning names `screepy restart`; `restart` (send `quit`, wait until the socket is gone and the lock is free, start, ping) replaces upstream's advice to restart the systemd unit |
 | `src/ipc/scratch.rs` | `ipc/scratch.rs` | none |
-| `src/cli.rs` | `cli.rs` | macOS help texts, `SHORTCUTS`/`ENVIRONMENT`/`FILES` sections; `completions`, the hidden `manpage`, `setup`, `service` and `log --report` as upstream, `restart` added; no `models`; `launched_as_app`, `BUNDLE_ID` added; a test keeps the man page list of the Homebrew cask equal to the commands |
+| `src/cli.rs` | `cli.rs` | macOS help texts, `SHORTCUTS`/`ENVIRONMENT`/`FILES` sections; `completions`, the hidden `manpage`, `setup`, `service` and `log --report` as upstream, `restart` added; no `models`; `launched_as_app`, `BUNDLE_ID` added; a test keeps the man page list of the Homebrew cask equal to the commands; `history` added |
 | `src/hint.rs` | `hint.rs` | tip text points at the menu bar item and `[keys]`; the marker lives in `files::data_dir()` |
 | `src/notify.rs` | `notify.rs` | `detail`, `with_hint` only, plus `failure` returning the body and `headline`, and `alerts` (the notification settings as one line for the log and the report); sending is the platform's job |
 | `src/deliver.rs` | `deliver.rs` | `store_photo` only, split into `store_photo_in` (testable) and returning the PNG for the clipboard instead of copying; no GTK futures, clipboard or result card. `store_scroll` is the saving half of upstream `scroll/mod.rs::save` |
@@ -64,7 +64,7 @@ Paths on the left are in the Linux repository, the copies live under
 | `src/files.rs` | `files.rs` | `state_dir` replaced by `log_dir` (`~/Library/Logs/screepy`) and `data_dir` (`dirs::data_dir()/screepy`); the videos fallback folder is `Movies`; `set_temp_root` pins the runtime directory to `<root>/screepy-<uid>` regardless of the environment |
 | `src/log.rs` | `log.rs` | log directory is `files::log_dir()`; `run` takes the report as a closure, since the binary collects the facts; error text names the log directory |
 | `src/report.rs` | `report.rs` | `redact` and the layout of the report kept; the facts are the macOS ones (system version, hardware model, displays, permissions, install method from the path and the Caskroom, `brew` and `skhd` as tools). `redact` also masks every name under `/Users` and keeps `/Users/Shared`. The permission rows come from the daemon |
-| `src/setup.rs` | `setup.rs` | rewritten: no compositor to write binds for. Prints the registered shortcuts, how to turn off the macOS screenshot shortcuts, and examples for skhd, Raycast and the Shortcuts app |
+| `src/setup.rs` | `setup.rs` | rewritten: no compositor to write binds for. Prints the registered shortcuts, how to turn off the macOS screenshot shortcuts, and examples for skhd, Raycast and the Shortcuts app; lists `keys.history` |
 | `src/service.rs` | `service.rs` | the three steps and their wording only; the systemd unit is replaced by `SMAppService` in `crates/screepy-mac/src/platform/login.rs` |
 | `src/ui/anim.rs` | `ui/anim.rs` | easing curves and `lerp` only; `Anim` and `Timer` (glib timers) are not copied |
 | `site/index.html`, `site/style.css` | `site/` (repository root) | replaced by the macOS site; only the settings anchors, the theme tables and the template block in `site/docs/configuration.html`, which the tests read, follow the Linux guide |
@@ -83,7 +83,7 @@ Phase 2 ported, each rewritten around a pure state machine and with its tests:
 | `src/editor/mod.rs` | `editor/model.rs` | the editor layer as `Editing`, without GTK: tools, colour and size, text entry, selection move and resize, undo, picker, key map (Ctrl or Cmd) |
 | `src/editor/render.rs` | `editor/draw.rs`, `editor/raster.rs`, `editor/text.rs` | `blocks`, `pixelate`, `cover`, `solid`, `redact` copied with their tests; drawing rewritten as primitives painted by `tiny-skia` (flatten) or GPUI (screen); text as `ttf-parser` outlines instead of pango |
 | `src/editor/bar.rs` | `editor/bar.rs` | layout choice (full, compact, stacked) and placement only; the widgets are in `crates/screepy-mac/src/ui/editor.rs` |
-| `src/result_card/mod.rs` | `result_card/mod.rs` | the gesture rules copied with their tests; `Gesture` replaces the GTK controllers; no animations |
+| `src/result_card/mod.rs` | `result_card/mod.rs` | the gesture rules copied with their tests; `Gesture` replaces the GTK controllers; no animations; `status_of` says "From the history" for a restored card |
 | `src/clipboard.rs` | `clipboard.rs` | idea only (snapshot, restore while the clipboard is still ours); rewritten for `NSPasteboard` change counts |
 | `src/pins/layer.rs`, `menu.rs` | `pins/model.rs` | one pin as `Pin`: zoom, corner resize, opacity, click-through, keys, menu entries |
 | `src/window.rs` | `window.rs` | `Query`, `Output`, `Request`, `select`, `listing`, saving, with the tests; capture and the standard output path moved to the daemon |
@@ -103,7 +103,8 @@ Phase 3 ported the recorder and the scrolling capture:
 | `src/scroll/surface.rs` | not copied | layer-shell helpers; `crates/screepy-mac/src/app/windows.rs` does this job |
 
 All 36 icons from `assets/icons/`
-are copied unchanged to `assets/icons/` at the repository root.
+are copied unchanged to `assets/icons/` at the repository root; `history.svg` and `more.svg`
+there are local.
 
 ## Local only
 
@@ -111,7 +112,8 @@ Core modules with no upstream file: `keys.rs` (shortcut strings), `takeover.rs` 
 cmd+shift+3, 4 and 5, and writing them into `[keys]`), `capture/pixels.rs`
 (BGRA frames, cropping, joining displays), `capture/desk.rs` (window list filtering, focused
 display), `config/file.rs`, `ocr/vision.rs` (Vision results to the word model), `ui/cursor.rs`
-(cursor shapes drawn in the overlay).
+(cursor shapes drawn in the overlay), `history/` (the capture history: store, retention,
+relative times and the panel model; upstream has no history).
 
 ## Not copied yet
 
