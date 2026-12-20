@@ -39,6 +39,17 @@ impl Color {
         Color { a, ..self }
     }
 
+    pub fn mix(self, other: Color, share: f32) -> Color {
+        let share = share.clamp(0.0, 1.0);
+        let blend = |a: f32, b: f32| a + (b - a) * share;
+        Color {
+            r: blend(self.r, other.r),
+            g: blend(self.g, other.g),
+            b: blend(self.b, other.b),
+            a: blend(self.a, other.a),
+        }
+    }
+
     pub fn hex(self) -> String {
         let c = |v: f32| (v * 255.0).round() as u8;
         format!("#{:02X}{:02X}{:02X}", c(self.r), c(self.g), c(self.b))

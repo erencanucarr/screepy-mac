@@ -55,6 +55,7 @@ pub struct Mac {
     pub menu_history: &'static str,
     pub hist_title: &'static str,
     pub hist_filters: [&'static str; 4],
+    pub hist_filters_column: [&'static str; 4],
     pub hist_restore: &'static str,
     pub hist_remove: &'static str,
     pub hist_clear: &'static str,
@@ -70,6 +71,7 @@ pub struct Mac {
     pub hist_hint_column: &'static str,
     pub hist_resize: &'static str,
     pub hist_resize_hint: &'static str,
+    pub hist_resize_hint_column: &'static str,
     pub hist_reset: &'static str,
     pub hist_done: &'static str,
     pub hist_ago: fn(Age) -> String,
@@ -446,6 +448,7 @@ pub static EN: Strings = Strings {
         menu_history: "Capture History",
         hist_title: "History",
         hist_filters: ["All", "Screenshots", "Videos", "GIFs"],
+        hist_filters_column: ["All", "Screens", "Videos", "GIFs"],
         hist_restore: "Restore",
         hist_remove: "Remove from History",
         hist_clear: "Clear History",
@@ -463,9 +466,10 @@ pub static EN: Strings = Strings {
         hist_restored: "From the history · click to open",
         hist_failed: "Could not bring the capture back",
         hist_hint: "←→  move     ↩  restore     ⌫  remove     ⌘1–4  filter     esc  close",
-        hist_hint_column: "↑↓  move     ↩  restore     esc  close",
+        hist_hint_column: "↑↓  move   ↩  restore   esc  close",
         hist_resize: "Resize Panel",
         hist_resize_hint: "Drag an edge to resize     ↩  done",
+        hist_resize_hint_column: "Drag an edge     ↩  done",
         hist_reset: "Reset",
         hist_done: "Done",
         hist_ago: |age| match age {
@@ -702,6 +706,7 @@ pub static TR: Strings = Strings {
         menu_history: "Yakalama Geçmişi",
         hist_title: "Geçmiş",
         hist_filters: ["Tümü", "Ekran görüntüleri", "Videolar", "GIF'ler"],
+        hist_filters_column: ["Tümü", "Görüntüler", "Videolar", "GIF'ler"],
         hist_restore: "Geri Getir",
         hist_remove: "Geçmişten Kaldır",
         hist_clear: "Geçmişi Temizle",
@@ -719,9 +724,10 @@ pub static TR: Strings = Strings {
         hist_restored: "Geçmişten · açmak için tıkla",
         hist_failed: "Yakalama geri getirilemedi",
         hist_hint: "←→  gezin     ↩  geri getir     ⌫  kaldır     ⌘1–4  süzgeç     esc  kapat",
-        hist_hint_column: "↑↓  gezin     ↩  geri getir     esc  kapat",
+        hist_hint_column: "↑↓  gezin   ↩  geri getir   esc  kapat",
         hist_resize: "Paneli Boyutlandır",
         hist_resize_hint: "Boyutlandırmak için bir kenarı sürükle     ↩  bitti",
+        hist_resize_hint_column: "Kenarı sürükle     ↩  bitti",
         hist_reset: "Sıfırla",
         hist_done: "Bitti",
         hist_ago: |age| match age {
@@ -886,6 +892,7 @@ mod tests {
             ("hist_hint_column", mac.hist_hint_column),
             ("hist_resize", mac.hist_resize),
             ("hist_resize_hint", mac.hist_resize_hint),
+            ("hist_resize_hint_column", mac.hist_resize_hint_column),
             ("hist_reset", mac.hist_reset),
             ("hist_done", mac.hist_done),
         ] {
@@ -901,6 +908,9 @@ mod tests {
         out.push(("mac.hist_count".into(), (mac.hist_count)(4, Kept::Days(2))));
         for (i, filter) in mac.hist_filters.iter().enumerate() {
             out.push((format!("mac.hist_filters.{i}"), (*filter).into()));
+        }
+        for (i, filter) in mac.hist_filters_column.iter().enumerate() {
+            out.push((format!("mac.hist_filters_column.{i}"), (*filter).into()));
         }
         for (i, (row, owner)) in mac.keys_rows.iter().zip(mac.keys_owners).enumerate() {
             out.push((format!("mac.keys_rows.{i}"), (*row).into()));
@@ -1006,6 +1016,12 @@ mod tests {
             for part in ["←→", "↩", "⌫", "⌘1–4", "esc"] {
                 assert!(s.mac.hist_hint.contains(part), "{part}");
             }
+            for label in s.mac.hist_filters_column {
+                assert!(label.chars().count() <= 10, "{label}");
+            }
+            assert!(s.mac.hist_resize_hint_column.chars().count() <= 28);
+            assert!(s.mac.hist_resize_hint_column.contains('↩'));
+            assert!(s.mac.hist_hint_column.chars().count() <= 40);
         }
     }
 

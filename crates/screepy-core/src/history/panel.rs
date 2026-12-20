@@ -2,6 +2,7 @@ use super::{Entry, Filter, Kind, THUMB_H, THUMB_W};
 use crate::config::Position;
 use crate::geom::Rect;
 use crate::i18n::Strings;
+use crate::theme::{Color, Theme};
 
 pub const EDGE: f64 = 12.0;
 pub const TOP_GAP: f64 = 8.0;
@@ -22,6 +23,26 @@ pub const STAGGER_MS: u32 = 28;
 pub const STAGGER_MOST: usize = 10;
 pub const RISE: f64 = 10.0;
 pub const FADE_STEP_MS: u64 = 12;
+pub const FROST: f32 = 0.58;
+pub const FROST_LIGHT: f32 = 0.86;
+pub const INK_LIGHT: f32 = 0.4;
+
+pub fn frost(dark: bool) -> f32 {
+    if dark { FROST } else { FROST_LIGHT }
+}
+
+pub fn ink(theme: &Theme, key: &str) -> Color {
+    let colour = theme.c(key);
+    if theme.dark {
+        colour
+    } else {
+        colour.mix(theme.c("text").with_alpha(colour.a), INK_LIGHT)
+    }
+}
+
+pub fn hush(dark: bool, opacity: f32) -> f32 {
+    if dark { opacity } else { 1.0 }
+}
 
 pub fn frame(visible: &Rect, position: Position) -> Rect {
     super::resize::frame(visible, position, None)
@@ -486,6 +507,59 @@ mod tests {
 
     fn ids(m: &Model) -> Vec<&str> {
         m.visible().iter().map(|i| i.entry.id.as_str()).collect()
+    }
+
+    fn over(top: Color, alpha: f32, under: Color) -> Color {
+        under.mix(top.with_alpha(1.0), alpha).with_alpha(1.0)
+    }
+
+    fn luminance(c: Color) -> f64 {
+        let linear = |v: f32| {
+            let v = f64::from(v);
+            if v <= 0.04045 {
+                v / 12.92
+            } else {
+                ((v + 0.055) / 1.055).powf(2.4)
+            }
+        };
+        0.2126 * linear(c.r) + 0.7152 * linear(c.g) + 0.0722 * linear(c.b)
+    }
+
+    fn contrast(a: Color, b: Color) -> f64 {
+        let (a, b) = (luminance(a), luminance(b));
+        (a.max(b) + 0.05) / (a.min(b) + 0.05)
+    }
+
+    #[test]
+    fn small_text_on_a_light_panel_over_black_keeps_its_contrast() {
+        let config = crate::config::Config::default();
+        let light = Theme::resolve_with(&config, false, None);
+        let black = Color::parse("#000000").unwrap();
+        let panel = over(light.c("raised"), frost(false), black);
+        assert_eq!(panel.hex(), "#D8D9DA");
+        let hover = light.c("hover");
+        let row = over(hover, hover.a, panel);
+        let active = light.c("active");
+        let pill = over(active, active.a, row);
+        assert_eq!(ink(&light, "dim").hex(), "#434F5D");
+        assert!(contrast(ink(&light, "dim"), panel) >= 4.5);
+        assert!(contrast(ink(&light, "dim"), row) >= 4.5);
+        assert!(contrast(ink(&light, "activeText"), pill) >= 4.5);
+        assert!(contrast(ink(&light, "hot"), panel) >= 4.5);
+        assert!(contrast(light.c("text"), panel) >= 7.0);
+        assert!(contrast(light.c("dim"), panel) < 4.5);
+        assert_eq!(hush(false, 0.65), 1.0);
+    }
+
+    #[test]
+    fn a_dark_panel_keeps_its_colours() {
+        let config = crate::config::Config::default();
+        let dark = Theme::resolve_with(&config, true, None);
+        assert_eq!(frost(true), 0.58);
+        for key in ["dim", "activeText", "hot", "text"] {
+            assert_eq!(ink(&dark, key), dark.c(key));
+        }
+        assert_eq!(hush(true, 0.65), 0.65);
     }
 
     const PLAIN: Mods = Mods {
