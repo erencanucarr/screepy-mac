@@ -164,6 +164,8 @@ impl Host for Stub {
         false
     }
 
+    fn claim_clicks(_number: isize) {}
+
     fn app_of(_pid: i32) -> Option<(String, String)> {
         None
     }

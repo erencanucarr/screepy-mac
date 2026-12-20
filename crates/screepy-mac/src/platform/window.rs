@@ -8,8 +8,11 @@ use objc2_app_kit::{
     NSRunningApplication, NSView, NSVisualEffectState, NSVisualEffectView, NSWindow,
     NSWindowStyleMask, NSWorkspace,
 };
-use objc2_foundation::{NSEdgeInsets, NSRect, NSSize, NSString};
+use objc2_foundation::{NSEdgeInsets, NSPoint, NSRect, NSSize, NSString};
 use raw_window_handle::{HasWindowHandle, RawWindowHandle};
+use screepy_core::geom::Rect;
+
+use super::coords;
 
 pub const LEVEL_NORMAL: isize = 0;
 pub const LEVEL_FLOATING: isize = 3;
@@ -90,12 +93,54 @@ fn corner_mask(radius: f64) -> Retained<NSImage> {
     image
 }
 
+fn plain(r: NSRect) -> Rect {
+    Rect::new(r.origin.x, r.origin.y, r.size.width, r.size.height)
+}
+
+fn short(view: &NSView, name: &str, of: NSRect) -> bool {
+    let frame = view.frame();
+    if coords::fills(&plain(of), &plain(frame)) {
+        return false;
+    }
+    screepy_core::log_warn!(
+        "window: the {name} view is at {:?}, not {:?}",
+        plain(frame),
+        plain(of)
+    );
+    true
+}
+
+pub fn fill(window: &NSWindow) {
+    let Some(content) = window.contentView() else {
+        return;
+    };
+    let frame = window.frame();
+    let inner = window.contentRectForFrameRect(frame);
+    let origin = NSPoint::new(
+        inner.origin.x - frame.origin.x,
+        inner.origin.y - frame.origin.y,
+    );
+    short(&content, "content", NSRect::new(origin, inner.size));
+    let bounds = content.bounds();
+    for view in content.subviews().iter() {
+        if short(&view, "inner", bounds) {
+            view.setFrame(bounds);
+        }
+    }
+}
+
+pub fn claim_clicks(window: &NSWindow) {
+    window.setIgnoresMouseEvents(true);
+    window.setIgnoresMouseEvents(false);
+}
+
 pub fn frost(window: &NSWindow, radius: f64) -> bool {
     let frame = window.frame();
     let mut style = window.styleMask();
     style.remove(NSWindowStyleMask::Titled);
     window.setStyleMask(style);
     window.setFrame_display(frame, true);
+    fill(window);
     let mut frosted = false;
     if let Some(content) = window.contentView() {
         for view in content.subviews().iter() {

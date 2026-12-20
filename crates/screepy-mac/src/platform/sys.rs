@@ -320,6 +320,12 @@ impl Host for Mac {
         })
     }
 
+    fn claim_clicks(number: isize) {
+        if let Some(found) = native(number) {
+            window::claim_clicks(&found);
+        }
+    }
+
     fn app_of(pid: i32) -> Option<(String, String)> {
         window::app_of(pid)
     }

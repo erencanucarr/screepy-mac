@@ -462,6 +462,7 @@ impl Daemon {
                 return;
             };
             let frosted = Sys::frost(number, panel::RADIUS);
+            Sys::claim_clicks(number);
             if let (Some(real), Some(open)) =
                 (Sys::frame(number), this.history.panel.borrow_mut().as_mut())
             {
@@ -565,7 +566,7 @@ impl Daemon {
         else {
             return;
         };
-        let frame = Rect::new(frame.x + dx, frame.y + dy, frame.w, frame.h);
+        let frame = resize::whole(&Rect::new(frame.x + dx, frame.y + dy, frame.w, frame.h));
         cx.spawn(async move |_| Sys::set_frame(number, &frame))
             .detach();
     }

@@ -12,6 +12,7 @@ use gpui::{
     WindowOptions, canvas, div, ease_in_out, img, point, svg,
 };
 use screepy_core::config::Position;
+use screepy_core::editor::text::measure;
 use screepy_core::geom::{Point, Rect};
 use screepy_core::history::panel::{
     self, Act, GAP, ICON, Item, MenuCmd, MenuItem, Model, Mods, Outcome, PAD, RADIUS, RISE,
@@ -27,6 +28,7 @@ use super::assets;
 use super::overlay::cursor_style;
 use super::style::{bounds, color, px, shadow};
 use super::widgets;
+use crate::fonts;
 
 const HEADER: f64 = 46.0;
 const FOOTER: f64 = 30.0;
@@ -48,6 +50,13 @@ const PILL_GAP: f64 = 5.0;
 const PILL_PAD: f64 = 10.0;
 const PILL_PAD_COLUMN: f64 = 4.0;
 const FILTER_KEYS: [&str; 4] = ["⌘1", "⌘2", "⌘3", "⌘4"];
+const FOOT_PAD: f64 = 2.0;
+const FOOT_GAP: f64 = 8.0;
+const RESTORE_PAD: f64 = 9.0;
+const RESTORE_GAP: f64 = 5.0;
+const RESTORE_SMALL: f64 = 26.0;
+const RESTORE_KEY: &str = "↩";
+const LABEL_SLACK: f64 = 2.0;
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Signal {
@@ -147,6 +156,24 @@ fn name(text: String) -> SharedString {
 
 fn side(v: Pixels) -> f64 {
     f64::from(f32::from(v))
+}
+
+fn inked(text: &str, size: f64) -> f64 {
+    measure(fonts::INTER_SEMIBOLD, text, size).0
+}
+
+fn restore_width(label: &str, size: f64) -> f64 {
+    2.0 * RESTORE_PAD + inked(label, size) + RESTORE_GAP + inked(RESTORE_KEY, size)
+}
+
+fn label_room(card: f64, button: f64) -> f64 {
+    card - 2.0 * FOOT_PAD - FOOT_GAP - button
+}
+
+fn restore_spelled(theme: &Theme, label: &str, card: f64, age: &str, detail: &str) -> bool {
+    let lines = inked(age, theme.m.size).max(inked(detail, theme.m.size_sm));
+    let room = label_room(card, restore_width(label, theme.m.size_sm));
+    lines + LABEL_SLACK <= room
 }
 
 impl HistoryView {
@@ -749,12 +776,17 @@ impl HistoryView {
         } else {
             words.mac.hist_gone.to_owned()
         };
+        let spelled = restore_spelled(t, words.mac.hist_restore, wide, &age, &detail);
         let labels = div()
             .flex_1()
             .min_w(px(0.0))
             .flex()
             .flex_col()
             .gap(px(1.0))
+            .debug_selector({
+                let id = id.clone();
+                move || format!("labels-{id}")
+            })
             .child(
                 div()
                     .truncate()
@@ -772,10 +804,10 @@ impl HistoryView {
         let mut foot = div()
             .flex()
             .items_center()
-            .gap(px(8.0))
+            .gap(px(FOOT_GAP))
             .w(px(wide))
             .h(px(CARD_FOOT))
-            .px(px(2.0))
+            .px(px(FOOT_PAD))
             .child(labels);
         if selected && item.present && !self.editing {
             let press = color(t.c("accent").with_alpha(0.8));
@@ -784,9 +816,9 @@ impl HistoryView {
                 .flex()
                 .flex_none()
                 .items_center()
-                .gap(px(5.0))
+                .justify_center()
+                .gap(px(RESTORE_GAP))
                 .h(px(24.0))
-                .px(px(9.0))
                 .rounded(px(t.m.btn_radius))
                 .bg(color(t.c("accent")))
                 .text_color(color(t.c("ground")))
@@ -794,15 +826,33 @@ impl HistoryView {
                 .font_weight(FontWeight::SEMIBOLD)
                 .whitespace_nowrap()
                 .active(move |s| s.bg(press))
-                .child(words.mac.hist_restore)
-                .child(div().opacity(0.75).child("↩"))
-                .on_click(cx.listener({
+                .debug_selector({
                     let id = id.clone();
-                    move |this, _, _, cx| {
-                        cx.stop_propagation();
-                        this.run(&id, MenuCmd::Restore, cx);
-                    }
-                }));
+                    move || format!("restore-{id}")
+                });
+            let restore = if spelled {
+                restore
+                    .px(px(RESTORE_PAD))
+                    .child(words.mac.hist_restore)
+                    .child(div().opacity(0.75).child(RESTORE_KEY))
+            } else {
+                restore
+                    .w(px(RESTORE_SMALL))
+                    .child(RESTORE_KEY)
+                    .tooltip(widgets::tip(
+                        words.mac.hist_restore,
+                        RESTORE_KEY,
+                        &self.theme,
+                    ))
+                    .tooltip_show_delay(millis(t.m.tip_delay))
+            };
+            let restore = restore.on_click(cx.listener({
+                let id = id.clone();
+                move |this, _, _, cx| {
+                    cx.stop_propagation();
+                    this.run(&id, MenuCmd::Restore, cx);
+                }
+            }));
             foot = foot.child(restore.with_animation(
                 name(format!("restore-in-{id}")),
                 Animation::new(millis(t.m.anim_fast)),
@@ -1363,7 +1413,6 @@ mod tests {
     use gpui::{Modifiers, TestAppContext, VisualTestContext};
     use image::RgbaImage;
     use screepy_core::config::Config;
-    use screepy_core::editor::text::measure;
     use screepy_core::history::panel::{CARD_H, CARD_W, COLUMN_W};
     use screepy_core::history::time::Kept;
     use screepy_core::history::{App as Source, Entry, Kind};
@@ -2110,6 +2159,185 @@ mod tests {
             assert_eq!(view.read_with(cx, |v, _| v.frame()), start);
             press("history-done", cx);
             assert!(!editing(&view, cx));
+        }
+    }
+
+    fn long_items() -> Vec<Item> {
+        let mut items = items();
+        let first = &mut items[0].entry;
+        first.at = NOW - 59 * 60;
+        first.width = 1312;
+        first.height = 844;
+        first.app = Some(Source {
+            bundle: "com.apple.TextEdit".into(),
+            name: "TextEdit".into(),
+        });
+        items
+    }
+
+    #[test]
+    fn the_selected_card_has_room_for_both_lines_at_the_narrowest_column() {
+        use screepy_core::history::time::Age;
+
+        let theme = Theme::resolve(&Config::default(), true);
+        let m = &theme.m;
+        let (card, _) = resize::card(resize::scale(resize::least(&SCREEN, true), true));
+        assert_eq!(card, 166.0);
+        assert_eq!(
+            resize::card(resize::scale(resize::least(&SCREEN, false), false)).0,
+            card
+        );
+        let room = label_room(card, RESTORE_SMALL);
+        assert_eq!(room, 128.0);
+        let detail = "1312 × 844 · TextEdit";
+        for t in [&EN, &TR] {
+            let label = t.mac.hist_restore;
+            assert!(label_room(card, restore_width(label, m.size_sm)) < 90.0);
+            for age in [
+                Age::Now,
+                Age::Seconds(59),
+                Age::Minutes(59),
+                Age::Hours(23),
+                Age::Days(30),
+            ] {
+                let age = (t.mac.hist_ago)(age);
+                let needs = wide(&age, m.size) + LABEL_SLACK;
+                assert!(needs <= room, "{}: {age} {needs}", t.lang);
+            }
+            let age = (t.mac.hist_ago)(Age::Minutes(59));
+            assert!(!restore_spelled(&theme, label, card, &age, detail));
+            assert!(!restore_spelled(&theme, label, card, &age, ""));
+            for line in [detail, "2560 × 1664 · Safari", "1470 × 956 · Finder"] {
+                let needs = wide(line, m.size_sm) + LABEL_SLACK;
+                assert!(needs <= room, "{}: {line} {needs}", t.lang);
+            }
+            let short = (t.mac.hist_ago)(Age::Now);
+            assert!(restore_spelled(
+                &theme,
+                label,
+                CARD_W,
+                &short,
+                "800 × 500 · Editor"
+            ));
+            let lines = wide(&age, m.size).max(wide(detail, m.size_sm));
+            let spelled = restore_spelled(&theme, label, CARD_W, &age, detail);
+            let fits = lines + LABEL_SLACK <= label_room(CARD_W, restore_width(label, m.size_sm));
+            assert_eq!(spelled, fits, "{}", t.lang);
+        }
+        assert!(restore_spelled(
+            &theme,
+            EN.mac.hist_restore,
+            CARD_W,
+            "59 minutes ago",
+            detail
+        ));
+    }
+
+    #[gpui::test]
+    fn the_restore_button_gives_way_to_the_lines_of_a_narrow_card(cx: &mut TestAppContext) {
+        for t in [&TR, &EN] {
+            let (view, log, cx) = open_in(long_items(), Position::Left, t, cx);
+            follow(&view, cx);
+            assert_eq!(selected(&view, cx).as_deref(), Some("a"));
+            press("history-resize", cx);
+            assert!(cx.debug_bounds("restore-a").is_none());
+            POINTER.set(Some(Point::new(800.0, 500.0)));
+            let from = hold("grip-right", cx);
+            POINTER.set(Some(Point::new(-4000.0, 500.0)));
+            let at = pull(from, (0.0, 0.0), cx);
+            let_go(at, cx);
+            POINTER.set(None);
+            assert_eq!(follow(&view, cx).w, 238.0);
+            press("history-done", cx);
+            let button = cx.debug_bounds("restore-a").expect("the button is drawn");
+            let labels = cx.debug_bounds("labels-a").expect("the lines are drawn");
+            let frame = cx.debug_bounds("frame-a").expect("the card is drawn");
+            assert_eq!(tall(frame.size.width), 166.0);
+            assert_eq!(tall(button.size.width), RESTORE_SMALL, "{}", t.lang);
+            assert_eq!(tall(labels.size.width), 128.0, "{}", t.lang);
+            assert_eq!(tall(labels.left()), tall(frame.left()) + FOOT_PAD);
+            assert_eq!(tall(button.left()), tall(labels.right()) + FOOT_GAP);
+            assert_eq!(tall(button.right()), tall(frame.right()) - FOOT_PAD);
+            log.borrow_mut().clear();
+            press("restore-a", cx);
+            assert_eq!(
+                log.borrow_mut().pop(),
+                Some(Signal::Act(Act::Restore("a".into())))
+            );
+        }
+        let (view, _log, cx) = open(items(), cx);
+        follow(&view, cx);
+        let button = cx.debug_bounds("restore-a").expect("the button is drawn");
+        let labels = cx.debug_bounds("labels-a").expect("the lines are drawn");
+        assert!(tall(button.size.width) > 2.0 * RESTORE_PAD + RESTORE_GAP);
+        assert_eq!(
+            tall(labels.size.width),
+            label_room(CARD_W, tall(button.size.width))
+        );
+    }
+
+    fn outermost(edge: Edge, w: f64, h: f64) -> ((f64, f64), (f64, f64)) {
+        match edge {
+            Edge::Top => ((w / 2.0, 0.0), (0.0, 30.0)),
+            Edge::Bottom => ((w / 2.0, h - 0.1), (0.0, -30.0)),
+            Edge::Left => ((0.0, h / 2.0), (30.0, 0.0)),
+            Edge::Right => ((w - 0.1, h / 2.0), (-30.0, 0.0)),
+        }
+    }
+
+    #[gpui::test]
+    fn every_outermost_row_and_column_belongs_to_the_panel(cx: &mut TestAppContext) {
+        for position in Position::ALL {
+            let (view, log, cx) = open_at(items(), position, cx);
+            let start = follow(&view, cx);
+            let (w, h) = (start.w, start.h);
+            let rim = [
+                (0.0, 0.0),
+                (w / 2.0, 0.0),
+                (w - 0.1, 0.0),
+                (0.0, h / 2.0),
+                (w - 0.1, h / 2.0),
+                (0.0, h - 0.1),
+                (w / 2.0, h - 0.1),
+                (w - 0.1, h - 0.1),
+            ];
+            for editing_now in [false, true] {
+                if editing_now {
+                    press("history-resize", cx);
+                }
+                for (x, y) in rim {
+                    cx.simulate_click(point(px(x), px(y)), Modifiers::default());
+                    cx.run_until_parked();
+                    let left = log.borrow().iter().any(|signal| {
+                        matches!(
+                            signal,
+                            Signal::Close | Signal::Left | Signal::Act(_) | Signal::Menu(_)
+                        )
+                    });
+                    assert!(!left, "{position:?} {x} {y}: {:?}", log.borrow());
+                    assert_eq!(editing(&view, cx), editing_now, "{position:?} {x} {y}");
+                    assert_eq!(view.read_with(cx, |v, _| v.frame()), start);
+                }
+            }
+            for edge in resize::edges(position) {
+                let (spot, by) = outermost(edge, w, h);
+                let from = hold_at(point(px(spot.0), px(spot.1)), cx);
+                let at = pull(from, by, cx);
+                let pulled = view.read_with(cx, |v, _| v.frame());
+                assert_ne!(Size::of(&pulled), Size::of(&start), "{position:?} {edge:?}");
+                let_go(at, cx);
+                assert!(editing(&view, cx));
+                press("history-reset", cx);
+                assert_eq!(follow(&view, cx), start);
+            }
+            let own = Edge::of(position);
+            let (spot, by) = outermost(own, w, h);
+            let from = hold_at(point(px(spot.0), px(spot.1)), cx);
+            let at = pull(from, by, cx);
+            let_go(at, cx);
+            assert_eq!(view.read_with(cx, |v, _| v.frame()), start, "{position:?}");
+            assert!(editing(&view, cx));
+            assert!(!log.borrow().contains(&Signal::Close));
         }
     }
 }

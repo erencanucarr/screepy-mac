@@ -8,6 +8,14 @@ pub fn flip_point(primary_height: f64, p: Point) -> Point {
     Point::new(p.x, primary_height - p.y)
 }
 
+pub fn fills(bounds: &Rect, frame: &Rect) -> bool {
+    let near = |a: f64, b: f64| (a - b).abs() < 0.01;
+    near(frame.x, bounds.x)
+        && near(frame.y, bounds.y)
+        && near(frame.right(), bounds.right())
+        && near(frame.bottom(), bounds.bottom())
+}
+
 pub fn pixels(points: f64, scale: f64) -> u32 {
     (points * scale).round().max(0.0) as u32
 }
@@ -25,6 +33,23 @@ mod tests {
         let p = Point::new(10.0, 1100.0);
         assert_eq!(flip_point(1080.0, p), Point::new(10.0, -20.0));
         assert_eq!(flip_point(1080.0, flip_point(1080.0, p)), p);
+    }
+
+    #[test]
+    fn a_view_fills_its_window_only_edge_to_edge() {
+        let bounds = Rect::new(0.0, 0.0, 1320.0, 262.0);
+        assert!(fills(&bounds, &bounds));
+        assert!(fills(&bounds, &Rect::new(0.0, 0.0, 1320.0, 262.004)));
+        for short in [
+            Rect::new(0.0, 0.0, 1320.0, 261.0),
+            Rect::new(0.0, 1.0, 1320.0, 261.0),
+            Rect::new(0.0, 0.0, 1319.0, 262.0),
+            Rect::new(1.0, 0.0, 1319.0, 262.0),
+            Rect::new(0.0, -0.5, 1320.0, 262.0),
+            Rect::new(0.0, 0.0, 1320.0, 262.5),
+        ] {
+            assert!(!fills(&bounds, &short), "{short:?}");
+        }
     }
 
     #[test]
