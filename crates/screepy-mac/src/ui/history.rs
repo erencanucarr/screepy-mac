@@ -1137,6 +1137,8 @@ mod tests {
         assert_eq!(selected(&view, cx).as_deref(), Some("a"));
         cx.simulate_keystrokes("cmd-1");
         assert_eq!(view.read_with(cx, |v, _| v.model().visible().len()), 4);
+        cx.simulate_keystrokes("cmd-4 cmd-1");
+        assert_eq!(selected(&view, cx).as_deref(), Some("a"));
         assert!(log.borrow().is_empty());
     }
 

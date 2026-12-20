@@ -228,7 +228,7 @@ impl Model {
             return false;
         }
         self.filter = filter;
-        self.settle();
+        self.selected = self.visible().first().map(|i| i.entry.id.clone());
         true
     }
 
@@ -511,13 +511,13 @@ mod tests {
     }
 
     #[test]
-    fn command_digits_switch_the_filter_and_keep_a_visible_selection() {
+    fn command_digits_switch_the_filter_and_select_the_first_card() {
         let mut m = model();
         m.select("c");
         assert_eq!(m.key("2", CMD), Outcome::Changed);
         assert_eq!(m.filter(), Filter::Screenshots);
         assert_eq!(ids(&m), ["a", "c", "e"]);
-        assert_eq!(m.selected(), Some("c"));
+        assert_eq!(m.selected(), Some("a"));
         assert_eq!(m.key("2", CMD), Outcome::Ignored);
         assert_eq!(m.key("3", CMD), Outcome::Changed);
         assert_eq!(ids(&m), ["b"]);
@@ -525,7 +525,7 @@ mod tests {
         assert_eq!(m.key("4", CMD), Outcome::Changed);
         assert_eq!(m.selected(), Some("d"));
         assert_eq!(m.key("1", CMD), Outcome::Changed);
-        assert_eq!(m.selected(), Some("d"));
+        assert_eq!(m.selected(), Some("a"));
         assert_eq!(m.key("1", PLAIN), Outcome::Ignored);
         assert_eq!(m.key("5", CMD), Outcome::Ignored);
         assert_eq!(
