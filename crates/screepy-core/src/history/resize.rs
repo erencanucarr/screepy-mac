@@ -91,16 +91,25 @@ pub fn place(visible: &Rect, position: Position, size: Size) -> Rect {
         } else {
             visible.right() - TOP_GAP - size.w
         };
-        let y = (visible.y + (visible.h - size.h) / 2.0).round();
-        return Rect::new(x, y, size.w, size.h.round());
+        let y = visible.y + (visible.h - size.h) / 2.0;
+        return whole(&Rect::new(x, y, size.w, size.h));
     }
     let y = if position == Position::Top {
         visible.y + TOP_GAP
     } else {
         visible.bottom() - TOP_GAP - size.h
     };
-    let x = (visible.x + (visible.w - size.w) / 2.0).round();
-    Rect::new(x, y, size.w.round(), size.h)
+    let x = visible.x + (visible.w - size.w) / 2.0;
+    whole(&Rect::new(x, y, size.w, size.h))
+}
+
+pub fn whole(frame: &Rect) -> Rect {
+    Rect::new(
+        frame.x.round(),
+        frame.y.round(),
+        frame.w.round(),
+        frame.h.round(),
+    )
 }
 
 pub fn frame(visible: &Rect, position: Position, saved: Option<Size>) -> Rect {
@@ -373,6 +382,47 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn a_frame_is_always_in_whole_points() {
+        let odd = Rect::new(0.5, 33.25, 1470.5, 922.75);
+        let third = Rect::new(-1727.0, 37.0, 1727.0, 1080.0);
+        for visible in [
+            LAPTOP,
+            SECOND,
+            odd,
+            third,
+            Rect::new(0.0, 0.0, 300.0, 200.0),
+        ] {
+            for position in Position::ALL {
+                let upright = position.upright();
+                let sizes = [
+                    None,
+                    Some(least(&visible, upright)),
+                    Some(most(&visible, upright)),
+                    Some(Size::new(701.0, 401.0)),
+                    Some(Size::new(700.5, 400.5)),
+                    Some(Size::new(333.3, 777.7)),
+                ];
+                for saved in sizes {
+                    let f = frame(&visible, position, saved);
+                    for side in [f.x, f.y, f.w, f.h] {
+                        assert_eq!(side.fract(), 0.0, "{position:?} {saved:?} {f:?}");
+                    }
+                    assert!(f.w > 0.0 && f.h > 0.0, "{f:?}");
+                    assert_eq!(place(&visible, position, Size::of(&f)), f);
+                }
+            }
+        }
+        assert_eq!(
+            whole(&Rect::new(7.5, 44.4, 280.2, 899.5)),
+            Rect::new(8.0, 44.0, 280.0, 900.0)
+        );
+        let column = frame(&Rect::new(0.0, 33.0, 1470.0, 923.0), Position::Left, None);
+        assert_eq!(column, Rect::new(8.0, 45.0, 280.0, 899.0));
+        let strip = frame(&Rect::new(0.0, 33.0, 1470.0, 923.0), Position::Bottom, None);
+        assert_eq!(strip, Rect::new(75.0, 686.0, 1320.0, 262.0));
     }
 
     #[test]
