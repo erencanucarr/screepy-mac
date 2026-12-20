@@ -324,6 +324,10 @@ impl Host for Mac {
         window::app_of(pid)
     }
 
+    fn app_name(bundle: &str) -> Option<String> {
+        window::app_name(bundle)
+    }
+
     fn app_icon(bundle: &str, pixels: u32) -> Option<RgbaImage> {
         icons::of_bundle(bundle, pixels)
     }

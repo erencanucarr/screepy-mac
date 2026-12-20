@@ -168,6 +168,10 @@ impl Host for Stub {
         None
     }
 
+    fn app_name(_bundle: &str) -> Option<String> {
+        None
+    }
+
     fn app_icon(_bundle: &str, _pixels: u32) -> Option<RgbaImage> {
         None
     }

@@ -8,7 +8,7 @@ use objc2_app_kit::{
     NSRunningApplication, NSView, NSVisualEffectState, NSVisualEffectView, NSWindow,
     NSWindowStyleMask, NSWorkspace,
 };
-use objc2_foundation::{NSEdgeInsets, NSRect, NSSize};
+use objc2_foundation::{NSEdgeInsets, NSRect, NSSize, NSString};
 use raw_window_handle::{HasWindowHandle, RawWindowHandle};
 
 pub const LEVEL_NORMAL: isize = 0;
@@ -116,6 +116,13 @@ pub fn app_of(pid: i32) -> Option<(String, String)> {
     let bundle = app.bundleIdentifier()?.to_string();
     let name = app.localizedName().map(|n| n.to_string());
     Some((bundle, name.unwrap_or_default()))
+}
+
+pub fn app_name(bundle: &str) -> Option<String> {
+    let running =
+        NSRunningApplication::runningApplicationsWithBundleIdentifier(&NSString::from_str(bundle));
+    let name = running.firstObject()?.localizedName()?;
+    Some(name.to_string())
 }
 
 pub fn is_key(window: &NSWindow) -> bool {

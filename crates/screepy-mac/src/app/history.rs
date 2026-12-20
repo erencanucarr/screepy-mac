@@ -232,11 +232,8 @@ impl Daemon {
         else {
             return;
         };
-        new.app = Some(Source {
-            bundle,
-            name: String::new(),
-        })
-        .filter(|app| !app.bundle.is_empty());
+        let name = Sys::app_name(&bundle).unwrap_or_default();
+        new.app = Some(Source { bundle, name }).filter(|app| !app.bundle.is_empty());
         self.keep(store, new, cx);
     }
 

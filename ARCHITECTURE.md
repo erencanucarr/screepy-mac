@@ -93,7 +93,7 @@ What can be checked from Linux:
 | `…/platform/status_item.rs` | `NSStatusItem` with an `NSMenu`; the template image from `assets/logo/MenuBarTemplate*.png`; picks arrive as ids |
 | `…/platform/shortcuts.rs` | Reads macOS's own screenshot shortcuts from `com.apple.symbolichotkeys` |
 | `…/platform/hotkey.rs`, `keycodes.rs` | Carbon `RegisterEventHotKey` (hand-written FFI); virtual key codes and modifier bits (pure, tested) |
-| `…/platform/window.rs` | `NSWindow` behind a `raw-window-handle`: window number, level, `fill_screen` (drops the Titled bit, frame = screen frame), `frost` (rounds the blur view of a blurred window with a mask image and keeps the window shadow), `app_of` (bundle id and name of a process) |
+| `…/platform/window.rs` | `NSWindow` behind a `raw-window-handle`: window number, level, `fill_screen` (drops the Titled bit, frame = screen frame), `frost` (rounds the blur view of a blurred window with a mask image and keeps the window shadow), `app_of` (bundle id and name of a process), `app_name` (name of a running application from its bundle id) |
 | `…/platform/icons.rs` | An application's icon as RGBA pixels, from its bundle id through `NSWorkspace` |
 | `…/platform/launch.rs`, `signals.rs` | Starting the daemon and a text editor with `/usr/bin/open`; SIGINT/SIGTERM/SIGHUP |
 | `…/platform/coords.rs` | AppKit (bottom-left origin) to CG/screepy (top-left origin) conversion, points to pixels. Pure, tested on Linux |
