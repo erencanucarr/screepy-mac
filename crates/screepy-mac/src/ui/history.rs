@@ -476,15 +476,22 @@ impl HistoryView {
             .w(px(CARD_W))
             .h(px(CARD_H))
             .rounded(px(CARD_RADIUS))
-            .bg(color(t.c("ground").with_alpha(0.62)));
+            .overflow_hidden()
+            .bg(color(t.c("ground").with_alpha(0.62)))
+            .debug_selector(|| format!("frame-{id}"));
         frame = match self.pictures.get(id) {
             Some(picture) => {
                 let slot = panel::slot(picture.pixels, THUMB_DENSITY);
-                let image = img(picture.image.clone()).w(px(slot.w)).h(px(slot.h));
+                let image = img(picture.image.clone()).debug_selector(|| format!("picture-{id}"));
                 let image = if slot.cover {
-                    image.object_fit(ObjectFit::Cover).rounded(px(CARD_RADIUS))
+                    image
+                        .w(px(CARD_W))
+                        .h(px(CARD_H))
+                        .aspect_ratio((CARD_W / CARD_H) as f32)
+                        .object_fit(ObjectFit::Cover)
+                        .rounded(px(CARD_RADIUS))
                 } else {
-                    image.rounded(px(3.0))
+                    image.w(px(slot.w)).h(px(slot.h)).rounded(px(3.0))
                 };
                 frame.child(div().opacity(fade).child(image))
             }
@@ -1054,10 +1061,11 @@ mod tests {
         let pictures = items
             .iter()
             .take(2)
-            .map(|item| {
+            .zip([(416, 256), (448, 304)])
+            .map(|(item, pixels)| {
                 let picture = Picture {
-                    image: render_image(RgbaImage::new(416, 256)),
-                    pixels: (416, 256),
+                    image: render_image(RgbaImage::new(pixels.0, pixels.1)),
+                    pixels,
                 };
                 (item.entry.id.clone(), picture)
             })
@@ -1188,5 +1196,16 @@ mod tests {
         assert!(log.borrow().is_empty());
         cx.simulate_keystrokes("cmd-w");
         assert_eq!(log.borrow_mut().pop(), Some(Signal::Close));
+    }
+
+    #[gpui::test]
+    fn a_taller_picture_stays_inside_its_frame(cx: &mut TestAppContext) {
+        let (_view, _log, cx) = open(items(), cx);
+        for (frame, picture) in [("frame-a", "picture-a"), ("frame-b", "picture-b")] {
+            let frame = cx.debug_bounds(frame).expect("the frame is drawn");
+            let picture = cx.debug_bounds(picture).expect("the picture is drawn");
+            assert_eq!(frame.size, gpui::size(px(CARD_W), px(CARD_H)));
+            assert_eq!(picture, frame);
+        }
     }
 }
