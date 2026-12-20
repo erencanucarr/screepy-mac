@@ -11,6 +11,7 @@ use crate::result_card::thumb;
 use crate::shot::{Area, ResultKind, ShotResult};
 
 pub mod panel;
+pub mod resize;
 pub mod time;
 
 pub const DIR: &str = "history";

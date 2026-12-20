@@ -68,6 +68,10 @@ pub struct Mac {
     pub hist_failed: &'static str,
     pub hist_hint: &'static str,
     pub hist_hint_column: &'static str,
+    pub hist_resize: &'static str,
+    pub hist_resize_hint: &'static str,
+    pub hist_reset: &'static str,
+    pub hist_done: &'static str,
     pub hist_ago: fn(Age) -> String,
     pub hist_count: fn(usize, Kept) -> String,
 }
@@ -460,6 +464,10 @@ pub static EN: Strings = Strings {
         hist_failed: "Could not bring the capture back",
         hist_hint: "←→  move     ↩  restore     ⌫  remove     ⌘1–4  filter     esc  close",
         hist_hint_column: "↑↓  move     ↩  restore     esc  close",
+        hist_resize: "Resize Panel",
+        hist_resize_hint: "Drag an edge to resize     ↩  done",
+        hist_reset: "Reset",
+        hist_done: "Done",
         hist_ago: |age| match age {
             Age::Now => "just now".to_owned(),
             Age::Seconds(n) => format!("{} ago", plural(n as usize, "second", "seconds")),
@@ -712,6 +720,10 @@ pub static TR: Strings = Strings {
         hist_failed: "Yakalama geri getirilemedi",
         hist_hint: "←→  gezin     ↩  geri getir     ⌫  kaldır     ⌘1–4  süzgeç     esc  kapat",
         hist_hint_column: "↑↓  gezin     ↩  geri getir     esc  kapat",
+        hist_resize: "Paneli Boyutlandır",
+        hist_resize_hint: "Boyutlandırmak için bir kenarı sürükle     ↩  bitti",
+        hist_reset: "Sıfırla",
+        hist_done: "Bitti",
         hist_ago: |age| match age {
             Age::Now => "az önce".to_owned(),
             Age::Seconds(n) => format!("{n} saniye önce"),
@@ -872,6 +884,10 @@ mod tests {
             ("hist_failed", mac.hist_failed),
             ("hist_hint", mac.hist_hint),
             ("hist_hint_column", mac.hist_hint_column),
+            ("hist_resize", mac.hist_resize),
+            ("hist_resize_hint", mac.hist_resize_hint),
+            ("hist_reset", mac.hist_reset),
+            ("hist_done", mac.hist_done),
         ] {
             out.push((format!("mac.{k}"), v.into()));
         }

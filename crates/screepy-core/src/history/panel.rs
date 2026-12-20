@@ -24,26 +24,7 @@ pub const RISE: f64 = 10.0;
 pub const FADE_STEP_MS: u64 = 12;
 
 pub fn frame(visible: &Rect, position: Position) -> Rect {
-    if position.upright() {
-        let w = COLUMN_W.min((visible.w - TOP_GAP).max(0.0));
-        let room = (visible.h - 2.0 * EDGE).max(0.0);
-        let h = room.min(COLUMN_MAX_H).max(COLUMN_MIN_H.min(visible.h));
-        let x = if position == Position::Left {
-            visible.x + TOP_GAP
-        } else {
-            visible.right() - TOP_GAP - w
-        };
-        return Rect::new(x, (visible.y + (visible.h - h) / 2.0).round(), w, h.round());
-    }
-    let room = (visible.w - 2.0 * EDGE).max(0.0);
-    let w = room.min(MAX_W).max(MIN_W.min(visible.w));
-    let h = HEIGHT.min((visible.h - TOP_GAP).max(0.0));
-    let y = if position == Position::Top {
-        visible.y + TOP_GAP
-    } else {
-        visible.bottom() - TOP_GAP - h
-    };
-    Rect::new((visible.x + (visible.w - w) / 2.0).round(), y, w.round(), h)
+    super::resize::frame(visible, position, None)
 }
 
 pub fn slide(position: Position, shown: f64) -> (f64, f64) {
@@ -296,6 +277,7 @@ impl Model {
         match cmd {
             MenuCmd::Remove => Some(Act::Remove(id)),
             MenuCmd::Clear => Some(Act::Clear),
+            MenuCmd::Resize => None,
             _ if !item.present => None,
             MenuCmd::Restore => Some(Act::Restore(id)),
             MenuCmd::Copy => Some(Act::Copy(id)),
@@ -369,17 +351,19 @@ pub enum MenuCmd {
     Reveal,
     Remove,
     Clear,
+    Resize,
 }
 
 impl MenuCmd {
     pub const MENU_BASE: u32 = 300;
-    pub const ALL: [MenuCmd; 6] = [
+    pub const ALL: [MenuCmd; 7] = [
         MenuCmd::Restore,
         MenuCmd::Copy,
         MenuCmd::Open,
         MenuCmd::Reveal,
         MenuCmd::Remove,
         MenuCmd::Clear,
+        MenuCmd::Resize,
     ];
 
     pub fn id(self) -> u32 {
@@ -391,6 +375,7 @@ impl MenuCmd {
                 MenuCmd::Reveal => 4,
                 MenuCmd::Remove => 5,
                 MenuCmd::Clear => 6,
+                MenuCmd::Resize => 7,
             }
     }
 
@@ -434,7 +419,11 @@ pub fn item_menu(item: &Item, t: &Strings) -> Vec<MenuItem> {
 }
 
 pub fn more_menu(empty: bool, t: &Strings) -> Vec<MenuItem> {
-    vec![row(MenuCmd::Clear, t.mac.hist_clear, !empty)]
+    vec![
+        row(MenuCmd::Resize, t.mac.hist_resize, true),
+        RULE,
+        row(MenuCmd::Clear, t.mac.hist_clear, !empty),
+    ]
 }
 
 pub fn meta(entry: &Entry) -> String {
@@ -678,7 +667,7 @@ mod tests {
             assert!(cmd.id() > crate::pins::model::Cmd::Opacity(100).id());
             seen.push(cmd.id());
         }
-        assert_eq!(seen, [301, 302, 303, 304, 305, 306]);
+        assert_eq!(seen, [301, 302, 303, 304, 305, 306, 307]);
         assert_eq!(MenuCmd::from_id(300), None);
         assert_eq!(MenuCmd::from_id(5), None);
     }
@@ -703,11 +692,15 @@ mod tests {
             assert!(menu.iter().all(|i| i.cmd.is_none() != !i.title.is_empty()));
             assert!(menu.iter().all(|i| i.enabled));
             let more = more_menu(false, t);
-            assert_eq!(more[0].cmd, Some(MenuCmd::Clear));
-            assert!(more[0].enabled && !more_menu(true, t)[0].enabled);
+            let cmds: Vec<Option<MenuCmd>> = more.iter().map(|i| i.cmd).collect();
+            assert_eq!(cmds, [Some(MenuCmd::Resize), None, Some(MenuCmd::Clear)]);
+            assert!(more[2].enabled && !more_menu(true, t)[2].enabled);
+            assert!(more[0].enabled && more_menu(true, t)[0].enabled);
         }
         assert_eq!(item_menu(&item("a", Kind::Gif), &EN)[0].title, "Restore");
-        assert_eq!(more_menu(false, &TR)[0].title, "Geçmişi Temizle");
+        assert_eq!(more_menu(false, &TR)[2].title, "Geçmişi Temizle");
+        assert_eq!(more_menu(false, &EN)[0].title, "Resize Panel");
+        assert_eq!(more_menu(false, &TR)[0].title, "Paneli Boyutlandır");
     }
 
     #[test]
