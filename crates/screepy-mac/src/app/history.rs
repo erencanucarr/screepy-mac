@@ -372,7 +372,8 @@ impl Daemon {
             side(spot.visible.size.width),
             side(spot.visible.size.height),
         );
-        let frame = panel::frame(&visible);
+        let position = self.config.borrow().history.position;
+        let frame = panel::frame(&visible, position);
         let display = spot.display;
         let theme = self.refresh_theme(cx);
         let hours = self.history_hours();
@@ -401,6 +402,7 @@ impl Daemon {
                 items: loaded.items,
                 pictures: loaded.pictures,
                 hours,
+                position,
                 now: history::now_ms().div_euclid(1000),
                 theme,
                 t,

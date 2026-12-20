@@ -675,6 +675,19 @@ mod tests {
             lines("[ocr]\ninvert = \"maybe\"\n"),
             ["line 2: ocr.invert must be \"auto\", \"always\" or \"never\", found \"maybe\""]
         );
+        assert_eq!(
+            lines("[history]\nposition = \"middle\"\n"),
+            [
+                "line 2: history.position must be \"top\", \"bottom\", \"left\" or \"right\", found \"middle\""
+            ]
+        );
+        assert_eq!(
+            lines("[history]\nposition = 2\n"),
+            [
+                "line 2: history.position must be \"top\", \"bottom\", \"left\" or \"right\", found 2"
+            ]
+        );
+        assert_eq!(lines("[history]\nposition = \"right\"\n"), [""; 0]);
         assert_eq!(one("appearance = \"dim\"").severity, Severity::Error);
         assert!(Config::parse("appearance = \"dim\"").is_err());
     }

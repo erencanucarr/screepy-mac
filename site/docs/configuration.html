@@ -309,6 +309,10 @@ accent = "#5FB3C8"</pre></div>
         <div class="k"><code>history.hours</code><span class="def">default <code>24</code></span><span class="vals">0–720 hours</span></div>
         <div class="d"><p>How long a screenshot, scrolling capture, recording or GIF stays in the <a href="history.html">capture history</a>. Older entries are dropped when Screepy starts and every few minutes while it runs. <code>0</code> turns the history off: nothing is recorded, the menu entry disappears and what the history held is emptied.</p><p>Dropping an entry removes its thumbnail and, for a capture that was only copied, the copy the history kept. A file Screepy saved for you is never deleted by the history.</p></div>
       </div>
+      <div class="setting" id="cfg-history-position">
+        <div class="k"><code>history.position</code><span class="def">default <code>"top"</code></span><span class="vals"><code>"top"</code> · <code>"bottom"</code> · <code>"left"</code> · <code>"right"</code></span></div>
+        <div class="d"><p>The screen edge the <a href="history.html">capture history</a> opens on. <code>"top"</code> and <code>"bottom"</code> show a strip of cards across the screen, under the menu bar or above the Dock; <code>"left"</code> and <code>"right"</code> show one column of cards down that side, moved through with <kbd>↑</kbd> and <kbd>↓</kbd>. The panel stays clear of the menu bar and the Dock on every edge. A change applies the next time the panel opens.</p></div>
+      </div>
     </div>
 
     <div class="group" id="cfg-keys" data-toc="Shortcuts">
@@ -517,6 +521,9 @@ accent = "#5FB3C8"</pre></div>
 [history]
 # Hours a capture stays in the capture history; 0 turns the history off and empties it. 0 to 720.
 # hours = 24
+
+# Screen edge the capture history panel opens on. One of "top", "bottom", "left" or "right".
+# position = "top"
 
 [keys]
 # Global shortcut that opens the capture overlay, like "option+shift+1"; "" turns it off.

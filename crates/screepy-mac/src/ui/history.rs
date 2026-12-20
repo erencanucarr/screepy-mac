@@ -11,10 +11,11 @@ use gpui::{
     WindowBackgroundAppearance, WindowBounds, WindowKind, WindowOptions, div, ease_in_out, img,
     point, svg,
 };
+use screepy_core::config::Position;
 use screepy_core::geom::Rect;
 use screepy_core::history::panel::{
-    self, Act, CARD_H, CARD_W, GAP, ICON, Item, MenuCmd, MenuItem, Model, Mods, Outcome, PAD,
-    RADIUS, RISE,
+    self, Act, CARD_H, CARD_W, COLUMN_W, GAP, ICON, Item, MenuCmd, MenuItem, Model, Mods, Outcome,
+    PAD, RADIUS, RISE,
 };
 use screepy_core::history::{self, Filter, THUMB_DENSITY, time};
 use screepy_core::i18n::Strings;
@@ -28,6 +29,10 @@ use super::widgets;
 
 const HEADER: f64 = 46.0;
 const FOOTER: f64 = 30.0;
+const FOOTER_COLUMN: f64 = 46.0;
+const CARD_FOOT: f64 = 32.0;
+const CARD_SPACE: f64 = 6.0;
+const CARD_TALL: f64 = CARD_H + CARD_SPACE + CARD_FOOT;
 const STRIP_TOP: f64 = 6.0;
 const CARD_RADIUS: f64 = 10.0;
 const TOOL: f64 = 24.0;
@@ -57,6 +62,7 @@ pub struct Setup {
     pub pictures: Pictures,
     pub icons: Icons,
     pub hours: u32,
+    pub position: Position,
     pub now: i64,
     pub theme: Rc<Theme>,
     pub t: &'static Strings,
@@ -86,6 +92,7 @@ pub struct HistoryView {
     theme: Rc<Theme>,
     t: &'static Strings,
     hours: u32,
+    position: Position,
     now: i64,
     focus: FocusHandle,
     strip: ScrollHandle,
@@ -144,12 +151,13 @@ impl HistoryView {
         })
         .detach();
         HistoryView {
-            model: Model::new(setup.items),
+            model: Model::new(setup.items).upright(setup.position.upright()),
             pictures: setup.pictures,
             icons: setup.icons,
             theme: setup.theme,
             t: setup.t,
             hours: setup.hours,
+            position: setup.position,
             now: setup.now,
             focus,
             strip: ScrollHandle::new(),
@@ -199,7 +207,7 @@ impl HistoryView {
     ) {
         let filter = self.model.filter();
         let selected = self.model.selected().map(str::to_owned);
-        self.model = Model::new(items);
+        self.model = Model::new(items).upright(self.position.upright());
         self.model.set_filter(filter);
         if let Some(id) = selected {
             self.model.select(&id);
@@ -619,7 +627,7 @@ impl HistoryView {
             .items_center()
             .gap(px(8.0))
             .w(px(CARD_W))
-            .h(px(32.0))
+            .h(px(CARD_FOOT))
             .px(px(2.0))
             .child(labels);
         if selected && item.present {
@@ -661,7 +669,7 @@ impl HistoryView {
             .flex()
             .flex_col()
             .flex_none()
-            .gap(px(6.0))
+            .gap(px(CARD_SPACE))
             .w(px(CARD_W))
             .cursor_pointer()
             .on_hover(cx.listener({
@@ -698,6 +706,7 @@ impl HistoryView {
             .child(foot);
 
         let run = t.m.anim;
+        let upright = self.position.upright();
         if leaving {
             return div()
                 .flex_none()
@@ -706,11 +715,15 @@ impl HistoryView {
                 .with_animation(
                     name(format!("out-{id}")),
                     Animation::new(millis(run)).with_easing(ease_in_out),
-                    |card, gone| {
+                    move |card, gone| {
                         let left = f64::from(1.0 - gone);
-                        card.w(px(CARD_W * left))
-                            .mr(px(-GAP * f64::from(gone)))
-                            .opacity(1.0 - gone)
+                        let pull = px(-GAP * f64::from(gone));
+                        let card = if upright {
+                            card.h(px(CARD_TALL * left)).mb(pull)
+                        } else {
+                            card.w(px(CARD_W * left)).mr(pull)
+                        };
+                        card.opacity(1.0 - gone)
                     },
                 )
                 .into_any_element();
@@ -738,7 +751,13 @@ impl HistoryView {
             .gap(px(2.0))
             .p(px(2.0))
             .rounded(px(9.0))
-            .bg(hover);
+            .bg(hover)
+            .debug_selector(|| "filters".to_owned());
+        let upright = self.position.upright();
+        let inner = COLUMN_W - 2.0 * PAD;
+        if upright {
+            row = row.flex_wrap().w(px(inner));
+        }
         for filter in Filter::ALL {
             let on = self.model.filter() == filter;
             let label = self.t.mac.hist_filters[filter.index()];
@@ -755,14 +774,21 @@ impl HistoryView {
                     FontWeight::SEMIBOLD
                 } else {
                     FontWeight::MEDIUM
-                })
-                .child(label)
-                .child(
-                    div()
-                        .text_size(px(t.m.size_sm))
-                        .opacity(0.65)
-                        .child(name(self.model.count(filter).to_string())),
-                );
+                });
+            pill = if upright {
+                pill.justify_center()
+                    .w(px((inner - 6.0) / 2.0))
+                    .px(px(6.0))
+                    .child(div().min_w(px(0.0)).truncate().child(label))
+            } else {
+                pill.child(label)
+            };
+            pill = pill.child(
+                div()
+                    .text_size(px(t.m.size_sm))
+                    .opacity(0.65)
+                    .child(name(self.model.count(filter).to_string())),
+            );
             pill = if on {
                 pill.bg(color(t.c("active")))
                     .text_color(color(t.c("activeText")))
@@ -817,7 +843,6 @@ impl HistoryView {
                     .child(words.mac.hist_title),
             );
         let actions = div()
-            .flex_1()
             .flex()
             .items_center()
             .justify_end()
@@ -835,7 +860,7 @@ impl HistoryView {
                 &self.theme,
                 cx.listener(|this, _, _, cx| this.send(Signal::Close, cx)),
             ));
-        div()
+        let bar = div()
             .flex()
             .flex_none()
             .items_center()
@@ -843,9 +868,17 @@ impl HistoryView {
             .h(px(HEADER))
             .pl(px(PAD))
             .pr(px(PAD - 6.0))
-            .child(title)
-            .child(self.pills(cx))
-            .child(actions)
+            .child(title);
+        if self.position.upright() {
+            return div()
+                .flex()
+                .flex_col()
+                .flex_none()
+                .pb(px(8.0))
+                .child(bar.child(actions.flex_none()))
+                .child(div().flex().justify_center().child(self.pills(cx)));
+        }
+        bar.child(self.pills(cx)).child(actions.flex_1())
     }
 
     fn vacant(&self) -> Div {
@@ -905,17 +938,31 @@ impl HistoryView {
     fn footer(&self) -> Div {
         let t = self.theme.as_ref();
         let count = (self.t.mac.hist_count)(self.model.total(), time::kept(self.hours));
-        div()
+        let bar = div()
             .flex()
             .flex_none()
-            .items_center()
-            .gap(px(16.0))
-            .h(px(FOOTER))
             .px(px(PAD))
             .border_t_1()
             .border_color(color(t.c("sep").with_alpha(0.5)))
             .text_size(px(t.m.size_sm))
-            .text_color(color(t.c("dim")))
+            .text_color(color(t.c("dim")));
+        if self.position.upright() {
+            return bar
+                .flex_col()
+                .justify_center()
+                .gap(px(2.0))
+                .h(px(FOOTER_COLUMN))
+                .child(div().truncate().child(name(count)))
+                .child(
+                    div()
+                        .truncate()
+                        .opacity(0.8)
+                        .child(self.t.mac.hist_hint_column),
+                );
+        }
+        bar.items_center()
+            .gap(px(16.0))
+            .h(px(FOOTER))
             .child(div().flex_none().whitespace_nowrap().child(name(count)))
             .child(div().flex_1())
             .child(
@@ -941,20 +988,28 @@ impl Render for HistoryView {
                 .enumerate()
                 .map(|(index, item)| self.card(index, item, cx))
                 .collect();
-            div()
+            let strip = div()
                 .id("history-strip")
                 .flex_1()
                 .flex()
-                .items_start()
                 .gap(px(GAP))
-                .px(px(PAD))
-                .pt(px(STRIP_TOP))
-                .overflow_x_scroll()
+                .pt(px(STRIP_TOP));
+            let strip = if self.position.upright() {
+                strip
+                    .flex_col()
+                    .items_center()
+                    .pb(px(PAD))
+                    .overflow_y_scroll()
+            } else {
+                strip.items_start().px(px(PAD)).overflow_x_scroll()
+            };
+            strip
                 .track_scroll(&self.strip)
                 .children(cards)
                 .into_any_element()
         };
         let run = t.m.anim;
+        let position = self.position;
         let content = div()
             .relative()
             .size_full()
@@ -963,10 +1018,15 @@ impl Render for HistoryView {
             .child(self.header(cx))
             .child(middle)
             .child(self.footer())
-            .with_animation("history-in", Animation::new(millis(run)), |content, at| {
-                let shown = out_cubic(f64::from(at));
-                content.opacity(shown as f32).top(px(-RISE * (1.0 - shown)))
-            });
+            .with_animation(
+                "history-in",
+                Animation::new(millis(run)),
+                move |content, at| {
+                    let shown = out_cubic(f64::from(at));
+                    let (dx, dy) = panel::slide(position, shown);
+                    content.opacity(shown as f32).left(px(dx)).top(px(dy))
+                },
+            );
         let surface = if self.frosted {
             t.c("raised").with_alpha(0.58)
         } else {
@@ -1054,6 +1114,14 @@ mod tests {
         items: Vec<Item>,
         cx: &mut TestAppContext,
     ) -> (gpui::Entity<HistoryView>, Log, &mut VisualTestContext) {
+        open_at(items, Position::Top, cx)
+    }
+
+    fn open_at(
+        items: Vec<Item>,
+        position: Position,
+        cx: &mut TestAppContext,
+    ) -> (gpui::Entity<HistoryView>, Log, &mut VisualTestContext) {
         let log: Log = Rc::new(RefCell::new(Vec::new()));
         let seen = log.clone();
         let on: OnSignal = Rc::new(move |signal, _| seen.borrow_mut().push(signal));
@@ -1080,6 +1148,7 @@ mod tests {
             pictures,
             icons,
             hours: 24,
+            position,
             now: NOW,
             theme,
             t: &EN,
@@ -1208,6 +1277,94 @@ mod tests {
             let picture = cx.debug_bounds(picture).expect("the picture is drawn");
             assert_eq!(frame.size, gpui::size(px(CARD_W), px(CARD_H)));
             assert_eq!(picture, frame);
+        }
+    }
+
+    fn tall(pixels: gpui::Pixels) -> f64 {
+        f64::from(f32::from(pixels))
+    }
+
+    #[gpui::test]
+    fn a_column_stacks_the_cards_and_follows_up_and_down(cx: &mut TestAppContext) {
+        for position in [Position::Left, Position::Right] {
+            let (view, log, cx) = open_at(items(), position, cx);
+            cx.simulate_resize(gpui::size(px(COLUMN_W), px(700.0)));
+            cx.run_until_parked();
+            let filters = cx.debug_bounds("filters").expect("the filters are drawn");
+            assert_eq!(tall(filters.left()), PAD);
+            assert_eq!(tall(filters.right()), COLUMN_W - PAD);
+            assert_eq!(tall(filters.size.height), 54.0);
+            assert!(tall(filters.top()) >= HEADER);
+            let a = cx
+                .debug_bounds("frame-a")
+                .expect("the first frame is drawn");
+            let b = cx
+                .debug_bounds("frame-b")
+                .expect("the second frame is drawn");
+            assert_eq!(a.size, gpui::size(px(CARD_W), px(CARD_H)));
+            assert_eq!(b.size, a.size);
+            assert_eq!(b.origin.x, a.origin.x);
+            let step = tall(b.origin.y) - tall(a.origin.y);
+            assert!((step - (CARD_TALL + GAP)).abs() < 0.5, "{step}");
+            assert!(tall(a.origin.y) > tall(filters.bottom()));
+            assert_eq!(tall(a.left()), (COLUMN_W - CARD_W) / 2.0);
+            let hidden = cx
+                .debug_bounds("frame-d")
+                .expect("the last frame is laid out");
+            assert!(tall(hidden.bottom()) > 700.0 - FOOTER_COLUMN);
+            for (frame, picture) in [(a, "picture-a"), (b, "picture-b")] {
+                let picture = cx.debug_bounds(picture).expect("the picture is drawn");
+                assert_eq!(picture, frame);
+            }
+            assert_eq!(selected(&view, cx).as_deref(), Some("a"));
+            cx.simulate_keystrokes("up");
+            assert_eq!(selected(&view, cx).as_deref(), Some("a"));
+            cx.simulate_keystrokes("down down");
+            assert_eq!(selected(&view, cx).as_deref(), Some("c"));
+            cx.simulate_keystrokes("up");
+            assert_eq!(selected(&view, cx).as_deref(), Some("b"));
+            cx.simulate_keystrokes("right left left");
+            assert_eq!(selected(&view, cx).as_deref(), Some("a"));
+            cx.simulate_keystrokes("cmd-down");
+            assert_eq!(selected(&view, cx).as_deref(), Some("d"));
+            cx.run_until_parked();
+            let shown = cx.debug_bounds("frame-d").expect("the last frame is drawn");
+            assert!(tall(shown.bottom()) <= 700.0 - FOOTER_COLUMN, "{shown:?}");
+            assert_eq!(shown.left(), a.left());
+            cx.simulate_keystrokes("cmd-up");
+            assert_eq!(selected(&view, cx).as_deref(), Some("a"));
+            cx.run_until_parked();
+            assert!(log.borrow().is_empty());
+            let b = cx
+                .debug_bounds("frame-b")
+                .expect("the second frame is drawn");
+            cx.simulate_click(b.center(), Modifiers::default());
+            assert_eq!(selected(&view, cx).as_deref(), Some("b"));
+            cx.simulate_keystrokes("down enter");
+            assert_eq!(
+                log.borrow_mut().pop(),
+                Some(Signal::Act(Act::Restore("c".into())))
+            );
+        }
+    }
+
+    #[gpui::test]
+    fn a_strip_ignores_up_and_down(cx: &mut TestAppContext) {
+        for position in [Position::Top, Position::Bottom] {
+            let (view, _log, cx) = open_at(items(), position, cx);
+            let a = cx
+                .debug_bounds("frame-a")
+                .expect("the first frame is drawn");
+            let b = cx
+                .debug_bounds("frame-b")
+                .expect("the second frame is drawn");
+            assert_eq!(b.origin.y, a.origin.y);
+            let step = tall(b.origin.x) - tall(a.origin.x);
+            assert!((step - (CARD_W + GAP)).abs() < 0.5, "{step}");
+            cx.simulate_keystrokes("down");
+            assert_eq!(selected(&view, cx).as_deref(), Some("a"));
+            cx.simulate_keystrokes("right up");
+            assert_eq!(selected(&view, cx).as_deref(), Some("b"));
         }
     }
 }

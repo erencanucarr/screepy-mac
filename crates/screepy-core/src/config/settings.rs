@@ -1,7 +1,7 @@
 use super::{
     Appearance, Config, DELAY_CHOICES, DELAY_SECONDS, Engine, Format, GIF_FPS, GIF_WIDTH,
-    HISTORY_HOURS, Highlight, Invert, JPEG_QUALITY, OCR_DPI, OCR_OEM, OCR_PSM, RECORD_DIM,
-    SCROLL_HEIGHT, SCROLL_INTERVAL, VIDEO_FPS, VIDEO_QUALITY,
+    HISTORY_HOURS, Highlight, Invert, JPEG_QUALITY, OCR_DPI, OCR_OEM, OCR_PSM, Position,
+    RECORD_DIM, SCROLL_HEIGHT, SCROLL_INTERVAL, VIDEO_FPS, VIDEO_QUALITY,
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -54,7 +54,7 @@ const fn int(range: (u32, u32)) -> Kind {
     Kind::Int { range }
 }
 
-pub const SETTINGS: [Setting; 38] = [
+pub const SETTINGS: [Setting; 39] = [
     setting(
         "appearance",
         Kind::Enum(&Appearance::NAMES),
@@ -258,6 +258,12 @@ pub const SETTINGS: [Setting; 38] = [
         "cfg-history-hours",
     ),
     setting(
+        "history.position",
+        Kind::Enum(&Position::NAMES),
+        "Screen edge the capture history panel opens on.",
+        "cfg-history-position",
+    ),
+    setting(
         "keys.open",
         Kind::Shortcut,
         "Global shortcut that opens the capture overlay, like \"option+shift+1\"; \"\" turns it off.",
@@ -391,7 +397,7 @@ mod tests {
     fn full() -> Config {
         use crate::config::{
             Appearance, Delay, Engine, Folders, Format, Gif, Highlight, History, Invert, Keys, Ocr,
-            Qr, Screenshot, Scroll, ThemeOverrides, Video,
+            Position, Qr, Screenshot, Scroll, ThemeOverrides, Video,
         };
         Config {
             appearance: Appearance::Auto,
@@ -441,7 +447,10 @@ mod tests {
                 interval: 150,
                 max_height: 30000,
             },
-            history: History { hours: 24 },
+            history: History {
+                hours: 24,
+                position: Position::Top,
+            },
             keys: Keys {
                 open: "ctrl+shift+9".into(),
                 screen: "ctrl+shift+8".into(),

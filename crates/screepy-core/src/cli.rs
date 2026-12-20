@@ -156,7 +156,8 @@ output."
         about = "Show or hide the capture history",
         long_about = "Show the capture history on the screen under the pointer, or hide it when \
 it is open: the screenshots, scrolling captures, recordings and GIFs of the last day \
-(`history.hours` in the config, 24 by default; 0 turns the history off). Return puts the selected capture \
+(`history.hours` in the config, 24 by default; 0 turns the history off). `history.position` \
+puts the panel at the top, bottom, left or right edge of the screen. Return puts the selected capture \
 back as its result card, Delete removes it from the history, Esc closes the panel. Saved \
 files are never deleted by the history."
     )]

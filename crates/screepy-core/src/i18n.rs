@@ -67,6 +67,7 @@ pub struct Mac {
     pub hist_restored: &'static str,
     pub hist_failed: &'static str,
     pub hist_hint: &'static str,
+    pub hist_hint_column: &'static str,
     pub hist_ago: fn(Age) -> String,
     pub hist_count: fn(usize, Kept) -> String,
 }
@@ -458,6 +459,7 @@ pub static EN: Strings = Strings {
         hist_restored: "From the history · click to open",
         hist_failed: "Could not bring the capture back",
         hist_hint: "←→  move     ↩  restore     ⌫  remove     ⌘1–4  filter     esc  close",
+        hist_hint_column: "↑↓  move     ↩  restore     esc  close",
         hist_ago: |age| match age {
             Age::Now => "just now".to_owned(),
             Age::Seconds(n) => format!("{} ago", plural(n as usize, "second", "seconds")),
@@ -709,6 +711,7 @@ pub static TR: Strings = Strings {
         hist_restored: "Geçmişten · açmak için tıkla",
         hist_failed: "Yakalama geri getirilemedi",
         hist_hint: "←→  gezin     ↩  geri getir     ⌫  kaldır     ⌘1–4  süzgeç     esc  kapat",
+        hist_hint_column: "↑↓  gezin     ↩  geri getir     esc  kapat",
         hist_ago: |age| match age {
             Age::Now => "az önce".to_owned(),
             Age::Seconds(n) => format!("{n} saniye önce"),
@@ -868,6 +871,7 @@ mod tests {
             ("hist_restored", mac.hist_restored),
             ("hist_failed", mac.hist_failed),
             ("hist_hint", mac.hist_hint),
+            ("hist_hint_column", mac.hist_hint_column),
         ] {
             out.push((format!("mac.{k}"), v.into()));
         }

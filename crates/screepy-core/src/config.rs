@@ -278,15 +278,38 @@ impl Default for Delay {
     }
 }
 
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Position {
+    #[default]
+    Top,
+    Bottom,
+    Left,
+    Right,
+}
+
+impl Position {
+    pub const ALL: [Self; 4] = [Self::Top, Self::Bottom, Self::Left, Self::Right];
+    pub const NAMES: [&'static str; 4] = ["top", "bottom", "left", "right"];
+
+    pub fn upright(self) -> bool {
+        matches!(self, Self::Left | Self::Right)
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct History {
     pub hours: u32,
+    pub position: Position,
 }
 
 impl Default for History {
     fn default() -> Self {
-        Self { hours: 24 }
+        Self {
+            hours: 24,
+            position: Position::Top,
+        }
     }
 }
 
@@ -723,6 +746,11 @@ mod tests {
         let formats = |v: Format| match v {
             Format::Png | Format::Jpeg | Format::Webp => 3,
         };
+        let positions = |v: Position| match v {
+            Position::Top | Position::Bottom | Position::Left | Position::Right => 4,
+        };
+        assert_eq!(Position::ALL.len(), positions(Position::default()));
+        assert_eq!(Position::ALL.map(name), Position::NAMES);
         assert_eq!(Appearance::ALL.len(), appearances(Appearance::default()));
         assert_eq!(Engine::ALL.len(), engines(Engine::default()));
         assert_eq!(Invert::ALL.len(), inverts(Invert::default()));
@@ -744,6 +772,30 @@ mod tests {
             unique.sort_unstable();
             unique.dedup();
             assert_eq!(unique.len(), names.len());
+        }
+    }
+
+    #[test]
+    fn the_history_opens_on_one_of_four_edges() {
+        let read = |text: &str| Config::parse(text).map(|c| c.history.position);
+        assert_eq!(Config::default().history.position, Position::Top);
+        assert_eq!(read("[history]\nhours = 3\n").unwrap(), Position::Top);
+        for (name, position) in Position::NAMES.into_iter().zip(Position::ALL) {
+            let text = format!("[history]\nposition = \"{name}\"\n");
+            assert_eq!(read(&text).unwrap(), position);
+            assert_eq!(position.upright(), matches!(name, "left" | "right"));
+        }
+        let c = Config::parse("[history]\nposition = \"left\"\n").unwrap();
+        assert_eq!(c.history.hours, 24);
+        for wrong in ["\"middle\"", "\"Top\"", "\"\"", "1", "true"] {
+            let text = format!("[history]\nposition = {wrong}\n");
+            assert!(read(&text).is_err(), "{wrong}");
+        }
+        let said = read("[history]\nposition = \"centre\"\n")
+            .unwrap_err()
+            .to_string();
+        for name in Position::NAMES {
+            assert!(said.contains(name), "{said}");
         }
     }
 

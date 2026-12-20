@@ -1,4 +1,5 @@
 use super::{Entry, Filter, Kind, THUMB_H, THUMB_W};
+use crate::config::Position;
 use crate::geom::Rect;
 use crate::i18n::Strings;
 
@@ -7,6 +8,9 @@ pub const TOP_GAP: f64 = 8.0;
 pub const MAX_W: f64 = 1320.0;
 pub const MIN_W: f64 = 420.0;
 pub const HEIGHT: f64 = 262.0;
+pub const COLUMN_W: f64 = 280.0;
+pub const COLUMN_MAX_H: f64 = 1100.0;
+pub const COLUMN_MIN_H: f64 = 360.0;
 pub const RADIUS: f64 = 18.0;
 pub const PAD: f64 = 16.0;
 pub const GAP: f64 = 14.0;
@@ -19,16 +23,37 @@ pub const STAGGER_MOST: usize = 10;
 pub const RISE: f64 = 10.0;
 pub const FADE_STEP_MS: u64 = 12;
 
-pub fn frame(visible: &Rect) -> Rect {
+pub fn frame(visible: &Rect, position: Position) -> Rect {
+    if position.upright() {
+        let w = COLUMN_W.min((visible.w - TOP_GAP).max(0.0));
+        let room = (visible.h - 2.0 * EDGE).max(0.0);
+        let h = room.min(COLUMN_MAX_H).max(COLUMN_MIN_H.min(visible.h));
+        let x = if position == Position::Left {
+            visible.x + TOP_GAP
+        } else {
+            visible.right() - TOP_GAP - w
+        };
+        return Rect::new(x, (visible.y + (visible.h - h) / 2.0).round(), w, h.round());
+    }
     let room = (visible.w - 2.0 * EDGE).max(0.0);
     let w = room.min(MAX_W).max(MIN_W.min(visible.w));
     let h = HEIGHT.min((visible.h - TOP_GAP).max(0.0));
-    Rect::new(
-        (visible.x + (visible.w - w) / 2.0).round(),
-        visible.y + TOP_GAP,
-        w.round(),
-        h,
-    )
+    let y = if position == Position::Top {
+        visible.y + TOP_GAP
+    } else {
+        visible.bottom() - TOP_GAP - h
+    };
+    Rect::new((visible.x + (visible.w - w) / 2.0).round(), y, w.round(), h)
+}
+
+pub fn slide(position: Position, shown: f64) -> (f64, f64) {
+    let away = RISE * (1.0 - shown.clamp(0.0, 1.0));
+    match position {
+        Position::Top => (0.0, -away),
+        Position::Bottom => (0.0, away),
+        Position::Left => (-away, 0.0),
+        Position::Right => (away, 0.0),
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -121,6 +146,7 @@ pub struct Model {
     items: Vec<Item>,
     filter: Filter,
     selected: Option<String>,
+    upright: bool,
 }
 
 impl Model {
@@ -129,9 +155,19 @@ impl Model {
             items,
             filter: Filter::All,
             selected: None,
+            upright: false,
         };
         model.settle();
         model
+    }
+
+    pub fn upright(mut self, upright: bool) -> Model {
+        self.upright = upright;
+        self
+    }
+
+    pub fn is_upright(&self) -> bool {
+        self.upright
     }
 
     pub fn filter(&self) -> Filter {
@@ -282,6 +318,11 @@ impl Model {
             } else {
                 Outcome::Ignored
             }
+        };
+        let key = match key {
+            "up" if self.upright => "left",
+            "down" if self.upright => "right",
+            other => other,
         };
         if mods.command {
             let filter = match key {
@@ -671,6 +712,7 @@ mod tests {
 
     #[test]
     fn the_panel_sits_under_the_menu_bar_across_the_screen() {
+        let frame = |visible: &Rect| frame(visible, Position::Top);
         let laptop = Rect::new(0.0, 25.0, 1512.0, 957.0);
         assert_eq!(frame(&laptop), Rect::new(96.0, 33.0, 1320.0, HEIGHT));
         let small = Rect::new(0.0, 25.0, 1280.0, 775.0);
@@ -682,6 +724,111 @@ mod tests {
         let f = frame(&tiny);
         assert_eq!((f.x, f.w, f.h), (0.0, 300.0, 192.0));
         assert!(f.right() <= tiny.right());
+    }
+
+    #[test]
+    fn the_bottom_strip_sits_above_the_dock() {
+        let docked = Rect::new(0.0, 25.0, 1512.0, 887.0);
+        let f = frame(&docked, Position::Bottom);
+        assert_eq!(f, Rect::new(96.0, 642.0, 1320.0, HEIGHT));
+        assert_eq!(f.bottom(), docked.bottom() - TOP_GAP);
+        let top = frame(&docked, Position::Top);
+        assert_eq!((f.x, f.w, f.h), (top.x, top.w, top.h));
+        let second = Rect::new(-1920.0, -200.0, 1920.0, 1080.0);
+        let f = frame(&second, Position::Bottom);
+        assert_eq!((f.x, f.y, f.w), (-1620.0, 610.0, 1320.0));
+        let tiny = Rect::new(0.0, 40.0, 300.0, 200.0);
+        let f = frame(&tiny, Position::Bottom);
+        assert_eq!((f.x, f.y, f.w, f.h), (0.0, 40.0, 300.0, 192.0));
+    }
+
+    #[test]
+    fn a_column_runs_down_the_chosen_side() {
+        let laptop = Rect::new(0.0, 25.0, 1512.0, 957.0);
+        let left = frame(&laptop, Position::Left);
+        assert_eq!(left, Rect::new(8.0, 37.0, COLUMN_W, 933.0));
+        let right = frame(&laptop, Position::Right);
+        assert_eq!(right, Rect::new(1224.0, 37.0, COLUMN_W, 933.0));
+        assert_eq!(right.right(), laptop.right() - TOP_GAP);
+        let dock_left = Rect::new(70.0, 25.0, 1442.0, 957.0);
+        assert_eq!(frame(&dock_left, Position::Left).x, 78.0);
+        let dock_right = Rect::new(0.0, 25.0, 1442.0, 957.0);
+        assert_eq!(frame(&dock_right, Position::Right).right(), 1434.0);
+        let tall = Rect::new(-1440.0, -300.0, 1440.0, 2560.0);
+        let f = frame(&tall, Position::Right);
+        assert_eq!((f.x, f.y, f.h), (-288.0, 430.0, COLUMN_MAX_H));
+        let f = frame(&tall, Position::Left);
+        assert_eq!((f.x, f.y, f.h), (-1432.0, 430.0, COLUMN_MAX_H));
+        let tiny = Rect::new(0.0, 0.0, 200.0, 300.0);
+        let f = frame(&tiny, Position::Left);
+        assert_eq!((f.x, f.y, f.w, f.h), (8.0, 0.0, 192.0, 300.0));
+        let f = frame(&tiny, Position::Right);
+        assert_eq!((f.x, f.right()), (0.0, 192.0));
+    }
+
+    #[test]
+    fn every_edge_keeps_the_panel_on_its_display() {
+        let screens = [
+            Rect::new(0.0, 25.0, 1512.0, 957.0),
+            Rect::new(0.0, 25.0, 1470.0, 860.0),
+            Rect::new(1512.0, -400.0, 2560.0, 1415.0),
+            Rect::new(-1080.0, 0.0, 1080.0, 1920.0),
+        ];
+        for visible in &screens {
+            for position in Position::ALL {
+                let f = frame(visible, position);
+                assert!(f.x >= visible.x && f.right() <= visible.right());
+                assert!(f.y >= visible.y && f.bottom() <= visible.bottom());
+                assert!(f.w > 0.0 && f.h > 0.0);
+                assert_eq!(f.w > f.h, !position.upright(), "{visible:?} {position:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn the_panel_slides_in_from_its_edge() {
+        assert_eq!(slide(Position::Top, 0.0), (0.0, -RISE));
+        assert_eq!(slide(Position::Bottom, 0.0), (0.0, RISE));
+        assert_eq!(slide(Position::Left, 0.0), (-RISE, 0.0));
+        assert_eq!(slide(Position::Right, 0.0), (RISE, 0.0));
+        assert_eq!(slide(Position::Left, 0.5), (-RISE / 2.0, 0.0));
+        for position in Position::ALL {
+            assert_eq!(slide(position, 1.0), (0.0, 0.0));
+            assert_eq!(slide(position, 2.0), (0.0, 0.0));
+        }
+    }
+
+    #[test]
+    fn a_column_is_walked_with_up_and_down() {
+        let mut m = model().upright(true);
+        assert!(m.is_upright());
+        assert_eq!(m.key("up", PLAIN), Outcome::Ignored);
+        assert_eq!(m.key("down", PLAIN), Outcome::Changed);
+        assert_eq!(m.selected(), Some("b"));
+        assert_eq!(m.key("down", PLAIN), Outcome::Changed);
+        assert_eq!(m.key("up", PLAIN), Outcome::Changed);
+        assert_eq!(m.selected(), Some("b"));
+        assert_eq!(m.key("right", PLAIN), Outcome::Changed);
+        assert_eq!(m.key("left", PLAIN), Outcome::Changed);
+        assert_eq!(m.selected(), Some("b"), "left and right still move");
+        assert_eq!(m.key("down", CMD), Outcome::Changed);
+        assert_eq!(m.selected(), Some("e"));
+        assert_eq!(m.key("down", PLAIN), Outcome::Ignored);
+        assert_eq!(m.key("up", CMD), Outcome::Changed);
+        assert_eq!(m.selected(), Some("a"));
+        assert_eq!(m.key("tab", SHIFT), Outcome::Changed);
+        assert_eq!(m.selected(), Some("e"));
+        assert_eq!(m.key("3", CMD), Outcome::Changed);
+        assert_eq!(m.key("down", PLAIN), Outcome::Ignored);
+        assert_eq!(m.selected(), Some("b"));
+        let mut flat = model();
+        assert!(!flat.is_upright());
+        assert_eq!(flat.key("down", PLAIN), Outcome::Ignored);
+        assert_eq!(flat.key("up", PLAIN), Outcome::Ignored);
+        assert_eq!(flat.key("down", CMD), Outcome::Ignored);
+        assert_eq!(flat.selected(), Some("a"));
+        let mut none = Model::new(Vec::new()).upright(true);
+        assert_eq!(none.key("down", PLAIN), Outcome::Ignored);
     }
 
     #[test]
