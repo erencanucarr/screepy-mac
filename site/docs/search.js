@@ -141,6 +141,7 @@ window.SCREEPY_INDEX = [
   ["scroll.interval", "configuration.html#cfg-scroll-interval", "Setting", "How often Screepy grabs a frame while you scroll. Lower keeps up with fast scrolling but uses more CPU."],
   ["scroll.maxHeight", "configuration.html#cfg-scroll-maxheight", "Setting", "The tallest the stitched image can get. When it reaches this height, Screepy stops adding to it."],
   ["history.hours", "configuration.html#cfg-history-hours", "Setting", "How long a screenshot, scrolling capture, recording or GIF stays in the capture history. Older entries are dropped"],
+  ["history.position", "configuration.html#cfg-history-position", "Setting", "The screen edge the capture history opens on. \"top\" and \"bottom\" show a strip of cards across the screen, under the"],
   ["keys.open", "configuration.html#cfg-keys-open", "Setting", "Global shortcut that opens the capture overlay. Write modifiers and one key joined by +: ctrl, option, shift, cmd,"],
   ["keys.screen", "configuration.html#cfg-keys-screen", "Setting", "Global shortcut that saves and copies the screen under the pointer, without the overlay. Written like keys.open;"],
   ["keys.record", "configuration.html#cfg-keys-record", "Setting", "Global shortcut that opens the overlay for a video recording, like screepy record; pressed while a recording runs,"],

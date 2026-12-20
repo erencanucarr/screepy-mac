@@ -19,6 +19,9 @@ the Linux commit the core was ported from.
   turns the history off and empties it. Captures that were only copied are kept as a private
   copy under `~/Library/Application Support/screepy/history` for that time; a saved file is
   never deleted by the history.
+- `history.position`, the screen edge the history opens on: `"top"` (the default) or
+  `"bottom"` for a strip of cards, `"left"` or `"right"` for a column that is walked with
+  the up and down arrows. The panel stays clear of the menu bar and the Dock.
 - `keys.history`, the global shortcut of the history, option+shift+H by default.
 
 ## 0.1.1 - 2026-12-18

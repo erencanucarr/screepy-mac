@@ -1,4 +1,4 @@
-# Screepy for macOS
+to restore, copy, open or drag out again. `history.position` in the config puts the panel at the `top`, `bottom`, `left` or `right` edge |# Screepy for macOS
 
 The macOS port of [screepy](https://github.com/erencanucarr/screepy), the screenshot,
 recording, OCR and QR tool for Wayland: screenshots of an area, a window or a screen with an
