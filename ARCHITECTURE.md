@@ -75,7 +75,7 @@ What can be checked from Linux:
 | `…/src/record/` | `RecordRequest`, `Session` (recorder state machine: countdown, phases, stop rules, microphone switch, notices), `Audio` and its fallback, `MicView`, stream `shape` (source rectangle, size, fps, bit rate and its limit), indicator `seat`, spotlight geometry; `gif`: streaming GIF writer; `mix`: the mixer that puts system sound and microphone on one 48 kHz stereo timeline |
 | `…/src/capture/` | `OutputInfo`, `bounds`, `compose`, `sharpest`; `pixels` (BGRA frames, cropping, joining displays); `desk` (window list filtering, focused display) |
 | `…/src/pins/`, `result_card/` | Pin placement maths, image loading, `pins/model.rs` (one pin: zoom, resize, opacity, click-through, keys, menu entries); thumbnail cropping, the card's gesture rules and `Gesture` state |
-| `…/src/history/` | The capture history: `Store` (index file, thumbnails, private copies of copy-only captures, `add`, `prune`, `forget_file`, `sweep`, `result` for a restore), `Kind`, `Filter`; `time` (relative ages, when the text changes next, expiry); `panel` (the panel as a pure `Model`: selection, filters, keys, menus, plus its frame on each screen edge (`history.position`), thumbnail slot and animation timing) |
+| `…/src/history/` | The capture history: `Store` (index file, thumbnails, private copies of copy-only captures, `add`, `prune`, `forget_file`, `sweep`, `result` for a restore), `Kind`, `Filter`; `time` (relative ages, when the text changes next, expiry); `panel` (the panel as a pure `Model`: selection, filters, keys, menus, plus its frame on each screen edge (`history.position`), thumbnail slot and animation timing); `resize` (the size the user gave the panel: limits per display, the card scale that follows a strip's height or a column's width, which edges drag and by how much, and `Sizes`, one size per orientation in `panel.json`) |
 | `…/src/ocr/` | `vision` (tesseract codes to BCP-47, Vision observations to the word model, the dotted capital I rule), `model` (words, lines, selection), `mixed` (CJK + Latin merge), excerpts of `models` and `paddle` |
 | `…/src/files.rs`, `log.rs`, `tools.rs` | Folders and file names, encoding, runtime/log directories; log file with rotation; missing-tool errors |
 | `…/src/ui/anim.rs` | Easing curves |
@@ -83,7 +83,7 @@ What can be checked from Linux:
 | `…/src/main.rs` | Entry: locale and runtime directory, then daemon, client, `config`, `log` (with the report), `setup`, `restart`, completions or man pages |
 | `…/src/app.rs` (feature `ui`) | `Daemon`: events from the socket, shortcuts, menu and config watcher; `open`, `screen`, `dispatch`, delivery, reload, permission window, quit |
 | `…/src/app/record.rs`, `scroll.rs`, `windows.rs` | The recorder (windows, countdown, start with audio fallback, stop, result) and the scrolling capture (windows, worker thread, saving) as `impl Daemon` blocks; `Slot`, full-display click-through windows, small bars and their placement |
-| `…/src/app/history.rs` | The capture history as an `impl Daemon` block: recording a capture, pruning at start and every five minutes, the panel window (open on the pointer's screen at the edge `history.position` names, blur and rounded corners, fade, focus back to the application that was in front), restore, copy, open, reveal, remove, clear |
+| `…/src/app/history.rs` | The capture history as an `impl Daemon` block: recording a capture, pruning at start and every five minutes, the panel window (open on the pointer's screen at the edge `history.position` names, blur and rounded corners, fade, focus back to the application that was in front), applying the frame of a resize and saving the size, restore, copy, open, reveal, remove, clear |
 | `…/src/menu.rs`, `logsink.rs` | Menu bar entries and their ids; a `log` sink that sends GPUI's warnings to screepy's log |
 | `…/src/platform/` | The only place that talks to Apple frameworks. Narrow functions that take and return Rust types; no GPUI |
 | `…/platform/host.rs` | `Host`: everything the app asks of the system (`Sys` is `sys::Mac` on macOS, `stub::Stub` elsewhere); `Display`, `Frame`, `MenuEntry` |
@@ -106,9 +106,9 @@ What can be checked from Linux:
 | `…/platform/writer.rs` | `AVAssetWriter`: H.264 with an average bit rate and a hard limit, one AAC track (the system sound as it arrives, or the mix of system sound and microphone from `record/mix.rs`), end time of the last frame |
 | `…/platform/mic.rs` | Microphone authorization status and request |
 | `…/platform/runloop.rs`, `reply.rs` | Run loop helpers of the spikes; completion handler plumbing (channel wait with a timeout, `NSError` text) |
-| `…/src/ui/` (feature `ui`) | GPUI side, no objc2: `editor` (annotation painting and the edit bar inside the overlay), `card` (result card window), `pin` (one window per pinned image), `record` (recording indicator and spotlight windows), `scroll` (scrolling capture control and outline), `overlay` (one `SurfaceView` per display over a shared `Model`), `widgets` (toolbar, buttons, pill, tooltip), `permission`, `shortcuts` (who answers cmd+shift+3, 4 and 5), `history` (the capture history panel: header with filters, the strip or column of cards, hover tools, animations), `panel::overlay_options`, `assets` (SVG icons), `style` |
+| `…/src/ui/` (feature `ui`) | GPUI side, no objc2: `editor` (annotation painting and the edit bar inside the overlay), `card` (result card window), `pin` (one window per pinned image), `record` (recording indicator and spotlight windows), `scroll` (scrolling capture control and outline), `overlay` (one `SurfaceView` per display over a shared `Model`), `widgets` (toolbar, buttons, pill, tooltip), `permission`, `shortcuts` (who answers cmd+shift+3, 4 and 5), `history` (the capture history panel: header with filters, the strip or column of cards, hover tools, animations, and the edit mode in which the edges away from the screen edge are dragged to resize the panel), `panel::overlay_options`, `assets` (SVG icons), `style` |
 | `…/examples/spike*.rs` | Phase 0 spikes |
-| `assets/icons/` | SVG icons copied from the Linux repository, plus `history.svg` and `more.svg` drawn for the capture history |
+| `assets/icons/` | SVG icons copied from the Linux repository, plus `history.svg`, `more.svg` and `resize.svg` drawn for the capture history |
 | `bundle/` | `Info.plist`, `entitlements.plist` |
 | `tools/` | `bundle.sh` (bundle with icon, man pages and completions), `sign.sh`, `release.sh` (ad hoc signed archive, checksum, cask), `make-icon.sh`, `upstream-diff.sh` (+ `upstream-files.txt`) |
 | `packaging/homebrew/` | The cask and the README of the Homebrew tap |
@@ -212,7 +212,11 @@ text and QR results are not captures and are not recorded
 `screepy history`, keys.history, the menu ─▶ Daemon::toggle_history
    ─▶ background: Store::prune, items and thumbnails ─▶ ui::history::HistoryView in a
       blurred pop-up window on the pointer's display, inside its visible frame at the edge
-      history.position names (history::panel::frame)
+      history.position names, at the size saved for that orientation
+      (history::resize::frame)
+   resize button or More ▸ Resize Panel ─▶ edit mode: a dragged edge ─▶ history::resize
+      (drag, clamp, place) ─▶ Signal::Frame ─▶ Host::set_frame; on release or Reset
+      ─▶ Signal::Sized ─▶ Sizes::save (panel.json)
    keys and clicks ─▶ history::panel::Model ─▶ Signal::Act ─▶ Daemon::history_act
    restore: Store::result ─▶ ShotResult { restored } ─▶ Daemon::show_card
    remove, clear, expiry: Store deletes its own files only, never a saved capture
@@ -273,7 +277,7 @@ start, every 5 minutes, opening the panel, a config reload ─▶ Store::prune(h
 | Log | `~/Library/Logs/screepy/screepy.log` |
 | Socket, scratch files | `<DARWIN_USER_TEMP_DIR>/screepy-<uid>/` (from `confstr`, independent of the environment); socket `screepy.sock`. Without that root (non-macOS): `$XDG_RUNTIME_DIR`, else `$TMPDIR/screepy-<uid>/` |
 | Models, other data | `~/Library/Application Support/screepy/` |
-| Capture history | `~/Library/Application Support/screepy/history/`: `index.json`, and per entry `<id>-thumb.png`, `<id>-still.<ext>` (videos and GIFs) and `<id>.<ext>` (the copy of a capture that was only copied). Only these files are ever deleted by the history |
+| Capture history | `~/Library/Application Support/screepy/history/`: `index.json`, and per entry `<id>-thumb.png`, `<id>-still.<ext>` (videos and GIFs) and `<id>.<ext>` (the copy of a capture that was only copied). Only these files are ever deleted by the history. `panel.json` beside them holds the size the panel was resized to, one for the strip and one for the column |
 | Screenshots, recordings | `~/Pictures/<Screenshots>`, `~/Movies/<Screen Recordings>` (names from `i18n`) |
 
 ## Conventions

@@ -40,6 +40,7 @@ window.SCREEPY_INDEX = [
   ["Settings", "scrolling.html#settings", "Scrolling capture", ""],
   ["Capture history", "history.html", "Guide", "Every screenshot, recording and GIF of the last 24 hours in one panel: bring one back, copy it again or drag it somewhere."],
   ["Open it", "history.html#open", "Capture history", ""],
+  ["Resize it", "history.html#resize", "Capture history", ""],
   ["What it keeps", "history.html#kept", "Capture history", ""],
   ["Use a capture", "history.html#use", "Capture history", ""],
   ["Restore", "history.html#restore", "Capture history", ""],

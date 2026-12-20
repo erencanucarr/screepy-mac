@@ -22,6 +22,12 @@ the Linux commit the core was ported from.
 - `history.position`, the screen edge the history opens on: `"top"` (the default) or
   `"bottom"` for a strip of cards, `"left"` or `"right"` for a column that is walked with
   the up and down arrows. The panel stays clear of the menu bar and the Dock.
+- The history panel can be resized: the resize button in its header (or Resize Panel under
+  the ••• button) turns on an edit mode in which the edges away from the screen edge are
+  dragged like those of a window. The cards grow and shrink with the height of a strip or
+  the width of a column. Done, Return or Esc leaves the mode, Reset returns to the default
+  size. The size is remembered separately for the strip and the column, in `panel.json`
+  beside the history, and is cut to the display the panel opens on.
 - `keys.history`, the global shortcut of the history, option+shift+H by default.
 
 ## 0.1.1 - 2026-12-18

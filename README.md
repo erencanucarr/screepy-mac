@@ -1,4 +1,4 @@
-to restore, copy, open or drag out again. `history.position` in the config puts the panel at the `top`, `bottom`, `left` or `right` edge |# Screepy for macOS
+# Screepy for macOS
 
 The macOS port of [screepy](https://github.com/erencanucarr/screepy), the screenshot,
 recording, OCR and QR tool for Wayland: screenshots of an area, a window or a screen with an
@@ -54,7 +54,7 @@ Gatekeeper refuses to open an application that is not notarized.
 | --- | --- |
 | `option+shift+1` (⌥⇧1) | open the overlay: drag an area, click a window, or press Enter for the screen |
 | `option+shift+2` (⌥⇧2) | capture the screen under the pointer |
-| `option+shift+h` (⌥⇧H), `screepy history` | show or hide the capture history: every screenshot, recording and GIF of the last 24 hours, to restore, copy, open or drag out again |
+| `option+shift+h` (⌥⇧H), `screepy history` | show or hide the capture history: every screenshot, recording and GIF of the last 24 hours, to restore, copy, open or drag out again. `history.position` in the config puts the panel at the `top`, `bottom`, `left` or `right` edge; the resize button in the panel lets you drag its edges to the size you want |
 | `screepy record`, `gif`, `scroll`, `text`, `qr` | open the overlay for a video, a GIF, a scrolling screenshot, text recognition or a QR code |
 | `screepy stop` | stop the recording |
 | `screepy config` | open the settings file; saving it is enough |

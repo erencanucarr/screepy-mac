@@ -113,6 +113,18 @@
 </table></div>
 <p>The panel opens along the top of the screen the pointer is on, newest capture first. <a href="configuration.html#cfg-history-position"><code>history.position</code></a> moves it to the bottom, or makes it a column on the left or right edge. The same key, menu entry or command hides it again; so do <kbd>Esc</kbd>, a click in another application and a change of Space. Starting a capture closes it too, so it never ends up in a screenshot.</p>
 
+<h2 id="resize">Resize it</h2>
+<p>The resize button in the panel's header, or <strong>Resize Panel</strong> under the <strong>•••</strong> button, turns on an edit mode: the panel gets an outline and a handle on each edge that faces away from the screen edge. Drag a handle as you would drag the edge of a window.</p>
+<div class="sheet"><table class="kv">
+  <tr><td>strip, the edge facing the screen</td><td>its height; the cards grow and shrink with it</td></tr>
+  <tr><td>strip, the left or right edge</td><td>its width; the strip stays centred</td></tr>
+  <tr><td>column, the edge facing the screen</td><td>its width; the cards grow and shrink with it</td></tr>
+  <tr><td>column, the top or bottom edge</td><td>its height; the column stays centred</td></tr>
+  <tr><td><strong>Reset</strong></td><td>back to the default size</td></tr>
+  <tr><td><strong>Done</strong>, <kbd>Return</kbd> or <kbd>Esc</kbd></td><td>leave the edit mode; the panel stays open</td></tr>
+</table></div>
+<p>While the mode is on, the cards do not react to clicks or keys. The size is saved when you let go of an edge, separately for the strip and for the column, so each keeps its own when you change <code>history.position</code>. A panel never grows past the screen it opens on: on a smaller display a saved size is cut to fit.</p>
+
 <h2 id="kept">What it keeps</h2>
 <div class="sheet"><table class="kv">
   <tr><td>screenshots</td><td>saved ones, and the ones you only copied</td></tr>
@@ -138,7 +150,7 @@
     <tr><td>right-click</td><td>menu: Restore, Copy, Open, Show in folder, Remove from History</td></tr>
   </table></div>
 </div>
-<p>The same four actions appear as buttons on a card under the pointer. The <strong>•••</strong> button at the right holds <strong>Clear History</strong>.</p>
+<p>The same four actions appear as buttons on a card under the pointer. The <strong>•••</strong> button at the right holds <strong>Resize Panel</strong> and <strong>Clear History</strong>.</p>
 
 <h2 id="restore">Restore</h2>
 <p><strong>Restore</strong> brings the capture's result card back, in the corner where it first appeared. From there everything works as it did right after the capture: copy, pin to screen, show in folder, delete, or drag the card into another application. The clipboard is left alone until you copy.</p>
@@ -151,7 +163,7 @@ hours = 72</pre></div>
 <p><code>hours = 0</code> turns the history off: nothing is recorded, the menu entry and the shortcut go away, <code>screepy history</code> reports that it is off, and what the history held is emptied.</p>
 
 <h2 id="files">Your files</h2>
-<p>The history lives in <code>~/Library/Application Support/screepy/history</code>: an index, the thumbnails, and the copies of captures that were never saved. Dropping an entry, by age, with <kbd>⌫</kbd> or with <strong>Clear History</strong>, deletes only those. A screenshot or recording in your own folders is never deleted by the history.</p>
+<p>The history lives in <code>~/Library/Application Support/screepy/history</code>: an index, the thumbnails, the copies of captures that were never saved, and <code>panel.json</code>, the size you gave the panel. Dropping an entry, by age, with <kbd>⌫</kbd> or with <strong>Clear History</strong>, deletes only those. A screenshot or recording in your own folders is never deleted by the history.</p>
 <p>When a saved file has been moved or deleted, its card stays, dimmed, with <em>File moved or deleted</em>; it can only be removed.</p>
 <div class="tip"><p><strong>Delete</strong> on a restored result card is the card's usual button: it deletes the file itself, as it does right after a capture.</p></div>
     <nav class="prevnext" aria-label="More articles">
@@ -163,6 +175,7 @@ hours = 72</pre></div>
     <h2>On this page</h2>
     <ul>
       <li><a href="#open">Open it</a></li>
+      <li><a href="#resize">Resize it</a></li>
       <li><a href="#kept">What it keeps</a></li>
       <li><a href="#use">Use a capture</a></li>
       <li><a href="#restore">Restore</a></li>
