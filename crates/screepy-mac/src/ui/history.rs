@@ -38,6 +38,15 @@ const CARD_RADIUS: f64 = 10.0;
 const TOOL: f64 = 24.0;
 const GRIP: f64 = 10.0;
 const GRIP_MARK: (f64, f64) = (44.0, 6.0);
+const TITLE_GAP: f64 = 8.0;
+const BAR_GAP: f64 = 12.0;
+const BAR_GAP_COLUMN: f64 = 8.0;
+const BUTTON_GAP: f64 = 6.0;
+const BUTTON_PAD: f64 = 14.0;
+const BUTTON_PAD_COLUMN: f64 = 10.0;
+const PILL_GAP: f64 = 5.0;
+const PILL_PAD: f64 = 10.0;
+const PILL_PAD_COLUMN: f64 = 4.0;
 const FILTER_KEYS: [&str; 4] = ["⌘1", "⌘2", "⌘3", "⌘4"];
 
 #[derive(Clone, Debug, PartialEq)]
@@ -217,6 +226,14 @@ impl HistoryView {
 
     fn scale(&self) -> f64 {
         resize::scale(Size::of(&self.frame), self.position.upright())
+    }
+
+    fn ink(&self, key: &str) -> gpui::Hsla {
+        color(panel::ink(&self.theme, key))
+    }
+
+    fn hush(&self, opacity: f32) -> f32 {
+        panel::hush(self.theme.dark, opacity)
     }
 
     fn card_size(&self) -> (f64, f64) {
@@ -749,7 +766,7 @@ impl HistoryView {
                 div()
                     .truncate()
                     .text_size(px(t.m.size_sm))
-                    .text_color(color(t.c(if item.present { "dim" } else { "hot" })))
+                    .text_color(self.ink(if item.present { "dim" } else { "hot" }))
                     .child(name(detail)),
             );
         let mut foot = div()
@@ -901,15 +918,21 @@ impl HistoryView {
         }
         for filter in Filter::ALL {
             let on = self.model.filter() == filter;
-            let label = self.t.mac.hist_filters[filter.index()];
+            let full = self.t.mac.hist_filters[filter.index()];
+            let label = if upright {
+                self.t.mac.hist_filters_column[filter.index()]
+            } else {
+                full
+            };
             let mut pill = div()
                 .id(("filter", filter.index()))
                 .flex()
                 .items_center()
-                .gap(px(5.0))
+                .gap(px(PILL_GAP))
                 .h(px(24.0))
-                .px(px(10.0))
+                .px(px(PILL_PAD))
                 .rounded(px(7.0))
+                .debug_selector(move || format!("filter-{}", filter.index()))
                 .whitespace_nowrap()
                 .font_weight(if on {
                     FontWeight::SEMIBOLD
@@ -919,7 +942,7 @@ impl HistoryView {
             pill = if upright {
                 pill.justify_center()
                     .w(px((inner - 6.0) / 2.0))
-                    .px(px(6.0))
+                    .px(px(PILL_PAD_COLUMN))
                     .child(div().min_w(px(0.0)).truncate().child(label))
             } else {
                 pill.child(label)
@@ -927,23 +950,19 @@ impl HistoryView {
             pill = pill.child(
                 div()
                     .text_size(px(t.m.size_sm))
-                    .opacity(0.65)
+                    .opacity(self.hush(0.65))
                     .child(name(self.model.count(filter).to_string())),
             );
             pill = if on {
                 pill.bg(color(t.c("active")))
-                    .text_color(color(t.c("activeText")))
+                    .text_color(self.ink("activeText"))
             } else {
-                pill.text_color(color(t.c("dim")))
+                pill.text_color(self.ink("dim"))
                     .hover(move |s| s.bg(hover).text_color(text))
             };
             row = row.child(
                 pill.on_click(cx.listener(move |this, _, _, cx| this.filter(filter, cx)))
-                    .tooltip(widgets::tip(
-                        label,
-                        FILTER_KEYS[filter.index()],
-                        &self.theme,
-                    ))
+                    .tooltip(widgets::tip(full, FILTER_KEYS[filter.index()], &self.theme))
                     .tooltip_show_delay(millis(t.m.tip_delay)),
             );
         }
@@ -958,7 +977,7 @@ impl HistoryView {
             .min_w(px(0.0))
             .flex()
             .items_center()
-            .gap(px(8.0))
+            .gap(px(TITLE_GAP))
             .child(
                 svg()
                     .path(assets::icon("history"))
@@ -973,12 +992,18 @@ impl HistoryView {
                     .text_color(color(t.c("bright")))
                     .child(words.mac.hist_title),
             );
+        let upright = self.position.upright();
+        let inset = if upright {
+            BUTTON_PAD_COLUMN
+        } else {
+            BUTTON_PAD
+        };
         let actions = if self.editing {
             div()
                 .flex()
                 .items_center()
                 .justify_end()
-                .gap(px(6.0))
+                .gap(px(BUTTON_GAP))
                 .child(
                     widgets::push_button(
                         "history-reset",
@@ -988,6 +1013,7 @@ impl HistoryView {
                         cx.listener(|this, _, _, cx| this.reset(cx)),
                     )
                     .flex_none()
+                    .px(px(inset))
                     .whitespace_nowrap()
                     .debug_selector(|| "history-reset".to_owned()),
                 )
@@ -1000,6 +1026,7 @@ impl HistoryView {
                         cx.listener(|this, _, _, cx| this.edit(false, cx)),
                     )
                     .flex_none()
+                    .px(px(inset))
                     .whitespace_nowrap()
                     .debug_selector(|| "history-done".to_owned()),
                 )
@@ -1010,12 +1037,16 @@ impl HistoryView {
             .flex()
             .flex_none()
             .items_center()
-            .gap(px(12.0))
+            .gap(px(if upright && self.editing {
+                BAR_GAP_COLUMN
+            } else {
+                BAR_GAP
+            }))
             .h(px(HEADER))
             .pl(px(PAD))
             .pr(px(PAD - 6.0))
             .child(title);
-        if self.position.upright() {
+        if upright {
             return div()
                 .flex()
                 .flex_col()
@@ -1156,7 +1187,7 @@ impl HistoryView {
                         svg()
                             .path(assets::icon("history"))
                             .size(px(22.0))
-                            .text_color(color(t.c("dim"))),
+                            .text_color(self.ink("dim")),
                     ),
             );
         if self.model.is_empty() {
@@ -1172,15 +1203,11 @@ impl HistoryView {
                     div()
                         .max_w(px(420.0))
                         .text_center()
-                        .text_color(color(t.c("dim")))
+                        .text_color(self.ink("dim"))
                         .child(name((words.mac.hist_empty_body)(time::kept(self.hours)))),
                 );
         } else {
-            note = note.child(
-                div()
-                    .text_color(color(t.c("dim")))
-                    .child(words.mac.hist_none),
-            );
+            note = note.child(div().text_color(self.ink("dim")).child(words.mac.hist_none));
         }
         note
     }
@@ -1188,11 +1215,10 @@ impl HistoryView {
     fn footer(&self) -> Div {
         let t = self.theme.as_ref();
         let (count, hint, hint_column) = if self.editing {
-            let hint = self.t.mac.hist_resize_hint;
             (
                 format!("{:.0} × {:.0}", self.frame.w, self.frame.h),
-                hint,
-                hint,
+                self.t.mac.hist_resize_hint,
+                self.t.mac.hist_resize_hint_column,
             )
         } else {
             (
@@ -1208,7 +1234,8 @@ impl HistoryView {
             .border_t_1()
             .border_color(color(t.c("sep").with_alpha(0.5)))
             .text_size(px(t.m.size_sm))
-            .text_color(color(t.c("dim")));
+            .text_color(self.ink("dim"));
+        let quiet = self.hush(0.8);
         if self.position.upright() {
             return bar
                 .flex_col()
@@ -1216,14 +1243,20 @@ impl HistoryView {
                 .gap(px(2.0))
                 .h(px(FOOTER_COLUMN))
                 .child(div().truncate().child(name(count)))
-                .child(div().truncate().opacity(0.8).child(hint_column));
+                .child(
+                    div()
+                        .truncate()
+                        .opacity(quiet)
+                        .debug_selector(|| "history-hint".to_owned())
+                        .child(hint_column),
+                );
         }
         bar.items_center()
             .gap(px(16.0))
             .h(px(FOOTER))
             .child(div().flex_none().whitespace_nowrap().child(name(count)))
             .child(div().flex_1())
-            .child(div().min_w(px(0.0)).truncate().opacity(0.8).child(hint))
+            .child(div().min_w(px(0.0)).truncate().opacity(quiet).child(hint))
     }
 }
 
@@ -1280,7 +1313,7 @@ impl Render for HistoryView {
                 },
             );
         let surface = if self.frosted {
-            t.c("raised").with_alpha(0.58)
+            t.c("raised").with_alpha(panel::frost(t.dark))
         } else {
             t.c("bar")
         };
@@ -1305,20 +1338,21 @@ impl Render for HistoryView {
             .text_color(color(t.c("text")))
             .child(content);
         if self.editing {
-            root = root
-                .child(
-                    div()
-                        .absolute()
-                        .inset_0()
-                        .rounded(px(RADIUS))
-                        .border_2()
-                        .border_color(color(t.c("accent")))
-                        .debug_selector(|| "history-outline".to_owned()),
-                )
-                .children(self.grips(cx))
-                .child(self.tracker(cx));
+            root = root.child(
+                div()
+                    .absolute()
+                    .inset_0()
+                    .rounded(px(RADIUS))
+                    .border_2()
+                    .border_color(color(t.c("accent")))
+                    .debug_selector(|| "history-outline".to_owned()),
+            );
         }
-        root
+        let mut shell = div().relative().size_full().child(root);
+        if self.editing {
+            shell = shell.children(self.grips(cx)).child(self.tracker(cx));
+        }
+        shell
     }
 }
 
@@ -1329,9 +1363,11 @@ mod tests {
     use gpui::{Modifiers, TestAppContext, VisualTestContext};
     use image::RgbaImage;
     use screepy_core::config::Config;
+    use screepy_core::editor::text::measure;
     use screepy_core::history::panel::{CARD_H, CARD_W, COLUMN_W};
+    use screepy_core::history::time::Kept;
     use screepy_core::history::{App as Source, Entry, Kind};
-    use screepy_core::i18n::EN;
+    use screepy_core::i18n::{EN, TR};
 
     use super::*;
     use crate::ui::card::render_image;
@@ -1402,6 +1438,15 @@ mod tests {
         position: Position,
         cx: &mut TestAppContext,
     ) -> (gpui::Entity<HistoryView>, Log, &mut VisualTestContext) {
+        open_in(items, position, &EN, cx)
+    }
+
+    fn open_in<'a>(
+        items: Vec<Item>,
+        position: Position,
+        t: &'static Strings,
+        cx: &'a mut TestAppContext,
+    ) -> (gpui::Entity<HistoryView>, Log, &'a mut VisualTestContext) {
         let log: Log = Rc::new(RefCell::new(Vec::new()));
         let seen = log.clone();
         let on: OnSignal = Rc::new(move |signal, _| seen.borrow_mut().push(signal));
@@ -1434,7 +1479,7 @@ mod tests {
             pointer: Rc::new(|| POINTER.get()),
             now: NOW,
             theme,
-            t: &EN,
+            t,
             on,
         };
         POINTER.set(None);
@@ -1716,8 +1761,8 @@ mod tests {
         }
         assert!(cx.debug_bounds("grip-top").is_none());
         let bottom = cx.debug_bounds("grip-bottom").expect("the bottom grip");
-        assert_eq!(tall(bottom.bottom()), 261.0);
-        assert_eq!(tall(bottom.size.width), 1318.0);
+        assert_eq!(tall(bottom.bottom()), 262.0);
+        assert_eq!(tall(bottom.size.width), 1320.0);
 
         cx.simulate_keystrokes("right tab cmd-3 backspace space cmd-c");
         assert_eq!(selected(&view, cx).as_deref(), Some("a"));
@@ -1758,6 +1803,143 @@ mod tests {
         press("history-resize", cx);
         cx.simulate_keystrokes("cmd-w");
         assert_eq!(log.borrow_mut().pop(), Some(Signal::Close));
+    }
+
+    fn hold_at(spot: gpui::Point<Pixels>, cx: &mut VisualTestContext) -> gpui::Point<Pixels> {
+        cx.simulate_mouse_down(spot, MouseButton::Left, Modifiers::default());
+        cx.run_until_parked();
+        spot
+    }
+
+    #[gpui::test]
+    fn the_outermost_points_of_an_edge_start_a_resize(cx: &mut TestAppContext) {
+        let (view, _log, cx) = open(items(), cx);
+        let start = follow(&view, cx);
+        assert_eq!((start.w, start.h), (1320.0, 262.0));
+        press("history-resize", cx);
+        for y in [261.0, 261.9, 252.0] {
+            let from = hold_at(point(px(660.0), px(y)), cx);
+            let at = pull(from, (0.0, 40.0), cx);
+            assert_eq!(view.read_with(cx, |v, _| v.frame().h), 302.0, "from {y}");
+            let_go(at, cx);
+            press("history-reset", cx);
+            follow(&view, cx);
+        }
+        let from = hold_at(point(px(660.0), px(251.0)), cx);
+        let at = pull(from, (0.0, 40.0), cx);
+        assert_eq!(view.read_with(cx, |v, _| v.frame().h), 262.0);
+        let_go(at, cx);
+        for (x, by) in [(0.0, 50.0), (0.9, 50.0), (1319.0, -50.0), (1319.9, -50.0)] {
+            let from = hold_at(point(px(x), px(130.0)), cx);
+            let at = pull(from, (by, 0.0), cx);
+            assert_eq!(view.read_with(cx, |v, _| v.frame().w), 1220.0, "from {x}");
+            let_go(at, cx);
+            press("history-reset", cx);
+            follow(&view, cx);
+        }
+
+        let (view, _log, cx) = open_at(items(), Position::Left, cx);
+        let start = follow(&view, cx);
+        press("history-resize", cx);
+        for (spot, by, size) in [
+            ((140.0, 0.0), (0.0, 30.0), (COLUMN_W, start.h - 60.0)),
+            (
+                (140.0, start.h - 0.1),
+                (0.0, -30.0),
+                (COLUMN_W, start.h - 60.0),
+            ),
+            (
+                (COLUMN_W - 0.1, 400.0),
+                (40.0, 0.0),
+                (COLUMN_W + 40.0, start.h),
+            ),
+        ] {
+            let from = hold_at(point(px(spot.0), px(spot.1)), cx);
+            let at = pull(from, by, cx);
+            let frame = view.read_with(cx, |v, _| v.frame());
+            assert_eq!((frame.w, frame.h), size, "from {spot:?}");
+            let_go(at, cx);
+            press("history-reset", cx);
+            follow(&view, cx);
+        }
+    }
+
+    #[gpui::test]
+    fn the_narrowest_column_keeps_two_rows_of_short_filters(cx: &mut TestAppContext) {
+        let (view, _log, cx) = open_in(items(), Position::Left, &TR, cx);
+        follow(&view, cx);
+        press("history-resize", cx);
+        POINTER.set(Some(Point::new(800.0, 500.0)));
+        let from = hold("grip-right", cx);
+        POINTER.set(Some(Point::new(-4000.0, 500.0)));
+        let at = pull(from, (0.0, 0.0), cx);
+        let_go(at, cx);
+        let frame = follow(&view, cx);
+        assert_eq!(frame.w, 238.0);
+        let inner = 238.0 - 2.0 * PAD;
+        let filters = cx.debug_bounds("filters").expect("the filters are drawn");
+        assert_eq!(tall(filters.size.width), inner);
+        assert_eq!(tall(filters.size.height), 54.0);
+        for index in 0..4 {
+            let pill = cx
+                .debug_bounds(match index {
+                    0 => "filter-0",
+                    1 => "filter-1",
+                    2 => "filter-2",
+                    _ => "filter-3",
+                })
+                .expect("the pill is drawn");
+            assert_eq!(tall(pill.size.width), (inner - 6.0) / 2.0);
+            assert!(tall(pill.left()) >= PAD && tall(pill.right()) <= 238.0 - PAD);
+        }
+        let hint = cx.debug_bounds("history-hint").expect("the hint is drawn");
+        assert!(tall(hint.left()) >= PAD);
+        for button in ["history-reset", "history-done"] {
+            assert!(cx.debug_bounds(button).is_some(), "{button}");
+        }
+    }
+
+    fn wide(text: &str, size: f64) -> f64 {
+        measure(crate::fonts::INTER_SEMIBOLD, text, size).0
+    }
+
+    #[test]
+    fn the_narrowest_column_has_room_for_its_texts_in_both_languages() {
+        let theme = Theme::resolve(&Config::default(), true);
+        let m = &theme.m;
+        let least = resize::least(&SCREEN, true).w;
+        assert_eq!(least, 238.0);
+        let inner = least - 2.0 * PAD;
+        let pill = (inner - 6.0) / 2.0 - 2.0 * PILL_PAD_COLUMN;
+        for t in [&EN, &TR] {
+            let words = &t.mac;
+            let button = |label: &str| wide(label, m.size + 1.0) + 2.0 * BUTTON_PAD_COLUMN + 2.0;
+            let header = PAD
+                + m.icon
+                + TITLE_GAP
+                + wide(words.hist_title, m.size + 2.0)
+                + BAR_GAP_COLUMN
+                + button(words.hist_reset)
+                + BUTTON_GAP
+                + button(words.hist_done)
+                + PAD
+                - 6.0;
+            assert!(header <= least, "{}: header {header}", t.lang);
+            for label in words.hist_filters_column {
+                let needs = wide(label, m.size) + PILL_GAP + wide("888", m.size_sm);
+                assert!(needs <= pill, "{}: {label} {needs}", t.lang);
+            }
+            for line in [
+                words.hist_resize_hint_column.to_owned(),
+                words.hist_hint_column.to_owned(),
+                (words.hist_count)(1888, Kept::Hours(24)),
+                (words.hist_count)(1888, Kept::Days(30)),
+                "592 × 1100".to_owned(),
+            ] {
+                let needs = wide(&line, m.size_sm);
+                assert!(needs <= inner, "{}: {line} {needs}", t.lang);
+            }
+        }
     }
 
     #[gpui::test]
