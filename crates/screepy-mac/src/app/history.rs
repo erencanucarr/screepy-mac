@@ -10,6 +10,7 @@ use gpui::{App, AppContext, AsyncApp, RenderImage};
 use screepy_core::clipboard;
 use screepy_core::geom::Rect;
 use screepy_core::history::panel::{self, Act, FADE_STEP_MS, ICON_PIXELS, Item, MenuCmd, MenuItem};
+use screepy_core::history::resize::{self, Size, Sizes};
 use screepy_core::history::{self, App as Source, New, SWEEP_SECS, Store};
 use screepy_core::ipc::Reply;
 use screepy_core::pins::load;
@@ -30,6 +31,8 @@ type Shelf = Arc<Mutex<Store>>;
 struct Open {
     slot: Slot<HistoryView>,
     previous: Option<i32>,
+    upright: bool,
+    shift: (f64, f64),
 }
 
 pub(super) struct History {
@@ -39,6 +42,8 @@ pub(super) struct History {
     opening: Cell<bool>,
     source: RefCell<Option<Source>>,
     icons: RefCell<HashMap<String, Option<Arc<RenderImage>>>>,
+    sizes: RefCell<Sizes>,
+    sizes_at: Option<PathBuf>,
 }
 
 struct Loaded {
@@ -104,6 +109,8 @@ fn menu_entries(items: &[MenuItem]) -> Vec<MenuEntry> {
 
 impl History {
     pub(super) fn new() -> History {
+        let sizes_at = history::dir().map(|dir| dir.join(resize::FILE));
+        let sizes = sizes_at.as_deref().map(Sizes::load).unwrap_or_default();
         let store = history::dir().map(|dir| Arc::new(Mutex::new(Store::open(dir))));
         if store.is_none() {
             screepy_core::log_warn!("no folder for the capture history, so it stays off");
@@ -115,6 +122,8 @@ impl History {
             opening: Cell::new(false),
             source: RefCell::new(None),
             icons: RefCell::new(HashMap::new()),
+            sizes: RefCell::new(sizes),
+            sizes_at,
         }
     }
 
@@ -373,7 +382,8 @@ impl Daemon {
             side(spot.visible.size.height),
         );
         let position = self.config.borrow().history.position;
-        let frame = panel::frame(&visible, position);
+        let saved = self.history.sizes.borrow().get(position.upright());
+        let frame = resize::frame(&visible, position, saved);
         let display = spot.display;
         let theme = self.refresh_theme(cx);
         let hours = self.history_hours();
@@ -403,6 +413,9 @@ impl Daemon {
                 pictures: loaded.pictures,
                 hours,
                 position,
+                visible,
+                frame,
+                pointer: Rc::new(Sys::pointer),
                 now: history::now_ms().div_euclid(1000),
                 theme,
                 t,
@@ -439,11 +452,21 @@ impl Daemon {
                 return;
             }
             this.history.opening.set(false);
-            this.history.panel.replace(Some(Open { slot, previous }));
+            this.history.panel.replace(Some(Open {
+                slot,
+                previous,
+                upright: position.upright(),
+                shift: (0.0, 0.0),
+            }));
             let Some(number) = number else {
                 return;
             };
             let frosted = Sys::frost(number, panel::RADIUS);
+            if let (Some(real), Some(open)) =
+                (Sys::frame(number), this.history.panel.borrow_mut().as_mut())
+            {
+                open.shift = (real.x - frame.x, real.y - frame.y);
+            }
             cx.update(|cx| {
                 let _ = handle.update(cx, |view, _, cx| view.set_frosted(frosted, cx));
             });
@@ -519,6 +542,8 @@ impl Daemon {
                     let _ = handle.update(cx, |view, _, cx| view.set_theme(theme, cx));
                 }
             }
+            Signal::Frame(frame) => self.history_frame(frame, cx),
+            Signal::Sized(size) => self.history_sized(size, cx),
             Signal::Menu(items) => {
                 let entries = menu_entries(&items);
                 cx.spawn(async move |_| {
@@ -530,6 +555,47 @@ impl Daemon {
             }
             Signal::Act(act) => self.history_act(act, cx),
         }
+    }
+
+    fn history_frame(&self, frame: Rect, cx: &mut App) {
+        let open = self.history.panel.borrow();
+        let Some((number, (dx, dy))) = open
+            .as_ref()
+            .and_then(|open| Some((open.slot.number?, open.shift)))
+        else {
+            return;
+        };
+        let frame = Rect::new(frame.x + dx, frame.y + dy, frame.w, frame.h);
+        cx.spawn(async move |_| Sys::set_frame(number, &frame))
+            .detach();
+    }
+
+    fn history_sized(&self, size: Option<Size>, cx: &mut App) {
+        let (upright, number) = match self.history.panel.borrow().as_ref() {
+            Some(open) => (open.upright, open.slot.number),
+            None => return,
+        };
+        let sizes = {
+            let mut sizes = self.history.sizes.borrow_mut();
+            sizes.set(upright, size);
+            *sizes
+        };
+        if let Some(number) = number {
+            cx.spawn(async move |_| {
+                Sys::frost(number, panel::RADIUS);
+            })
+            .detach();
+        }
+        let Some(path) = self.history.sizes_at.clone() else {
+            return;
+        };
+        cx.background_executor()
+            .spawn(async move {
+                if let Err(e) = sizes.save(&path) {
+                    screepy_core::log_warn!("history: the panel size was not saved: {e:#}");
+                }
+            })
+            .detach();
     }
 
     pub(super) fn history_menu(&self, cmd: MenuCmd, cx: &mut App) {

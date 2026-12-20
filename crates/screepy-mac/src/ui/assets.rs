@@ -42,6 +42,7 @@ icons!(
     "redact",
     "redo",
     "region",
+    "resize",
     "save",
     "screen",
     "scroll",
