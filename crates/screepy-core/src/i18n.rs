@@ -1,7 +1,44 @@
 use std::sync::OnceLock;
 
+use serde::{Deserialize, Serialize};
+
 use crate::history::time::{Age, Kept};
 use crate::shot::Kind;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Word {
+    Area,
+    Window,
+    Screen,
+    Photo,
+    Scroll,
+    Video,
+    Gif,
+    Text,
+    Qr,
+}
+
+impl Word {
+    pub const ALL: [Word; 9] = [
+        Word::Area,
+        Word::Window,
+        Word::Screen,
+        Word::Photo,
+        Word::Scroll,
+        Word::Video,
+        Word::Gif,
+        Word::Text,
+        Word::Qr,
+    ];
+
+    pub fn find(word: &str) -> Option<Word> {
+        let word = word.trim();
+        Word::ALL
+            .into_iter()
+            .find(|w| [&EN, &TR].iter().any(|t| t.word(*w) == word))
+    }
+}
 
 pub struct Menu {
     pub copy: &'static str,
@@ -170,6 +207,20 @@ impl Strings {
             .iter()
             .find(|(k, _)| *k == kind)
             .map_or("", |(_, v)| v)
+    }
+
+    pub fn word(&self, word: Word) -> &'static str {
+        match word {
+            Word::Area => self.modes[0],
+            Word::Window => self.modes[1],
+            Word::Screen => self.modes[2],
+            Word::Photo => self.kind(Kind::Photo),
+            Word::Scroll => self.kind(Kind::Scroll),
+            Word::Video => self.kind(Kind::Video),
+            Word::Gif => self.kind(Kind::Gif),
+            Word::Text => self.kind(Kind::Text),
+            Word::Qr => self.kind(Kind::Qr),
+        }
     }
 
     pub fn kind_off(&self, kind: Kind) -> &'static str {

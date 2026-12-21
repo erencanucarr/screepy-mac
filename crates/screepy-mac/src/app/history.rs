@@ -683,7 +683,9 @@ impl Daemon {
             Act::Restore(id) => {
                 let result = self.history.store.as_ref().and_then(|store| {
                     let store = lock(store);
-                    store.find(&id).and_then(|entry| store.result(entry))
+                    store
+                        .find(&id)
+                        .and_then(|entry| store.result(entry, self.t))
                 });
                 match result {
                     Some(mut result) => {

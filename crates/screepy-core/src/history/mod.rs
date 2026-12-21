@@ -7,6 +7,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::files;
 use crate::geom::Rect;
+use crate::i18n::{Strings, Word};
 use crate::pins::load;
 use crate::result_card::thumb;
 use crate::shot::{Area, ResultKind, ShotResult};
@@ -26,6 +27,7 @@ pub const THUMB_DENSITY: f64 = 2.0;
 pub const SHARP_STEP: f64 = 0.5;
 pub const SHARP_MOST: f64 = 8.0;
 const CLOCK_SLACK: i64 = 300;
+const SEP: &str = " · ";
 
 pub fn now_ms() -> i64 {
     std::time::SystemTime::now()
@@ -170,6 +172,8 @@ pub struct Entry {
     pub millis: u64,
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub what: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub word: Option<Word>,
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub dims: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -185,6 +189,20 @@ impl Entry {
         [&self.kept, &self.thumb, &self.still]
             .into_iter()
             .filter_map(|name| name.as_deref())
+    }
+
+    pub fn label(&self, t: &Strings) -> String {
+        let (head, rest) = match self.what.split_once(SEP) {
+            Some((head, rest)) => (head, Some(rest)),
+            None => (self.what.as_str(), None),
+        };
+        let Some(word) = self.word.or_else(|| Word::find(head)) else {
+            return self.what.clone();
+        };
+        match rest {
+            Some(rest) => format!("{}{SEP}{rest}", t.word(word)),
+            None => t.word(word).to_owned(),
+        }
     }
 
     pub fn size_text(&self) -> String {
@@ -339,7 +357,7 @@ impl Store {
         self.target(entry).is_some()
     }
 
-    pub fn result(&self, entry: &Entry) -> Option<ShotResult> {
+    pub fn result(&self, entry: &Entry, t: &Strings) -> Option<ShotResult> {
         let target = self.target(entry)?;
         let still = entry
             .still
@@ -353,7 +371,7 @@ impl Store {
             Some(target.clone())
         };
         result.file = Some(target);
-        result.what.clone_from(&entry.what);
+        result.what = entry.label(t);
         result.dims.clone_from(&entry.dims);
         result.area = entry
             .area
@@ -407,6 +425,7 @@ impl Store {
             height: new.size.1,
             bytes: 0,
             millis: new.millis,
+            word: Word::find(new.what.split(SEP).next().unwrap_or_default()),
             what: new.what,
             dims: new.dims,
             app: new.app,
@@ -547,6 +566,7 @@ mod tests {
     use image::Rgba;
 
     use super::*;
+    use crate::i18n::{EN, TR};
 
     struct Bench {
         root: PathBuf,
@@ -651,7 +671,7 @@ mod tests {
         assert_eq!(kept.parent(), Some(b.store.dir()));
         std::fs::remove_file(&scratch).unwrap();
         assert!(b.store.present(&entry));
-        let result = b.store.result(&entry).unwrap();
+        let result = b.store.result(&entry, &EN).unwrap();
         assert_eq!(result.kind, ResultKind::Copy);
         assert_eq!(result.file.as_deref(), Some(kept.as_path()));
         assert_eq!(result.image.as_deref(), Some(kept.as_path()));
@@ -686,7 +706,7 @@ mod tests {
         assert_eq!(entry.bytes, 18);
         assert!(entry.thumb.is_some());
         std::fs::remove_file(&still).unwrap();
-        let result = b.store.result(&entry).unwrap();
+        let result = b.store.result(&entry, &EN).unwrap();
         assert_eq!(result.kind, ResultKind::Video);
         assert_eq!(result.file.as_deref(), Some(movie.as_path()));
         let image = result.image.unwrap();
@@ -706,7 +726,7 @@ mod tests {
         };
         let plain = b.store.add(bare, 78_000).unwrap();
         assert_eq!(plain.thumb, None);
-        assert_eq!(b.store.result(&plain).unwrap().image, None);
+        assert_eq!(b.store.result(&plain, &EN).unwrap().image, None);
     }
 
     #[test]
@@ -801,6 +821,72 @@ mod tests {
         let small = image::open(&old).unwrap().to_rgba8();
         let source = load::first_frame(&b.store.picture(&copy).unwrap()).unwrap();
         assert!(sharper(&source, 5.0, small.width()).is_none());
+    }
+
+    #[test]
+    fn the_word_of_a_capture_is_kept_as_a_key_and_shown_in_the_language_in_use() {
+        let mut b = bench("word");
+        let mut new = saved(&b, "a.png");
+        new.what = "alan · 18:55".into();
+        let entry = b.store.add(new, 1_000).unwrap();
+        assert_eq!(entry.word, Some(Word::Area));
+        assert_eq!(entry.label(&EN), "area · 18:55");
+        assert_eq!(entry.label(&TR), "alan · 18:55");
+        assert_eq!(b.store.result(&entry, &EN).unwrap().what, "area · 18:55");
+        assert_eq!(b.store.result(&entry, &TR).unwrap().what, "alan · 18:55");
+        let json = serde_json::to_string(&entry).unwrap();
+        assert!(json.contains("\"word\":\"area\""), "{json}");
+        let again = Store::open(b.store.dir().to_path_buf());
+        assert_eq!(again.entries()[0].word, Some(Word::Area));
+        let bare = Entry {
+            what: String::new(),
+            ..entry.clone()
+        };
+        assert_eq!(bare.label(&TR), "alan");
+        for word in Word::ALL {
+            for from in [&EN, &TR] {
+                assert_eq!(Word::find(from.word(word)), Some(word));
+                let mut new = saved(&b, "b.png");
+                new.what = format!("{} · 09:05", from.word(word));
+                let entry = b.store.add(new, 3_000).unwrap();
+                assert_eq!(entry.word, Some(word));
+                assert_eq!(entry.label(&EN), format!("{} · 09:05", EN.word(word)));
+                assert_eq!(entry.label(&TR), format!("{} · 09:05", TR.word(word)));
+            }
+        }
+    }
+
+    #[test]
+    fn an_entry_from_an_older_index_is_worded_from_its_text() {
+        let mut b = bench("old-word");
+        let entry = b.store.add(saved(&b, "a.png"), 1_000).unwrap();
+        assert_eq!(entry.word, None);
+        assert_eq!(entry.label(&TR), "Region · 10:00");
+        let old = Entry {
+            what: "pencere · 07:30".into(),
+            ..entry.clone()
+        };
+        let json = serde_json::to_string(&old).unwrap();
+        assert!(!json.contains("\"word\""), "{json}");
+        let old: Entry = serde_json::from_str(&json).unwrap();
+        assert_eq!(old.word, None);
+        assert_eq!(old.label(&EN), "window · 07:30");
+        assert_eq!(old.label(&TR), "pencere · 07:30");
+        for (what, english) in [
+            ("ekran · 23:59", "screen · 23:59"),
+            ("uzun · 08:00", "scroll · 08:00"),
+            ("video · 08:00", "video · 08:00"),
+            ("yazı", "text"),
+            ("Ekran · 08:00", "Ekran · 08:00"),
+            ("pencere 08:00", "pencere 08:00"),
+            ("", ""),
+        ] {
+            let old = Entry {
+                what: what.into(),
+                ..entry.clone()
+            };
+            assert_eq!(old.label(&EN), english);
+        }
     }
 
     #[test]
@@ -947,7 +1033,7 @@ mod tests {
         let a = b.store.add(a, 1_000).unwrap();
         std::fs::remove_file(&file).unwrap();
         assert!(!b.store.present(&a));
-        assert!(b.store.result(&a).is_none());
+        assert!(b.store.result(&a, &EN).is_none());
         assert_eq!(b.store.entries().len(), 1);
         assert!(b.store.thumb(&a).unwrap().is_file());
     }

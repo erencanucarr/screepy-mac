@@ -964,7 +964,7 @@ impl HistoryView {
         let detail = if item.present {
             Some(panel::meta(entry))
                 .filter(|meta| !meta.is_empty())
-                .unwrap_or_else(|| entry.what.clone())
+                .unwrap_or_else(|| entry.label(self.t))
         } else {
             words.mac.hist_gone.to_owned()
         };
@@ -1589,6 +1589,7 @@ mod tests {
             bytes: 0,
             millis: 0,
             what: "Region · 12:00".into(),
+            word: None,
             dims: if kind.timed() { "0:12" } else { "800 × 500" }.into(),
             app: Some(Source {
                 bundle: "com.example.editor".into(),

@@ -485,6 +485,7 @@ mod tests {
             bytes: 0,
             millis: 0,
             what: String::new(),
+            word: None,
             dims: String::new(),
             app: None,
             screen: String::new(),
