@@ -6,7 +6,7 @@ every capture, the other subcommands are thin clients that send one JSON line to
 daemon's Unix socket. On macOS the daemon lives in `Screepy.app` and adds a menu bar item
 and global shortcuts.
 
-State: version 0.1.1, every phase of the port run on a Mac (macOS 26, Apple Silicon). The
+State: version 0.1.2, every phase of the port run on a Mac (macOS 26, Apple Silicon). The
 pure parts and the views are tested on Linux as well; `DECISIONS.md` lists what is decided,
 assumed and open.
 
