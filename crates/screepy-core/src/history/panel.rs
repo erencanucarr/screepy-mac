@@ -94,6 +94,16 @@ pub fn slot(pixels: (u32, u32), density: f64) -> Slot {
     }
 }
 
+pub fn near(offset: f64, extent: f64, stride: f64, count: usize) -> std::ops::Range<usize> {
+    let sound = stride > 0.0 && extent > 0.0 && offset.is_finite();
+    if count == 0 || !sound {
+        return 0..0;
+    }
+    let first = ((offset - extent) / stride).floor().max(0.0) as usize;
+    let last = ((offset + 2.0 * extent) / stride).ceil().max(0.0) as usize;
+    first.min(count)..last.min(count)
+}
+
 pub fn stagger(index: usize) -> u32 {
     STAGGER_MS * u32::try_from(index.min(STAGGER_MOST)).unwrap_or(0)
 }
@@ -918,6 +928,20 @@ mod tests {
         assert_eq!((tiny.w, tiny.h, tiny.cover), (87.0, 44.0, false));
         let small = slot((240, 100), 2.0);
         assert_eq!((small.w, small.h), (120.0, 50.0), "shown at its own size");
+    }
+
+    #[test]
+    fn the_cards_near_the_visible_ones_are_found_from_the_scroll_offset() {
+        assert_eq!(near(0.0, 1320.0, 222.0, 40), 0..12);
+        assert_eq!(near(0.0, 1320.0, 534.0, 40), 0..5);
+        assert_eq!(near(0.0, 1320.0, 534.0, 3), 0..3);
+        assert_eq!(near(5340.0, 1320.0, 534.0, 40), 7..15);
+        assert_eq!(near(20_000.0, 1320.0, 534.0, 40), 34..40);
+        assert_eq!(near(90_000.0, 1320.0, 534.0, 40), 40..40);
+        assert_eq!(near(-50.0, 1100.0, 372.0, 40), 0..6);
+        assert_eq!(near(0.0, 1320.0, 534.0, 0), 0..0);
+        assert_eq!(near(0.0, 1320.0, 0.0, 40), 0..0);
+        assert_eq!(near(f64::NAN, 1320.0, 534.0, 40), 0..0);
     }
 
     #[test]

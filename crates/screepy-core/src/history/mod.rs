@@ -2,6 +2,7 @@ use std::ffi::OsStr;
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result};
+use image::RgbaImage;
 use serde::{Deserialize, Serialize};
 
 use crate::files;
@@ -22,12 +23,27 @@ pub const SWEEP_SECS: u64 = 300;
 pub const THUMB_W: f64 = 208.0;
 pub const THUMB_H: f64 = 128.0;
 pub const THUMB_DENSITY: f64 = 2.0;
+pub const SHARP_STEP: f64 = 0.5;
+pub const SHARP_MOST: f64 = 8.0;
 const CLOCK_SLACK: i64 = 300;
 
 pub fn now_ms() -> i64 {
     std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map_or(0, |d| i64::try_from(d.as_millis()).unwrap_or(i64::MAX))
+}
+
+pub fn density(scale: f64, backing: f64) -> f64 {
+    let wanted = scale * backing.max(1.0);
+    if !wanted.is_finite() || wanted <= THUMB_DENSITY {
+        return THUMB_DENSITY;
+    }
+    ((wanted / SHARP_STEP).ceil() * SHARP_STEP).min(SHARP_MOST)
+}
+
+pub fn sharper(image: &RgbaImage, density: f64, have: u32) -> Option<RgbaImage> {
+    let sharp = thumb::shrink_to(image, (THUMB_W, THUMB_H), density.clamp(1.0, SHARP_MOST));
+    (sharp.width() > have).then_some(sharp)
 }
 
 pub fn dir() -> Option<PathBuf> {
@@ -310,6 +326,15 @@ impl Store {
         path.is_file().then_some(path)
     }
 
+    pub fn picture(&self, entry: &Entry) -> Option<PathBuf> {
+        let still = entry
+            .still
+            .as_deref()
+            .map(|name| self.own(name))
+            .filter(|p| p.is_file());
+        still.or_else(|| self.target(entry).filter(|_| entry.kind != Kind::Video))
+    }
+
     pub fn present(&self, entry: &Entry) -> bool {
         self.target(entry).is_some()
     }
@@ -519,7 +544,7 @@ impl Store {
 
 #[cfg(test)]
 mod tests {
-    use image::{Rgba, RgbaImage};
+    use image::Rgba;
 
     use super::*;
 
@@ -682,6 +707,100 @@ mod tests {
         let plain = b.store.add(bare, 78_000).unwrap();
         assert_eq!(plain.thumb, None);
         assert_eq!(b.store.result(&plain).unwrap().image, None);
+    }
+
+    #[test]
+    fn a_larger_card_asks_for_more_pixels_in_steps() {
+        assert_eq!(density(1.0, 2.0), THUMB_DENSITY);
+        assert_eq!(density(0.8, 2.0), THUMB_DENSITY);
+        assert_eq!(density(2.5, 1.0), 2.5);
+        assert_eq!(density(1.0, 1.0), THUMB_DENSITY);
+        assert_eq!(density(1.01, 2.0), 2.5);
+        assert_eq!(density(1.5, 2.0), 3.0);
+        assert_eq!(density(1.6, 2.0), 3.5);
+        assert_eq!(density(2.5, 2.0), 5.0);
+        assert_eq!(density(2.5, 3.0), 7.5);
+        assert_eq!(density(2.5, 4.0), SHARP_MOST);
+        assert_eq!(density(f64::NAN, 2.0), THUMB_DENSITY);
+        assert_eq!(density(2.5, 0.0), 2.5);
+    }
+
+    #[test]
+    fn a_sharper_picture_has_the_shape_of_the_thumbnail() {
+        let screen = RgbaImage::from_pixel(2880, 1800, Rgba([40, 90, 160, 255]));
+        let small = thumb::shrink_to(&screen, (THUMB_W, THUMB_H), THUMB_DENSITY);
+        assert_eq!(small.dimensions(), (410, 256));
+        let most = sharper(&screen, 5.0, small.width()).unwrap();
+        assert_eq!(most.dimensions(), (1025, 640));
+        let some = sharper(&screen, 3.0, small.width()).unwrap();
+        assert_eq!(some.dimensions(), (615, 384));
+        assert!(sharper(&screen, 5.0, most.width()).is_none());
+        assert!(sharper(&screen, 3.0, most.width()).is_none());
+        assert!(sharper(&screen, THUMB_DENSITY, small.width()).is_none());
+
+        let window = RgbaImage::from_pixel(640, 400, Rgba([40, 90, 160, 255]));
+        let small = thumb::shrink_to(&window, (THUMB_W, THUMB_H), THUMB_DENSITY);
+        assert_eq!(small.dimensions(), (410, 256));
+        let whole = sharper(&window, 5.0, small.width()).unwrap();
+        assert_eq!(whole.dimensions(), (640, 400));
+        assert!(sharper(&window, 5.0, whole.width()).is_none());
+
+        let tiny = RgbaImage::from_pixel(300, 100, Rgba([40, 90, 160, 255]));
+        let small = thumb::shrink_to(&tiny, (THUMB_W, THUMB_H), THUMB_DENSITY);
+        assert_eq!(small.dimensions(), (300, 100));
+        assert!(sharper(&tiny, 5.0, small.width()).is_none());
+
+        let tall = RgbaImage::from_pixel(1200, 9000, Rgba([40, 90, 160, 255]));
+        let small = thumb::shrink_to(&tall, (THUMB_W, THUMB_H), THUMB_DENSITY);
+        let sharp = sharper(&tall, 5.0, small.width()).unwrap();
+        assert_eq!(small.dimensions(), (192, 256));
+        assert_eq!(sharp.dimensions(), (480, 640));
+    }
+
+    #[test]
+    fn the_picture_of_a_capture_is_its_still_or_its_file() {
+        let mut b = bench("picture");
+        let user = b.root.join("user");
+        let photo = b.store.add(saved(&b, "a.png"), 1_000).unwrap();
+        assert_eq!(b.store.picture(&photo), photo.file);
+        let copy = b.store.add(copied(&b, "b.png"), 2_000).unwrap();
+        assert_eq!(
+            b.store.picture(&copy),
+            Some(b.store.dir().join(copy.kept.as_deref().unwrap()))
+        );
+        let movie = user.join("clip.mp4");
+        std::fs::write(&movie, b"not really a movie").unwrap();
+        let still = picture(&user, "still.png", 800, 450);
+        let video = New {
+            kind: Some(Kind::Video),
+            file: Some(movie.clone()),
+            still: Some(still.clone()),
+            ..New::default()
+        };
+        let video = b.store.add(video, 3_000).unwrap();
+        let kept = b.store.dir().join(video.still.as_deref().unwrap());
+        assert_eq!(b.store.picture(&video), Some(kept.clone()));
+        std::fs::remove_file(&kept).unwrap();
+        assert_eq!(b.store.picture(&video), None);
+        let loop_file = picture(&user, "loop.gif", 320, 200);
+        let gif = New {
+            kind: Some(Kind::Gif),
+            file: Some(loop_file.clone()),
+            still: Some(still),
+            ..New::default()
+        };
+        let gif = b.store.add(gif, 4_000).unwrap();
+        let kept = b.store.dir().join(gif.still.as_deref().unwrap());
+        assert_eq!(b.store.picture(&gif), Some(kept.clone()));
+        std::fs::remove_file(&kept).unwrap();
+        assert_eq!(b.store.picture(&gif), Some(loop_file));
+        std::fs::remove_file(photo.file.as_deref().unwrap()).unwrap();
+        assert_eq!(b.store.picture(&photo), None);
+
+        let old = b.store.thumb(&copy).unwrap();
+        let small = image::open(&old).unwrap().to_rgba8();
+        let source = load::first_frame(&b.store.picture(&copy).unwrap()).unwrap();
+        assert!(sharper(&source, 5.0, small.width()).is_none());
     }
 
     #[test]
