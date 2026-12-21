@@ -51,10 +51,17 @@ const PILL_PAD: f64 = 10.0;
 const PILL_PAD_COLUMN: f64 = 4.0;
 const FILTER_KEYS: [&str; 4] = ["⌘1", "⌘2", "⌘3", "⌘4"];
 const FOOT_PAD: f64 = 2.0;
-const FOOT_GAP: f64 = 8.0;
+const BADGE_INSET: f64 = 6.0;
+const BADGE_PAD: f64 = 6.0;
+const BADGE_GAP: f64 = 4.0;
+const BADGE_ICON: f64 = 12.0;
+const BADGE_LONGEST: &str = "88:88";
+const ICON_INSET: f64 = 5.0;
 const RESTORE_PAD: f64 = 9.0;
 const RESTORE_GAP: f64 = 5.0;
 const RESTORE_SMALL: f64 = 26.0;
+const RESTORE_HIGH: f64 = 24.0;
+const RESTORE_INSET: f64 = 6.0;
 const RESTORE_KEY: &str = "↩";
 const LABEL_SLACK: f64 = 2.0;
 
@@ -166,14 +173,21 @@ fn restore_width(label: &str, size: f64) -> f64 {
     2.0 * RESTORE_PAD + inked(label, size) + RESTORE_GAP + inked(RESTORE_KEY, size)
 }
 
-fn label_room(card: f64, button: f64) -> f64 {
-    card - 2.0 * FOOT_PAD - FOOT_GAP - button
+fn badge_width(text: &str, size: f64) -> f64 {
+    2.0 * BADGE_PAD + BADGE_ICON + BADGE_GAP + inked(text, size)
 }
 
-fn restore_spelled(theme: &Theme, label: &str, card: f64, age: &str, detail: &str) -> bool {
-    let lines = inked(age, theme.m.size).max(inked(detail, theme.m.size_sm));
-    let room = label_room(card, restore_width(label, theme.m.size_sm));
-    lines + LABEL_SLACK <= room
+fn restore_right() -> f64 {
+    ICON_INSET + ICON + ICON_INSET
+}
+
+fn restore_room(theme: &Theme, card: f64) -> f64 {
+    let badge = BADGE_INSET + badge_width(BADGE_LONGEST, theme.m.size_sm) + BADGE_GAP;
+    card - badge - restore_right()
+}
+
+fn restore_spelled(theme: &Theme, label: &str, card: f64) -> bool {
+    restore_width(label, theme.m.size_sm) + LABEL_SLACK <= restore_room(theme, card)
 }
 
 impl HistoryView {
@@ -637,6 +651,60 @@ impl HistoryView {
         ))
     }
 
+    fn restore(&self, id: &str, cx: &mut Context<Self>) -> impl IntoElement + use<> {
+        let t = self.theme.as_ref();
+        let label = self.t.mac.hist_restore;
+        let (wide, _) = self.card_size();
+        let press = color(t.c("accent").with_alpha(0.8));
+        let restore = div()
+            .id(name(format!("restore-{id}")))
+            .absolute()
+            .right(px(restore_right()))
+            .bottom(px(RESTORE_INSET))
+            .flex()
+            .items_center()
+            .justify_center()
+            .gap(px(RESTORE_GAP))
+            .h(px(RESTORE_HIGH))
+            .rounded(px(RESTORE_HIGH / 2.0))
+            .bg(color(t.c("accent")))
+            .text_color(color(t.c("ground")))
+            .text_size(px(t.m.size_sm))
+            .font_weight(FontWeight::SEMIBOLD)
+            .whitespace_nowrap()
+            .shadow(shadow(t, 0.5))
+            .active(move |s| s.bg(press))
+            .debug_selector({
+                let id = id.to_owned();
+                move || format!("restore-{id}")
+            });
+        let restore = if restore_spelled(t, label, wide) {
+            restore
+                .px(px(RESTORE_PAD))
+                .child(label)
+                .child(div().opacity(0.75).child(RESTORE_KEY))
+        } else {
+            restore
+                .w(px(RESTORE_SMALL))
+                .child(RESTORE_KEY)
+                .tooltip(widgets::tip(label, RESTORE_KEY, &self.theme))
+                .tooltip_show_delay(millis(t.m.tip_delay))
+        };
+        restore
+            .on_click(cx.listener({
+                let id = id.to_owned();
+                move |this, _, _, cx| {
+                    cx.stop_propagation();
+                    this.run(&id, MenuCmd::Restore, cx);
+                }
+            }))
+            .with_animation(
+                name(format!("restore-in-{id}")),
+                Animation::new(millis(t.m.anim_fast)),
+                |button, shown| button.opacity(shown),
+            )
+    }
+
     fn thumb(&self, item: &Item, selected: bool, hovered: bool, cx: &mut Context<Self>) -> Div {
         let t = self.theme.as_ref();
         let entry = &item.entry;
@@ -700,13 +768,13 @@ impl HistoryView {
             let ink = color(t.c("pillText"));
             let mut badge = div()
                 .absolute()
-                .left(px(6.0))
-                .bottom(px(6.0))
+                .left(px(BADGE_INSET))
+                .bottom(px(BADGE_INSET))
                 .flex()
                 .items_center()
-                .gap(px(4.0))
+                .gap(px(BADGE_GAP))
                 .h(px(20.0))
-                .px(px(6.0))
+                .px(px(BADGE_PAD))
                 .rounded(px(10.0))
                 .bg(color(t.c("pill")))
                 .text_color(ink)
@@ -715,7 +783,7 @@ impl HistoryView {
                 .child(
                     svg()
                         .path(assets::icon(icon))
-                        .size(px(12.0))
+                        .size(px(BADGE_ICON))
                         .text_color(ink),
                 );
             if entry.kind.timed() && !entry.dims.is_empty() {
@@ -727,10 +795,13 @@ impl HistoryView {
             frame = frame.child(
                 div()
                     .absolute()
-                    .right(px(5.0))
-                    .bottom(px(5.0))
+                    .right(px(ICON_INSET))
+                    .bottom(px(ICON_INSET))
                     .child(img(icon.clone()).w(px(ICON)).h(px(ICON))),
             );
+        }
+        if selected && item.present && !self.editing {
+            frame = frame.child(self.restore(id, cx));
         }
         if selected {
             frame = frame.child(
@@ -776,7 +847,6 @@ impl HistoryView {
         } else {
             words.mac.hist_gone.to_owned()
         };
-        let spelled = restore_spelled(t, words.mac.hist_restore, wide, &age, &detail);
         let labels = div()
             .flex_1()
             .min_w(px(0.0))
@@ -801,64 +871,13 @@ impl HistoryView {
                     .text_color(self.ink(if item.present { "dim" } else { "hot" }))
                     .child(name(detail)),
             );
-        let mut foot = div()
+        let foot = div()
             .flex()
             .items_center()
-            .gap(px(FOOT_GAP))
             .w(px(wide))
             .h(px(CARD_FOOT))
             .px(px(FOOT_PAD))
             .child(labels);
-        if selected && item.present && !self.editing {
-            let press = color(t.c("accent").with_alpha(0.8));
-            let restore = div()
-                .id(name(format!("restore-{id}")))
-                .flex()
-                .flex_none()
-                .items_center()
-                .justify_center()
-                .gap(px(RESTORE_GAP))
-                .h(px(24.0))
-                .rounded(px(t.m.btn_radius))
-                .bg(color(t.c("accent")))
-                .text_color(color(t.c("ground")))
-                .text_size(px(t.m.size_sm))
-                .font_weight(FontWeight::SEMIBOLD)
-                .whitespace_nowrap()
-                .active(move |s| s.bg(press))
-                .debug_selector({
-                    let id = id.clone();
-                    move || format!("restore-{id}")
-                });
-            let restore = if spelled {
-                restore
-                    .px(px(RESTORE_PAD))
-                    .child(words.mac.hist_restore)
-                    .child(div().opacity(0.75).child(RESTORE_KEY))
-            } else {
-                restore
-                    .w(px(RESTORE_SMALL))
-                    .child(RESTORE_KEY)
-                    .tooltip(widgets::tip(
-                        words.mac.hist_restore,
-                        RESTORE_KEY,
-                        &self.theme,
-                    ))
-                    .tooltip_show_delay(millis(t.m.tip_delay))
-            };
-            let restore = restore.on_click(cx.listener({
-                let id = id.clone();
-                move |this, _, _, cx| {
-                    cx.stop_propagation();
-                    this.run(&id, MenuCmd::Restore, cx);
-                }
-            }));
-            foot = foot.child(restore.with_animation(
-                name(format!("restore-in-{id}")),
-                Animation::new(millis(t.m.anim_fast)),
-                |button, shown| button.opacity(shown),
-            ));
-        }
 
         let body = div()
             .id(name(format!("card-{id}")))
@@ -1948,6 +1967,10 @@ mod tests {
         }
     }
 
+    fn label_room(card: f64) -> f64 {
+        card - 2.0 * FOOT_PAD
+    }
+
     fn wide(text: &str, size: f64) -> f64 {
         measure(crate::fonts::INTER_SEMIBOLD, text, size).0
     }
@@ -2176,23 +2199,28 @@ mod tests {
     }
 
     #[test]
-    fn the_selected_card_has_room_for_both_lines_at_the_narrowest_column() {
+    fn the_selected_card_has_room_for_both_lines_and_a_spelled_restore() {
         use screepy_core::history::time::Age;
 
         let theme = Theme::resolve(&Config::default(), true);
         let m = &theme.m;
-        let (card, _) = resize::card(resize::scale(resize::least(&SCREEN, true), true));
-        assert_eq!(card, 166.0);
+        let card = |size: Size, upright: bool| resize::card(resize::scale(size, upright)).0;
+        let strip = resize::standard(&SCREEN, false);
+        let column = resize::standard(&SCREEN, true);
+        let low = resize::least(&SCREEN, false);
+        let narrow = resize::least(&SCREEN, true);
         assert_eq!(
-            resize::card(resize::scale(resize::least(&SCREEN, false), false)).0,
-            card
+            (strip.h, column.w, low.h, narrow.w),
+            (262.0, 280.0, 236.0, 238.0)
         );
-        let room = label_room(card, RESTORE_SMALL);
-        assert_eq!(room, 128.0);
-        let detail = "1312 × 844 · TextEdit";
+        assert_eq!(card(strip, false), CARD_W);
+        assert_eq!(card(column, true), CARD_W);
+        assert_eq!(card(low, false), 166.0);
+        assert_eq!(card(narrow, true), 166.0);
+        let room = label_room(166.0);
+        assert_eq!(room, 162.0);
         for t in [&EN, &TR] {
             let label = t.mac.hist_restore;
-            assert!(label_room(card, restore_width(label, m.size_sm)) < 90.0);
             for age in [
                 Age::Now,
                 Age::Seconds(59),
@@ -2204,76 +2232,103 @@ mod tests {
                 let needs = wide(&age, m.size) + LABEL_SLACK;
                 assert!(needs <= room, "{}: {age} {needs}", t.lang);
             }
-            let age = (t.mac.hist_ago)(Age::Minutes(59));
-            assert!(!restore_spelled(&theme, label, card, &age, detail));
-            assert!(!restore_spelled(&theme, label, card, &age, ""));
-            for line in [detail, "2560 × 1664 · Safari", "1470 × 956 · Finder"] {
+            for line in [
+                "1312 × 844 · TextEdit",
+                "2560 × 1664 · Safari",
+                "1470 × 956 · Finder",
+            ] {
                 let needs = wide(line, m.size_sm) + LABEL_SLACK;
                 assert!(needs <= room, "{}: {line} {needs}", t.lang);
             }
-            let short = (t.mac.hist_ago)(Age::Now);
-            assert!(restore_spelled(
-                &theme,
-                label,
-                CARD_W,
-                &short,
-                "800 × 500 · Editor"
-            ));
-            let lines = wide(&age, m.size).max(wide(detail, m.size_sm));
-            let spelled = restore_spelled(&theme, label, CARD_W, &age, detail);
-            let fits = lines + LABEL_SLACK <= label_room(CARD_W, restore_width(label, m.size_sm));
-            assert_eq!(spelled, fits, "{}", t.lang);
+            let long = wide("3024 × 1964 · Visual Studio Code", m.size_sm) + LABEL_SLACK;
+            assert!(long <= label_room(CARD_W), "{}: {long}", t.lang);
+            let button = restore_width(label, m.size_sm);
+            for size in [(strip, false), (column, true)] {
+                let card = card(size.0, size.1);
+                assert!(restore_spelled(&theme, label, card), "{}", t.lang);
+                assert!(button <= restore_room(&theme, card), "{}: {button}", t.lang);
+            }
+            for size in [(low, false), (narrow, true)] {
+                let card = card(size.0, size.1);
+                assert!(!restore_spelled(&theme, label, card), "{}", t.lang);
+                assert!(RESTORE_SMALL <= restore_room(&theme, card), "{}", t.lang);
+            }
         }
-        assert!(restore_spelled(
-            &theme,
-            EN.mac.hist_restore,
-            CARD_W,
-            "59 minutes ago",
-            detail
-        ));
+        for badge in ["0:07", "9:59", "59:59"] {
+            assert!(
+                wide(badge, m.size_sm) <= wide(BADGE_LONGEST, m.size_sm),
+                "{badge}"
+            );
+        }
     }
 
     #[gpui::test]
-    fn the_restore_button_gives_way_to_the_lines_of_a_narrow_card(cx: &mut TestAppContext) {
+    fn the_restore_button_is_spelled_out_until_the_card_is_narrow(cx: &mut TestAppContext) {
         for t in [&TR, &EN] {
-            let (view, log, cx) = open_in(long_items(), Position::Left, t, cx);
-            follow(&view, cx);
-            assert_eq!(selected(&view, cx).as_deref(), Some("a"));
-            press("history-resize", cx);
-            assert!(cx.debug_bounds("restore-a").is_none());
-            POINTER.set(Some(Point::new(800.0, 500.0)));
-            let from = hold("grip-right", cx);
-            POINTER.set(Some(Point::new(-4000.0, 500.0)));
-            let at = pull(from, (0.0, 0.0), cx);
-            let_go(at, cx);
-            POINTER.set(None);
-            assert_eq!(follow(&view, cx).w, 238.0);
-            press("history-done", cx);
-            let button = cx.debug_bounds("restore-a").expect("the button is drawn");
-            let labels = cx.debug_bounds("labels-a").expect("the lines are drawn");
-            let frame = cx.debug_bounds("frame-a").expect("the card is drawn");
-            assert_eq!(tall(frame.size.width), 166.0);
-            assert_eq!(tall(button.size.width), RESTORE_SMALL, "{}", t.lang);
-            assert_eq!(tall(labels.size.width), 128.0, "{}", t.lang);
-            assert_eq!(tall(labels.left()), tall(frame.left()) + FOOT_PAD);
-            assert_eq!(tall(button.left()), tall(labels.right()) + FOOT_GAP);
-            assert_eq!(tall(button.right()), tall(frame.right()) - FOOT_PAD);
-            log.borrow_mut().clear();
-            press("restore-a", cx);
-            assert_eq!(
-                log.borrow_mut().pop(),
-                Some(Signal::Act(Act::Restore("a".into())))
-            );
+            for position in [Position::Bottom, Position::Left] {
+                let upright = position.upright();
+                let what = format!("{} {position:?}", t.lang);
+                let (view, log, cx) = open_in(long_items(), position, t, cx);
+                let start = follow(&view, cx);
+                assert_eq!(Size::of(&start), resize::standard(&SCREEN, upright));
+                assert_eq!(selected(&view, cx).as_deref(), Some("a"));
+                for narrow in [false, true] {
+                    if narrow {
+                        press("history-resize", cx);
+                        assert!(cx.debug_bounds("restore-a").is_none());
+                        POINTER.set(Some(Point::new(800.0, 500.0)));
+                        let from = hold(if upright { "grip-right" } else { "grip-top" }, cx);
+                        POINTER.set(Some(if upright {
+                            Point::new(-4000.0, 500.0)
+                        } else {
+                            Point::new(800.0, 4000.0)
+                        }));
+                        let at = pull(from, (0.0, 0.0), cx);
+                        let_go(at, cx);
+                        POINTER.set(None);
+                        let least = resize::least(&SCREEN, upright);
+                        let now = Size::of(&follow(&view, cx));
+                        assert_eq!((now.w == least.w, now.h == least.h), (upright, !upright));
+                        press("history-done", cx);
+                    }
+                    let card = if narrow { 166.0 } else { CARD_W };
+                    let button = cx.debug_bounds("restore-a").expect("the button is drawn");
+                    let labels = cx.debug_bounds("labels-a").expect("the lines are drawn");
+                    let frame = cx.debug_bounds("frame-a").expect("the card is drawn");
+                    assert_eq!(tall(frame.size.width), card, "{what}");
+                    if narrow {
+                        assert_eq!(tall(button.size.width), RESTORE_SMALL, "{what}");
+                    } else {
+                        assert!(
+                            tall(button.size.width) > 2.0 * RESTORE_PAD + RESTORE_GAP + 20.0,
+                            "{what}"
+                        );
+                    }
+                    assert_eq!(tall(button.size.height), RESTORE_HIGH, "{what}");
+                    assert_eq!(
+                        tall(button.right()),
+                        tall(frame.right()) - restore_right(),
+                        "{what}"
+                    );
+                    assert_eq!(
+                        tall(button.bottom()),
+                        tall(frame.bottom()) - RESTORE_INSET,
+                        "{what}"
+                    );
+                    assert!(tall(button.left()) > tall(frame.left()), "{what}");
+                    assert_eq!(tall(labels.size.width), label_room(card), "{what}");
+                    assert_eq!(tall(labels.left()), tall(frame.left()) + FOOT_PAD);
+                    assert!(tall(labels.top()) >= tall(frame.bottom()), "{what}");
+                    log.borrow_mut().clear();
+                    press("restore-a", cx);
+                    assert_eq!(
+                        log.borrow_mut().pop(),
+                        Some(Signal::Act(Act::Restore("a".into()))),
+                        "{what}"
+                    );
+                }
+            }
         }
-        let (view, _log, cx) = open(items(), cx);
-        follow(&view, cx);
-        let button = cx.debug_bounds("restore-a").expect("the button is drawn");
-        let labels = cx.debug_bounds("labels-a").expect("the lines are drawn");
-        assert!(tall(button.size.width) > 2.0 * RESTORE_PAD + RESTORE_GAP);
-        assert_eq!(
-            tall(labels.size.width),
-            label_room(CARD_W, tall(button.size.width))
-        );
     }
 
     fn outermost(edge: Edge, w: f64, h: f64) -> ((f64, f64), (f64, f64)) {
