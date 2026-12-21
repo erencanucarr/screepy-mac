@@ -21,7 +21,7 @@ use super::{Daemon, own_pid};
 use crate::focus;
 use crate::platform::host::{Host, MenuEntry, Sys};
 use crate::ui::card::render_image;
-use crate::ui::history::{self as view, HistoryView, Icons, Picture, Pictures, Signal};
+use crate::ui::history::{self as view, HistoryView, Icons, Picture, Pictures, Sharp, Signal};
 
 const FADE_OUT_MS: u32 = 110;
 const LEFT_CHECK: Duration = Duration::from_millis(180);
@@ -88,6 +88,21 @@ fn load(store: &Mutex<Store>, hours: u32, known: &HashSet<String>) -> Loaded {
         })
         .collect();
     Loaded { items, pictures }
+}
+
+fn sharpened(store: &Mutex<Store>, id: &str, density: f64, have: u32) -> Sharp {
+    let path = {
+        let store = lock(store);
+        store.find(id).and_then(|entry| store.picture(entry))
+    };
+    let image = path
+        .and_then(|path| load::first_frame(&path).ok())
+        .and_then(|image| history::sharper(&image, density, have));
+    Sharp {
+        wide: image.as_ref().map_or(0, image::RgbaImage::width),
+        image: image.map(render_image),
+        density,
+    }
 }
 
 fn menu_entries(items: &[MenuItem]) -> Vec<MenuEntry> {
@@ -545,6 +560,7 @@ impl Daemon {
             }
             Signal::Frame(frame) => self.history_frame(frame, cx),
             Signal::Sized(size) => self.history_sized(size, cx),
+            Signal::Sharpen { wants, density } => self.history_sharpen(wants, density, cx),
             Signal::Menu(items) => {
                 let entries = menu_entries(&items);
                 cx.spawn(async move |_| {
@@ -597,6 +613,45 @@ impl Daemon {
                 }
             })
             .detach();
+    }
+
+    fn history_sharpen(self: &Rc<Self>, wants: Vec<(String, u32)>, density: f64, cx: &mut App) {
+        let (Some(store), Some((handle, _))) = (self.history.store.clone(), self.history_view())
+        else {
+            return;
+        };
+        let ticket = self.history.ticket.get();
+        let this = self.clone();
+        cx.spawn(async move |cx| {
+            for (id, have) in wants {
+                let due = cx.update(|cx| {
+                    handle
+                        .update(cx, |view, _, _| view.awaits(&id))
+                        .unwrap_or(false)
+                });
+                if this.history.ticket.get() != ticket {
+                    return;
+                }
+                if !due {
+                    continue;
+                }
+                let shelf = store.clone();
+                let key = id.clone();
+                let sharp = cx
+                    .background_executor()
+                    .spawn(async move { sharpened(&shelf, &key, density, have) })
+                    .await;
+                if this.history.ticket.get() != ticket {
+                    return;
+                }
+                cx.update(|cx| {
+                    let _ = handle.update(cx, |view, window, cx| {
+                        view.add_sharp(id, sharp, window, cx);
+                    });
+                });
+            }
+        })
+        .detach();
     }
 
     pub(super) fn history_menu(&self, cmd: MenuCmd, cx: &mut App) {

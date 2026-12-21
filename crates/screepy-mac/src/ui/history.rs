@@ -71,6 +71,10 @@ pub enum Signal {
     Menu(Vec<MenuItem>),
     Frame(Rect),
     Sized(Option<Size>),
+    Sharpen {
+        wants: Vec<(String, u32)>,
+        density: f64,
+    },
     Restyle,
     Left,
     Close,
@@ -82,6 +86,12 @@ pub type Pointer = Rc<dyn Fn() -> Option<Point>>;
 pub struct Picture {
     pub image: Arc<RenderImage>,
     pub pixels: (u32, u32),
+}
+
+pub struct Sharp {
+    pub image: Option<Arc<RenderImage>>,
+    pub wide: u32,
+    pub density: f64,
 }
 
 pub type Pictures = HashMap<String, Picture>;
@@ -128,6 +138,8 @@ pub fn options(display: DisplayId, frame: &Rect) -> WindowOptions {
 pub struct HistoryView {
     model: Model,
     pictures: Pictures,
+    sharp: HashMap<String, Sharp>,
+    asked: HashMap<String, f64>,
     icons: Icons,
     theme: Rc<Theme>,
     t: &'static Strings,
@@ -227,6 +239,8 @@ impl HistoryView {
         HistoryView {
             model: Model::new(setup.items).upright(setup.position.upright()),
             pictures: setup.pictures,
+            sharp: HashMap::new(),
+            asked: HashMap::new(),
             icons: setup.icons,
             theme: setup.theme,
             t: setup.t,
@@ -363,6 +377,106 @@ impl HistoryView {
     pub fn add_pictures(&mut self, pictures: Pictures, cx: &mut Context<Self>) {
         self.pictures.extend(pictures);
         cx.notify();
+    }
+
+    pub fn awaits(&self, id: &str) -> bool {
+        self.asked.contains_key(id)
+    }
+
+    pub fn add_sharp(
+        &mut self,
+        id: String,
+        sharp: Sharp,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(asked) = self.asked.get(&id).copied() else {
+            return;
+        };
+        if sharp.density >= asked {
+            self.asked.remove(&id);
+        }
+        let held = self.sharp.entry(id).or_insert(Sharp {
+            image: None,
+            wide: 0,
+            density: THUMB_DENSITY,
+        });
+        held.density = held.density.max(sharp.density);
+        if let Some(image) = sharp.image.filter(|_| sharp.wide > held.wide) {
+            held.wide = sharp.wide;
+            if let Some(old) = held.image.replace(image) {
+                cx.drop_image(old, Some(window));
+            }
+            cx.notify();
+        }
+    }
+
+    fn near(&self) -> Vec<String> {
+        let shown = self.model.visible();
+        let (wide, tall) = self.card_size();
+        let offset = self.strip.offset();
+        let (at, extent, stride) = if self.position.upright() {
+            let stride = tall + CARD_SPACE + CARD_FOOT + GAP;
+            (-side(offset.y), self.frame.h, stride)
+        } else {
+            (-side(offset.x), self.frame.w, wide + GAP)
+        };
+        let mut found = panel::near(at, extent, stride, shown.len()).collect::<Vec<usize>>();
+        if let Some(index) = self.model.selected_index() {
+            let around = index as f64 * stride - extent / 2.0;
+            for index in panel::near(around, extent, stride, shown.len()) {
+                if !found.contains(&index) {
+                    found.push(index);
+                }
+            }
+        }
+        found
+            .into_iter()
+            .filter_map(|index| shown.get(index))
+            .filter(|item| item.present && self.pictures.contains_key(&item.entry.id))
+            .map(|item| item.entry.id.clone())
+            .collect()
+    }
+
+    fn sharpen(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.grab.is_some() {
+            return;
+        }
+        let density = history::density(self.scale(), f64::from(window.scale_factor()));
+        let near = if density > THUMB_DENSITY {
+            self.near()
+        } else {
+            Vec::new()
+        };
+        let stale: Vec<String> = self
+            .sharp
+            .keys()
+            .filter(|id| !near.contains(id))
+            .cloned()
+            .collect();
+        for id in stale {
+            if let Some(image) = self.sharp.remove(&id).and_then(|sharp| sharp.image) {
+                cx.drop_image(image, Some(window));
+            }
+        }
+        self.asked.retain(|id, _| near.contains(id));
+        let mut wants = Vec::new();
+        for id in near {
+            let held = self.sharp.get(&id);
+            let known = held
+                .map_or(THUMB_DENSITY, |sharp| sharp.density)
+                .max(self.asked.get(&id).copied().unwrap_or(0.0));
+            if known >= density {
+                continue;
+            }
+            let thumb = self.pictures.get(&id).map_or(0, |picture| picture.pixels.0);
+            let have = held.map_or(0, |sharp| sharp.wide).max(thumb);
+            self.asked.insert(id.clone(), density);
+            wants.push((id, have));
+        }
+        if !wants.is_empty() {
+            self.send(Signal::Sharpen { wants, density }, cx);
+        }
     }
 
     pub fn refresh(
@@ -728,7 +842,9 @@ impl HistoryView {
         frame = match self.pictures.get(id) {
             Some(picture) => {
                 let slot = panel::slot(picture.pixels, THUMB_DENSITY);
-                let image = img(picture.image.clone()).debug_selector(|| format!("picture-{id}"));
+                let sharp = self.sharp.get(id).and_then(|sharp| sharp.image.clone());
+                let image = img(sharp.unwrap_or_else(|| picture.image.clone()))
+                    .debug_selector(|| format!("picture-{id}"));
                 let image = if slot.cover {
                     image
                         .w(px(wide))
@@ -1330,7 +1446,8 @@ impl HistoryView {
 }
 
 impl Render for HistoryView {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        self.sharpen(window, cx);
         let theme = self.theme.clone();
         let t = theme.as_ref();
         let shown = self.model.visible();
@@ -1453,6 +1570,7 @@ mod tests {
 
     thread_local! {
         static POINTER: std::cell::Cell<Option<Point>> = const { std::cell::Cell::new(None) };
+        static WANTS: RefCell<Vec<Signal>> = const { RefCell::new(Vec::new()) };
     }
 
     fn entry(id: &str, kind: Kind, age: i64) -> Entry {
@@ -1517,7 +1635,10 @@ mod tests {
     ) -> (gpui::Entity<HistoryView>, Log, &'a mut VisualTestContext) {
         let log: Log = Rc::new(RefCell::new(Vec::new()));
         let seen = log.clone();
-        let on: OnSignal = Rc::new(move |signal, _| seen.borrow_mut().push(signal));
+        let on: OnSignal = Rc::new(move |signal, _| match signal {
+            Signal::Sharpen { .. } => WANTS.with_borrow_mut(|wants| wants.push(signal)),
+            _ => seen.borrow_mut().push(signal),
+        });
         let theme = Rc::new(Theme::resolve(&Config::default(), true));
         let pictures = items
             .iter()
@@ -1551,6 +1672,7 @@ mod tests {
             on,
         };
         POINTER.set(None);
+        WANTS.take();
         let (view, cx) = cx.add_window_view(|window, cx| HistoryView::new(setup, window, cx));
         cx.run_until_parked();
         cx.executor().advance_clock(Duration::from_millis(600));
@@ -2329,6 +2451,143 @@ mod tests {
                 }
             }
         }
+    }
+
+    fn sharp_of(
+        view: &gpui::Entity<HistoryView>,
+        cx: &mut VisualTestContext,
+    ) -> Vec<(String, u32)> {
+        let mut held: Vec<(String, u32)> = view.read_with(cx, |v, _| {
+            v.sharp
+                .iter()
+                .map(|(id, sharp)| (id.clone(), sharp.wide))
+                .collect()
+        });
+        held.sort();
+        held
+    }
+
+    fn give(
+        view: &gpui::Entity<HistoryView>,
+        id: &str,
+        wide: u32,
+        density: f64,
+        cx: &mut VisualTestContext,
+    ) {
+        let sharp = Sharp {
+            image: (wide > 0).then(|| render_image(RgbaImage::new(wide, wide * 8 / 13))),
+            wide,
+            density,
+        };
+        view.update_in(cx, |v, window, cx| {
+            v.add_sharp(id.to_owned(), sharp, window, cx);
+        });
+        cx.run_until_parked();
+    }
+
+    #[gpui::test]
+    fn an_enlarged_card_asks_for_a_sharper_picture(cx: &mut TestAppContext) {
+        for position in [Position::Bottom, Position::Left] {
+            let upright = position.upright();
+            let (view, _log, cx) = open_at(items(), position, cx);
+            follow(&view, cx);
+            assert!(WANTS.take().is_empty(), "the thumbnail does at the default");
+            assert!(sharp_of(&view, cx).is_empty());
+
+            press("history-resize", cx);
+            POINTER.set(Some(Point::new(800.0, 500.0)));
+            let from = hold(if upright { "grip-right" } else { "grip-top" }, cx);
+            POINTER.set(Some(if upright {
+                Point::new(4000.0, 500.0)
+            } else {
+                Point::new(800.0, -4000.0)
+            }));
+            let at = pull(from, (0.0, 0.0), cx);
+            follow(&view, cx);
+            assert!(WANTS.take().is_empty(), "nothing is loaded during a drag");
+            let_go(at, cx);
+            POINTER.set(None);
+            let most = Size::of(&follow(&view, cx));
+            assert_eq!(if upright { most.w } else { most.h }, {
+                let most = resize::most(&SCREEN, upright);
+                if upright { most.w } else { most.h }
+            });
+            let frame = cx.debug_bounds("frame-a").expect("the card is drawn");
+            assert_eq!(frame.size, gpui::size(px(520.0), px(320.0)));
+            let wants = Signal::Sharpen {
+                wants: vec![("a".into(), 416), ("b".into(), 448)],
+                density: 5.0,
+            };
+            assert_eq!(WANTS.take(), [wants], "{position:?}");
+            assert!(view.read_with(cx, |v, _| v.awaits("a") && v.awaits("b")));
+            assert!(!view.read_with(cx, |v, _| v.awaits("c") || v.awaits("d")));
+
+            give(&view, "a", 1040, 5.0, cx);
+            give(&view, "b", 0, 5.0, cx);
+            give(&view, "c", 1040, 5.0, cx);
+            assert_eq!(
+                sharp_of(&view, cx),
+                [("a".to_owned(), 1040), ("b".to_owned(), 0)]
+            );
+            assert!(!view.read_with(cx, |v, _| v.awaits("a") || v.awaits("b")));
+            let picture = cx.debug_bounds("picture-a").expect("the picture is drawn");
+            assert_eq!(picture, cx.debug_bounds("frame-a").unwrap());
+            cx.simulate_mouse_move(frame.center(), None, Modifiers::default());
+            cx.run_until_parked();
+            assert!(WANTS.take().is_empty(), "a card is asked about once");
+
+            press("history-reset", cx);
+            follow(&view, cx);
+            assert!(sharp_of(&view, cx).is_empty(), "{position:?}");
+            assert!(WANTS.take().is_empty());
+            let picture = cx.debug_bounds("picture-a").expect("the picture is drawn");
+            assert_eq!(picture.size, gpui::size(px(CARD_W), px(CARD_H)));
+        }
+    }
+
+    #[gpui::test]
+    fn a_step_larger_asks_again_and_keeps_the_better_picture(cx: &mut TestAppContext) {
+        let (view, _log, cx) = open_at(items(), Position::Bottom, cx);
+        follow(&view, cx);
+        press("history-resize", cx);
+        POINTER.set(Some(Point::new(700.0, 500.0)));
+        let from = hold("grip-top", cx);
+        POINTER.set(Some(Point::new(700.0, 500.0 - 64.0)));
+        let at = pull(from, (0.0, -64.0), cx);
+        let_go(at, cx);
+        follow(&view, cx);
+        let first = Signal::Sharpen {
+            wants: vec![("a".into(), 416), ("b".into(), 448)],
+            density: 3.0,
+        };
+        assert_eq!(WANTS.take(), [first]);
+        give(&view, "a", 624, 3.0, cx);
+
+        POINTER.set(Some(Point::new(700.0, 500.0)));
+        let from = hold("grip-top", cx);
+        POINTER.set(Some(Point::new(700.0, 500.0 - 64.0)));
+        let at = pull(from, (0.0, -64.0), cx);
+        let_go(at, cx);
+        follow(&view, cx);
+        let second = Signal::Sharpen {
+            wants: vec![("a".into(), 624), ("b".into(), 448)],
+            density: 4.0,
+        };
+        assert_eq!(WANTS.take(), [second]);
+        give(&view, "b", 500, 3.0, cx);
+        assert!(
+            view.read_with(cx, |v, _| v.awaits("b")),
+            "the later answer is due"
+        );
+        give(&view, "b", 832, 4.0, cx);
+        give(&view, "a", 0, 4.0, cx);
+        assert_eq!(
+            sharp_of(&view, cx),
+            [("a".to_owned(), 624), ("b".to_owned(), 832)]
+        );
+        assert!(!view.read_with(cx, |v, _| v.awaits("a") || v.awaits("b")));
+        follow(&view, cx);
+        assert!(WANTS.take().is_empty());
     }
 
     fn outermost(edge: Edge, w: f64, h: f64) -> ((f64, f64), (f64, f64)) {
