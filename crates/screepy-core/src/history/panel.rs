@@ -23,9 +23,10 @@ pub const STAGGER_MS: u32 = 28;
 pub const STAGGER_MOST: usize = 10;
 pub const RISE: f64 = 10.0;
 pub const FADE_STEP_MS: u64 = 12;
-pub const FROST: f32 = 0.58;
+pub const FROST: f32 = 0.9;
 pub const FROST_LIGHT: f32 = 0.86;
 pub const INK_LIGHT: f32 = 0.4;
+pub const INK_DARK: f32 = 0.3;
 
 pub fn frost(dark: bool) -> f32 {
     if dark { FROST } else { FROST_LIGHT }
@@ -33,15 +34,8 @@ pub fn frost(dark: bool) -> f32 {
 
 pub fn ink(theme: &Theme, key: &str) -> Color {
     let colour = theme.c(key);
-    if theme.dark {
-        colour
-    } else {
-        colour.mix(theme.c("text").with_alpha(colour.a), INK_LIGHT)
-    }
-}
-
-pub fn hush(dark: bool, opacity: f32) -> f32 {
-    if dark { opacity } else { 1.0 }
+    let share = if theme.dark { INK_DARK } else { INK_LIGHT };
+    colour.mix(theme.c("text").with_alpha(colour.a), share)
 }
 
 pub fn frame(visible: &Rect, position: Position) -> Rect {
@@ -558,18 +552,29 @@ mod tests {
         assert!(contrast(ink(&light, "hot"), panel) >= 4.5);
         assert!(contrast(light.c("text"), panel) >= 7.0);
         assert!(contrast(light.c("dim"), panel) < 4.5);
-        assert_eq!(hush(false, 0.65), 1.0);
     }
 
     #[test]
-    fn a_dark_panel_keeps_its_colours() {
+    fn small_text_on_a_dark_panel_over_white_keeps_its_contrast() {
         let config = crate::config::Config::default();
         let dark = Theme::resolve_with(&config, true, None);
-        assert_eq!(frost(true), 0.58);
-        for key in ["dim", "activeText", "hot", "text"] {
-            assert_eq!(ink(&dark, key), dark.c(key));
-        }
-        assert_eq!(hush(true, 0.65), 0.65);
+        let white = Color::parse("#FFFFFF").unwrap();
+        let panel = over(dark.c("raised"), frost(true), white);
+        assert_eq!(panel.hex(), "#2F363F");
+        assert_eq!(ink(&dark, "dim").hex(), "#A3ADBC");
+        assert_eq!(ink(&dark, "hot").hex(), "#E1919A");
+        let hover = dark.c("hover");
+        let row = over(hover, hover.a, panel);
+        let active = dark.c("active");
+        let pill = over(active, active.a, row);
+        assert!(contrast(ink(&dark, "dim"), panel) >= 4.5);
+        assert!(contrast(ink(&dark, "dim"), row) >= 4.5);
+        assert!(contrast(ink(&dark, "activeText"), pill) >= 4.5);
+        assert!(contrast(ink(&dark, "hot"), panel) >= 4.5);
+        assert!(contrast(dark.c("text"), panel) >= 7.0);
+        assert!(contrast(dark.c("dim"), panel) < 4.5);
+        let black = Color::parse("#000000").unwrap();
+        assert_eq!(over(dark.c("raised"), frost(true), black).hex(), "#161D26");
     }
 
     const PLAIN: Mods = Mods {

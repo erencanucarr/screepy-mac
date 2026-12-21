@@ -289,10 +289,6 @@ impl HistoryView {
         color(panel::ink(&self.theme, key))
     }
 
-    fn hush(&self, opacity: f32) -> f32 {
-        panel::hush(self.theme.dark, opacity)
-    }
-
     fn card_size(&self) -> (f64, f64) {
         resize::card(self.scale())
     }
@@ -1144,7 +1140,6 @@ impl HistoryView {
             pill = pill.child(
                 div()
                     .text_size(px(t.m.size_sm))
-                    .opacity(self.hush(0.65))
                     .child(name(self.model.count(filter).to_string())),
             );
             pill = if on {
@@ -1429,7 +1424,6 @@ impl HistoryView {
             .border_color(color(t.c("sep").with_alpha(0.5)))
             .text_size(px(t.m.size_sm))
             .text_color(self.ink("dim"));
-        let quiet = self.hush(0.8);
         if self.position.upright() {
             return bar
                 .flex_col()
@@ -1440,7 +1434,6 @@ impl HistoryView {
                 .child(
                     div()
                         .truncate()
-                        .opacity(quiet)
                         .debug_selector(|| "history-hint".to_owned())
                         .child(hint_column),
                 );
@@ -1450,7 +1443,7 @@ impl HistoryView {
             .h(px(FOOTER))
             .child(div().flex_none().whitespace_nowrap().child(name(count)))
             .child(div().flex_1())
-            .child(div().min_w(px(0.0)).truncate().opacity(quiet).child(hint))
+            .child(div().min_w(px(0.0)).truncate().child(hint))
     }
 }
 
