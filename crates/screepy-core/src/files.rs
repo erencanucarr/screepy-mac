@@ -13,22 +13,42 @@ use image::codecs::webp::WebPEncoder;
 use image::{DynamicImage, ImageEncoder, RgbImage, RgbaImage};
 
 use crate::config::{Config, Folder, Format, Screenshot};
-use crate::i18n::Strings;
+use crate::i18n::{EN, Strings, TR};
 use crate::shot::Kind;
+
+fn place(home: &Path, base: &Path, custom: Option<&str>, names: &[&str]) -> PathBuf {
+    if let Some(folder) = custom.and_then(|value| Folder::parse(value).ok()) {
+        return folder.under(home, base);
+    }
+    let mut dirs = names.iter().map(|name| base.join(name));
+    let first = dirs.next().unwrap_or_else(|| base.to_path_buf());
+    if first.is_dir() {
+        return first;
+    }
+    dirs.find(|dir| dir.is_dir()).unwrap_or(first)
+}
+
+fn names(own: &'static str, of: fn(&Strings) -> &'static str) -> Vec<&'static str> {
+    let mut names = vec![own];
+    for t in [&EN, &TR] {
+        if !names.contains(&of(t)) {
+            names.push(of(t));
+        }
+    }
+    names
+}
 
 fn folder(
     base: Option<PathBuf>,
     fallback: &str,
     custom: Option<&str>,
-    name: &str,
+    names: &[&str],
 ) -> Result<PathBuf> {
     let home = dirs::home_dir().unwrap_or_else(|| PathBuf::from("."));
     let base = base
         .filter(|d| *d != home)
         .unwrap_or_else(|| home.join(fallback));
-    let dir = custom
-        .and_then(|value| Folder::parse(value).ok())
-        .map_or_else(|| base.join(name), |f| f.under(&home, &base));
+    let dir = place(&home, &base, custom, names);
     std::fs::create_dir_all(&dir).with_context(|| format!("cannot create {}", dir.display()))?;
     Ok(dir)
 }
@@ -38,7 +58,7 @@ pub fn pictures(config: &Config, t: &Strings) -> Result<PathBuf> {
         dirs::picture_dir(),
         "Pictures",
         config.folders.pictures.as_deref(),
-        t.pictures_dir,
+        &names(t.pictures_dir, |t| t.pictures_dir),
     )
 }
 
@@ -47,7 +67,7 @@ pub fn videos(config: &Config, t: &Strings) -> Result<PathBuf> {
         dirs::video_dir(),
         "Movies",
         config.folders.videos.as_deref(),
-        t.videos_dir,
+        &names(t.videos_dir, |t| t.videos_dir),
     )
 }
 
@@ -338,6 +358,67 @@ mod tests {
 
     fn at() -> DateTime<Utc> {
         DateTime::<Utc>::from_timestamp(1_796_378_405, 0).unwrap()
+    }
+
+    #[test]
+    fn the_folder_that_is_there_wins_over_a_new_one_in_the_language_in_use() {
+        let home = std::env::temp_dir().join(format!("screepy-folders-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&home);
+        let base = home.join("Pictures");
+        std::fs::create_dir_all(&base).unwrap();
+        let english = names(EN.pictures_dir, |t| t.pictures_dir);
+        let turkish = names(TR.pictures_dir, |t| t.pictures_dir);
+        assert_eq!(english, ["Screenshots", "Ekran Görüntüleri"]);
+        assert_eq!(turkish, ["Ekran Görüntüleri", "Screenshots"]);
+        assert_eq!(
+            names(EN.videos_dir, |t| t.videos_dir),
+            ["Screen Recordings", "Ekran Kayıtları"]
+        );
+        assert_eq!(
+            place(&home, &base, None, &english),
+            base.join("Screenshots")
+        );
+        assert_eq!(
+            place(&home, &base, None, &turkish),
+            base.join("Ekran Görüntüleri")
+        );
+        assert!(!base.join("Screenshots").exists(), "nothing is made here");
+
+        std::fs::write(base.join("Screenshots"), b"a file").unwrap();
+        assert_eq!(
+            place(&home, &base, None, &turkish),
+            base.join("Ekran Görüntüleri")
+        );
+        std::fs::remove_file(base.join("Screenshots")).unwrap();
+
+        std::fs::create_dir(base.join("Ekran Görüntüleri")).unwrap();
+        assert_eq!(
+            place(&home, &base, None, &english),
+            base.join("Ekran Görüntüleri")
+        );
+        assert_eq!(
+            place(&home, &base, None, &turkish),
+            base.join("Ekran Görüntüleri")
+        );
+        assert_eq!(
+            place(&home, &base, Some("Shots"), &english),
+            base.join("Shots")
+        );
+        assert_eq!(
+            place(&home, &base, Some("Screenshots"), &english),
+            base.join("Screenshots")
+        );
+
+        std::fs::create_dir(base.join("Screenshots")).unwrap();
+        assert_eq!(
+            place(&home, &base, None, &english),
+            base.join("Screenshots")
+        );
+        assert_eq!(
+            place(&home, &base, None, &turkish),
+            base.join("Ekran Görüntüleri")
+        );
+        std::fs::remove_dir_all(&home).unwrap();
     }
 
     #[test]
