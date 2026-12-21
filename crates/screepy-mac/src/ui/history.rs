@@ -149,6 +149,7 @@ pub struct HistoryView {
     frame: Rect,
     pointer: Pointer,
     editing: bool,
+    heard: bool,
     grab: Option<Grab>,
     now: i64,
     focus: FocusHandle,
@@ -250,6 +251,7 @@ impl HistoryView {
             frame: setup.frame,
             pointer: setup.pointer,
             editing: false,
+            heard: false,
             grab: None,
             now: setup.now,
             focus,
@@ -379,6 +381,11 @@ impl HistoryView {
         cx.notify();
     }
 
+    pub fn listen(&mut self, cx: &mut Context<Self>) {
+        self.heard = true;
+        cx.notify();
+    }
+
     pub fn awaits(&self, id: &str) -> bool {
         self.asked.contains_key(id)
     }
@@ -415,12 +422,14 @@ impl HistoryView {
         let shown = self.model.visible();
         let (wide, tall) = self.card_size();
         let offset = self.strip.offset();
-        let (at, extent, stride) = if self.position.upright() {
+        let end = self.strip.max_offset();
+        let (at, end, extent, stride) = if self.position.upright() {
             let stride = tall + CARD_SPACE + CARD_FOOT + GAP;
-            (-side(offset.y), self.frame.h, stride)
+            (-side(offset.y), side(end.y), self.frame.h, stride)
         } else {
-            (-side(offset.x), self.frame.w, wide + GAP)
+            (-side(offset.x), side(end.x), self.frame.w, wide + GAP)
         };
+        let at = at.clamp(0.0, end.max(0.0));
         let mut found = panel::near(at, extent, stride, shown.len()).collect::<Vec<usize>>();
         if let Some(index) = self.model.selected_index() {
             let around = index as f64 * stride - extent / 2.0;
@@ -439,7 +448,7 @@ impl HistoryView {
     }
 
     fn sharpen(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        if self.grab.is_some() {
+        if self.grab.is_some() || !self.heard {
             return;
         }
         let density = history::density(self.scale(), f64::from(window.scale_factor()));
@@ -1633,6 +1642,20 @@ mod tests {
         t: &'static Strings,
         cx: &'a mut TestAppContext,
     ) -> (gpui::Entity<HistoryView>, Log, &'a mut VisualTestContext) {
+        let (view, log, cx) = open_sized(items, position, None, 2, t, cx);
+        view.update(cx, |v, cx| v.listen(cx));
+        cx.run_until_parked();
+        (view, log, cx)
+    }
+
+    fn open_sized<'a>(
+        items: Vec<Item>,
+        position: Position,
+        saved: Option<Size>,
+        pictured: usize,
+        t: &'static Strings,
+        cx: &'a mut TestAppContext,
+    ) -> (gpui::Entity<HistoryView>, Log, &'a mut VisualTestContext) {
         let log: Log = Rc::new(RefCell::new(Vec::new()));
         let seen = log.clone();
         let on: OnSignal = Rc::new(move |signal, _| match signal {
@@ -1642,8 +1665,8 @@ mod tests {
         let theme = Rc::new(Theme::resolve(&Config::default(), true));
         let pictures = items
             .iter()
-            .take(2)
-            .zip([(416, 256), (448, 304)])
+            .take(pictured)
+            .zip([(416, 256), (448, 304)].into_iter().cycle())
             .map(|(item, pixels)| {
                 let picture = Picture {
                     image: render_image(RgbaImage::new(pixels.0, pixels.1)),
@@ -1664,7 +1687,7 @@ mod tests {
             hours: 24,
             position,
             visible: SCREEN,
-            frame: panel::frame(&SCREEN, position),
+            frame: resize::frame(&SCREEN, position, saved),
             pointer: Rc::new(|| POINTER.get()),
             now: NOW,
             theme,
@@ -2588,6 +2611,177 @@ mod tests {
         assert!(!view.read_with(cx, |v, _| v.awaits("a") || v.awaits("b")));
         follow(&view, cx);
         assert!(WANTS.take().is_empty());
+    }
+
+    fn many(count: i64) -> Vec<Item> {
+        (0..count)
+            .map(|index| {
+                let kind = if index % 2 == 0 {
+                    Kind::Photo
+                } else {
+                    Kind::Video
+                };
+                Item {
+                    entry: entry(&format!("k{index:02}"), kind, 3 + 60 * index),
+                    present: true,
+                }
+            })
+            .collect()
+    }
+
+    fn ids(which: impl Iterator<Item = i64>) -> Vec<String> {
+        which.map(|index| format!("k{index:02}")).collect()
+    }
+
+    fn asked(density: f64) -> Vec<String> {
+        let mut found = Vec::new();
+        for signal in WANTS.take() {
+            if let Signal::Sharpen { wants, density: at } = signal {
+                assert_eq!(at, density);
+                found.extend(wants.into_iter().map(|(id, _)| id));
+            }
+        }
+        found
+    }
+
+    fn enlarged(upright: bool) -> Size {
+        if upright {
+            Size::new(592.0, resize::standard(&SCREEN, true).h)
+        } else {
+            Size::new(1320.0, 454.0)
+        }
+    }
+
+    fn open_enlarged(
+        position: Position,
+        cx: &mut TestAppContext,
+    ) -> (gpui::Entity<HistoryView>, &mut VisualTestContext) {
+        let saved = enlarged(position.upright());
+        let (view, _log, cx) = open_sized(many(24), position, Some(saved), 24, &EN, cx);
+        let frame = follow(&view, cx);
+        assert_eq!(Size::of(&frame), saved, "{position:?}");
+        (view, cx)
+    }
+
+    fn hear(view: &gpui::Entity<HistoryView>, cx: &mut VisualTestContext) {
+        view.update(cx, |v, cx| v.listen(cx));
+        cx.run_until_parked();
+    }
+
+    fn wheel(view: &gpui::Entity<HistoryView>, by: f64, cx: &mut VisualTestContext) {
+        let frame = view.read_with(cx, |v, _| v.frame());
+        cx.simulate_event(gpui::ScrollEvent {
+            position: point(px(frame.w / 2.0), px(frame.h / 2.0)),
+            delta: gpui::ScrollDelta::Pixels(point(px(by), px(by))),
+            ..Default::default()
+        });
+        cx.run_until_parked();
+    }
+
+    #[gpui::test]
+    fn a_panel_opened_enlarged_asks_for_the_cards_in_view(cx: &mut TestAppContext) {
+        for (position, near) in [(Position::Top, 5), (Position::Left, 6)] {
+            let (view, cx) = open_enlarged(position, cx);
+            assert!(WANTS.take().is_empty(), "nobody listens yet");
+            assert!(!view.read_with(cx, |v, _| v.awaits("k00")));
+            hear(&view, cx);
+            let first = asked(5.0);
+            assert_eq!(first, ids(0..near), "{position:?}");
+            assert!(view.read_with(cx, |v, _| v.awaits("k00")));
+            assert!(!view.read_with(cx, |v, _| v.awaits("k23")));
+
+            follow(&view, cx);
+            hear(&view, cx);
+            cx.simulate_mouse_move(point(px(60.0), px(120.0)), None, Modifiers::default());
+            cx.run_until_parked();
+            assert!(WANTS.take().is_empty(), "a card is asked about once");
+
+            for id in &first {
+                give(&view, id, 1040, 5.0, cx);
+            }
+            follow(&view, cx);
+            assert!(WANTS.take().is_empty(), "{position:?}");
+            assert_eq!(sharp_of(&view, cx).len(), first.len());
+        }
+    }
+
+    #[gpui::test]
+    fn far_cards_are_asked_for_when_the_selection_reaches_them(cx: &mut TestAppContext) {
+        for position in [Position::Top, Position::Left] {
+            let (view, cx) = open_enlarged(position, cx);
+            hear(&view, cx);
+            let first = asked(5.0);
+            let key = if position.upright() { "down" } else { "right" };
+            for _ in 0..23 {
+                cx.simulate_keystrokes(key);
+            }
+            assert_eq!(selected(&view, cx).as_deref(), Some("k23"));
+            let later = asked(5.0);
+            assert!(later.contains(&"k23".to_owned()), "{position:?}");
+            let mut all = [first, later].concat();
+            all.sort();
+            assert_eq!(all, ids(0..24), "each card once, {position:?}");
+            assert!(view.read_with(cx, |v, _| v.awaits("k23")));
+            assert!(!view.read_with(cx, |v, _| v.awaits("k00")));
+            give(&view, "k23", 1040, 5.0, cx);
+            assert_eq!(sharp_of(&view, cx), [("k23".to_owned(), 1040)]);
+            assert!(WANTS.take().is_empty());
+        }
+    }
+
+    #[gpui::test]
+    fn far_cards_are_asked_for_when_the_list_scrolls_to_them(cx: &mut TestAppContext) {
+        for position in [Position::Top, Position::Left] {
+            let (view, cx) = open_enlarged(position, cx);
+            hear(&view, cx);
+            let first = asked(5.0);
+            wheel(&view, -40_000.0, cx);
+            let later = asked(5.0);
+            assert!(later.contains(&"k23".to_owned()), "{position:?}");
+            assert!(later.iter().all(|id| !first.contains(id)), "{position:?}");
+            assert!(view.read_with(cx, |v, _| v.awaits("k23")));
+            wheel(&view, -40_000.0, cx);
+            cx.simulate_mouse_move(point(px(60.0), px(120.0)), None, Modifiers::default());
+            cx.run_until_parked();
+            assert!(WANTS.take().is_empty(), "a card is asked about once");
+        }
+    }
+
+    #[gpui::test]
+    fn another_filter_asks_for_the_cards_it_brings_near(cx: &mut TestAppContext) {
+        let (view, cx) = open_enlarged(Position::Top, cx);
+        hear(&view, cx);
+        assert_eq!(asked(5.0), ids(0..5));
+        give(&view, "k01", 1040, 5.0, cx);
+        cx.simulate_keystrokes("cmd-3");
+        assert_eq!(
+            view.read_with(cx, |v, _| v.model().filter()),
+            Filter::Videos
+        );
+        assert_eq!(asked(5.0), ids([5, 7, 9].into_iter()));
+        assert!(view.read_with(cx, |v, _| v.awaits("k03") && !v.awaits("k00")));
+        cx.simulate_keystrokes("cmd-1");
+        assert_eq!(asked(5.0), ids([0, 2, 4].into_iter()));
+        assert_eq!(sharp_of(&view, cx), [("k01".to_owned(), 1040)]);
+    }
+
+    #[gpui::test]
+    fn a_panel_at_its_default_size_asks_for_nothing(cx: &mut TestAppContext) {
+        for position in [Position::Top, Position::Left] {
+            let (view, _log, cx) = open_sized(many(24), position, None, 24, &EN, cx);
+            follow(&view, cx);
+            hear(&view, cx);
+            let key = if position.upright() { "down" } else { "right" };
+            for _ in 0..23 {
+                cx.simulate_keystrokes(key);
+            }
+            assert_eq!(selected(&view, cx).as_deref(), Some("k23"));
+            wheel(&view, 40_000.0, cx);
+            cx.simulate_keystrokes("cmd-3 cmd-1");
+            assert!(WANTS.take().is_empty(), "{position:?}");
+            assert!(sharp_of(&view, cx).is_empty());
+            assert!(!view.read_with(cx, |v, _| v.awaits("k00") || v.awaits("k23")));
+        }
     }
 
     fn outermost(edge: Edge, w: f64, h: f64) -> ((f64, f64), (f64, f64)) {

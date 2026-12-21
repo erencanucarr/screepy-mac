@@ -473,6 +473,9 @@ impl Daemon {
                 upright: position.upright(),
                 shift: (0.0, 0.0),
             }));
+            cx.update(|cx| {
+                let _ = handle.update(cx, |view, _, cx| view.listen(cx));
+            });
             let Some(number) = number else {
                 return;
             };
