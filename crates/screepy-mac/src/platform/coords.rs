@@ -20,6 +20,19 @@ pub fn pixels(points: f64, scale: f64) -> u32 {
     (points * scale).round().max(0.0) as u32
 }
 
+pub fn same_layout(a: &[(u32, Rect)], b: &[(u32, Rect)]) -> bool {
+    let sorted = |l: &[(u32, Rect)]| {
+        let mut l = l.to_vec();
+        l.sort_unstable_by_key(|(id, _)| *id);
+        l
+    };
+    let (a, b) = (sorted(a), sorted(b));
+    a.len() == b.len()
+        && a.iter()
+            .zip(&b)
+            .all(|((ia, ra), (ib, rb))| ia == ib && fills(ra, rb))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -49,6 +62,26 @@ mod tests {
             Rect::new(0.0, 0.0, 1320.0, 262.5),
         ] {
             assert!(!fills(&bounds, &short), "{short:?}");
+        }
+    }
+
+    #[test]
+    fn a_display_list_is_the_same_only_with_the_same_frames() {
+        let mac = (1, Rect::new(0.0, 0.0, 1470.0, 956.0));
+        let qhd = (2, Rect::new(-549.0, -1440.0, 2560.0, 1440.0));
+        assert!(same_layout(&[mac, qhd], &[qhd, mac]));
+        assert!(same_layout(
+            &[mac, qhd],
+            &[mac, (2, Rect::new(-549.0, -1440.0, 2560.0, 1440.004))]
+        ));
+        for other in [
+            vec![mac],
+            vec![mac, qhd, (3, Rect::new(1470.0, 0.0, 1920.0, 1080.0))],
+            vec![mac, (2, Rect::new(-549.0, -1080.0, 1920.0, 1080.0))],
+            vec![mac, (2, Rect::new(0.0, -1440.0, 2560.0, 1440.0))],
+            vec![mac, (3, Rect::new(-549.0, -1440.0, 2560.0, 1440.0))],
+        ] {
+            assert!(!same_layout(&[mac, qhd], &other), "{other:?}");
         }
     }
 
