@@ -14,6 +14,7 @@ use objc2_screen_capture_kit::{
     SCContentFilter, SCDisplay, SCScreenshotManager, SCShareableContent, SCStreamConfiguration,
 };
 use screepy_core::capture::OutputInfo;
+use screepy_core::geom::Rect;
 use screepy_core::window::Toplevel;
 
 use super::coords;
@@ -232,17 +233,23 @@ fn frames_of(content: &SCShareableContent) -> Result<Vec<Frame>> {
     Ok(out)
 }
 
+fn frame_of(output: &OutputInfo) -> Rect {
+    Rect::new(output.x, output.y, output.width, output.height)
+}
+
 fn current(content: &SCShareableContent) -> bool {
-    let Ok(mut active) = super::displays::ids() else {
+    let Ok(ids) = super::displays::ids() else {
         return false;
     };
-    let mut known: Vec<u32> = unsafe { content.displays() }
-        .iter()
-        .map(|d| unsafe { d.displayID() })
+    let active: Vec<(u32, Rect)> = ids
+        .into_iter()
+        .map(|id| (id, frame_of(&super::displays::display(id).output)))
         .collect();
-    active.sort_unstable();
-    known.sort_unstable();
-    active == known
+    let known: Vec<(u32, Rect)> = unsafe { content.displays() }
+        .iter()
+        .map(|d| (unsafe { d.displayID() }, frame_of(&output_of(&d))))
+        .collect();
+    coords::same_layout(&known, &active)
 }
 
 fn keep(content: Retained<SCShareableContent>) {
